@@ -75,6 +75,11 @@ class RuntimeController(
             installOpencode(OC_VERSION, OC_URL_OR(OC_VERSION), if (OC_VERSION == "1.19.4") OC_SHA else null)
             smokeTest()
 
+            // the tools the agent needs from the first message: part of the setup, not a button
+            step("Installing tools", null)
+            val tools = runCatching { installBootstrap { logLine(it) } }.getOrElse { logLine("tools: ${it.message}"); -1 }
+            logLine("tools: exit $tools")
+
             prefs.runtimeReady = true
             state.value = RuntimeState.Stopped
         } catch (e: Throwable) {
@@ -273,12 +278,6 @@ class RuntimeController(
         if (!done) { rd.cancel(); return@withContext -1 }
         rd.join()
         p.exitValue()
-    }
-
-    /** git, ripgrep and the like: without them the agent in Ubuntu is nearly useless. */
-    suspend fun installDevTools(onLine: (String) -> Unit): Int {
-        val script = "apt-get update && apt-get install -y --no-install-recommends git ripgrep curl ca-certificates openssh-client unzip less nano python3 build-essential"
-        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
     }
 
     /** The small bootstrap from tools/bootstrap.sh: shell, git, Node LTS, Lua, curl, busybox. */

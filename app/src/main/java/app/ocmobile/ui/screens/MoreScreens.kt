@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -62,9 +61,7 @@ import app.ocmobile.ui.components.TopBar
 import app.ocmobile.ui.components.Txt
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -147,7 +144,6 @@ fun ServerScreen(nav: Nav) {
     val log by Graph.runtime.log.collectAsState()
     val prefs = Graph.prefs
     var showLog by remember { mutableStateOf(false) }
-    var tools by remember { mutableStateOf<List<String>?>(null) }
     var reset by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().screenBackdrop("MoreScreens2")) {
@@ -189,20 +185,6 @@ fun ServerScreen(nav: Nav) {
                 up.previous?.let { v ->
                     SettingsRow("Go back to the previous version", subtitle = "OpenCode $v is kept", icon = Ic.Undo, onClick = { scope.launch { up.rollback() } })
                 }
-                SettingsRow("Install dev tools", subtitle = "git, ripgrep, curl, python3, build-essential", icon = Ic.Terminal, onClick = {
-                    val lines = mutableStateListOf<String>(); tools = lines
-                    scope.launch {
-                        val code = Graph.runtime.installDevTools { l -> scope.launch(Dispatchers.Main) { lines.add(l) } }
-                        lines.add(if (code == 0) "✓ Done" else "✗ Failed (exit $code)")
-                    }
-                })
-                SettingsRow("Bootstrap essentials", subtitle = "dash, git, node LTS, lua5.4, curl, busybox", icon = Ic.Terminal, onClick = {
-                    val lines = mutableStateListOf<String>(); tools = lines
-                    scope.launch {
-                        val code = Graph.runtime.installBootstrap { l -> scope.launch(Dispatchers.Main) { lines.add(l) } }
-                        lines.add(if (code == 0) "✓ Done" else "✗ Failed (exit $code)")
-                    }
-                })
                 SettingsRow("Don't kill the server in background", subtitle = "Exempt the app from battery optimization", icon = Ic.Zap, onClick = {
                     ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 })
@@ -218,7 +200,6 @@ fun ServerScreen(nav: Nav) {
     }
 
     if (showLog) LogSheet(log) { showLog = false }
-    tools?.let { lines -> LogSheet(lines, "Installing tools") { tools = null } }
     if (reset) OcDialog("Reset environment?", { reset = false }, "Reset", {
         reset = false; scope.launch { Graph.runtime.resetRuntime() }
     }, danger = true) { Txt("Ubuntu, OpenCode and all projects under /root will be deleted. Sessions history is lost too.", size = 16.sp, color = Oc.c.textDim) }
