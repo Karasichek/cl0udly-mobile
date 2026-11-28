@@ -6,7 +6,6 @@ import android.content.Intent
 import androidx.core.content.ContextCompat
 import app.ocmobile.api.OpenCodeApi
 import app.ocmobile.data.Prefs
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -46,13 +45,14 @@ class RuntimeController(
     @Volatile private var process: Process? = null
     @Volatile private var stopRequested = false
     @Volatile private var installing = false
+    @Volatile private var resetting = false
 
     fun logLine(s: String) = log.update { (it + s).takeLast(600) }
 
     // ---------- install ----------
 
-    suspend fun install() = withContext(Dispatchers.IO) {
-        if (installing || !paths.localSupported) return@withContext
+    suspend fun install() = withContext(Sandbox.dispatcher) {
+        if (installing || resetting || !paths.localSupported) return@withContext
         installing = true
         try {
             step("Preparing", null)
@@ -156,7 +156,7 @@ class RuntimeController(
 
     // ---------- run ----------
 
-    suspend fun supervise() = withContext(Dispatchers.IO) {
+    suspend fun supervise() = withContext(Sandbox.dispatcher) {
         stopRequested = false
         var failures = 0
         var windowStart = System.currentTimeMillis()
@@ -237,7 +237,7 @@ class RuntimeController(
     /** Start the server through a foreground service, otherwise Android kills the process in the background. */
     fun startServer() {
         val s = state.value
-        if (!paths.localSupported) return
+        if (!paths.localSupported || resetting) return
         if (s is RuntimeState.NotInstalled || s is RuntimeState.Installing || s is RuntimeState.InstallFailed) return
         userStopped = false
         ContextCompat.startForegroundService(app, Intent(app, ServerService::class.java).setAction(ServerService.ACTION_START))
@@ -264,7 +264,7 @@ class RuntimeController(
         timeoutSec: Long = 900,
         extraEnv: Map<String, String> = emptyMap(),
         onLine: (String) -> Unit = {},
-    ): Int = withContext(Dispatchers.IO) {
+    ): Int = withContext(Sandbox.dispatcher) {
         val pb = ProcessBuilder(proot.build(argv, cwd, extraEnv)).redirectErrorStream(true)
         pb.environment().putAll(proot.env())
         val p = pb.start()
@@ -289,12 +289,19 @@ class RuntimeController(
         return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
     }
 
-    fun resetRuntime() {
-        Vault.save()
-        stopServer()
-        paths.rootfs.deleteRecursively()
-        paths.downloads.deleteRecursively()
-        prefs.runtimeReady = false
-        state.value = RuntimeState.NotInstalled
+    /** Deletes the environment on the sandbox threads: the UI keeps drawing while the tree goes. */
+    suspend fun resetRuntime() = withContext(Sandbox.dispatcher) {
+        if (resetting) return@withContext
+        resetting = true
+        try {
+            stopServer()
+            Vault.save()
+            paths.rootfs.deleteRecursively()
+            paths.downloads.deleteRecursively()
+            prefs.runtimeReady = false
+        } finally {
+            resetting = false
+            state.value = RuntimeState.NotInstalled
+        }
     }
 }

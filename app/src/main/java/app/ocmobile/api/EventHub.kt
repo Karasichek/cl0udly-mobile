@@ -3,8 +3,8 @@ package app.ocmobile.api
 import app.ocmobile.Graph
 import app.ocmobile.runtime.RuntimeController
 import app.ocmobile.runtime.RuntimeState
+import app.ocmobile.runtime.Sandbox
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -42,7 +42,7 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
         var backoff = 500L
         while (currentCoroutineContext().isActive) {
             try {
-                withContext(Dispatchers.IO) { stream { backoff = 500L } }
+                withContext(Sandbox.dispatcher) { stream { backoff = 500L } }
             } catch (_: Exception) { }
             connected.value = false
             delay(backoff)

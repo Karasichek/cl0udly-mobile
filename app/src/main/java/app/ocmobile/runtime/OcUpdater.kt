@@ -6,7 +6,6 @@ import androidx.compose.runtime.setValue
 import app.ocmobile.Graph
 import app.ocmobile.data.I18n
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -61,16 +60,16 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
         if (busy != null || Graph.devices.active() != null || !rt.paths.localSupported || !prefs.runtimeReady) return
         try {
             busy = "Checking for a new OpenCode…"
-            val found = withContext(Dispatchers.IO) { latest() }
+            val found = withContext(Sandbox.dispatcher) { latest() }
             prefs.ocChecked = System.currentTimeMillis()
             if (found == null) { if (manual) prefs.ocUpdateError = ""; return }
             val (v, url, sha) = found
             busy = "Downloading OpenCode $v…"
-            withContext(Dispatchers.IO) { fetch(url, sha) }
+            withContext(Sandbox.dispatcher) { fetch(url, sha) }
             busy = "OpenCode $v is waiting for the chats to finish"
             waitQuiet()
             busy = "Testing OpenCode $v…"
-            val why = withContext(Dispatchers.IO) { smoke(v) }
+            val why = withContext(Sandbox.dispatcher) { smoke(v) }
             if (why != null) {
                 next.delete()
                 prefs.ocSkip = v; prefs.ocUpdateError = "OpenCode $v stays off: ${I18n.t(why)}"
@@ -183,7 +182,7 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
     private suspend fun switch(file: File, v: String): String? {
         val was = current
         stopAndWait()
-        val ok = withContext(Dispatchers.IO) { swapIn(file) }
+        val ok = withContext(Sandbox.dispatcher) { swapIn(file) }
         if (!ok) { rt.startServer(); return "could not move files" }
         prefs.opencodeVersion = v; prefs.ocPrevVersion = was
         rt.startServer()
@@ -191,7 +190,7 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
         if (up) return null
         val why = (rt.state.value as? RuntimeState.Crashed)?.message ?: "it did not start"
         stopAndWait()
-        withContext(Dispatchers.IO) { swapIn(prev) }
+        withContext(Sandbox.dispatcher) { swapIn(prev) }
         prefs.opencodeVersion = was; prefs.ocPrevVersion = v
         rt.startServer()
         return why

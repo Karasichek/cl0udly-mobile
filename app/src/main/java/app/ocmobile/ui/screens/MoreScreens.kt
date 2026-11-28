@@ -220,7 +220,7 @@ fun ServerScreen(nav: Nav) {
     if (showLog) LogSheet(log) { showLog = false }
     tools?.let { lines -> LogSheet(lines, "Installing tools") { tools = null } }
     if (reset) OcDialog("Reset environment?", { reset = false }, "Reset", {
-        reset = false; Graph.runtime.resetRuntime()
+        reset = false; scope.launch { Graph.runtime.resetRuntime() }
     }, danger = true) { Txt("Ubuntu, OpenCode and all projects under /root will be deleted. Sessions history is lost too.", size = 16.sp, color = Oc.c.textDim) }
 }
 
