@@ -281,6 +281,14 @@ class RuntimeController(
         return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
     }
 
+    /** The small bootstrap from tools/bootstrap.sh: shell, git, Node LTS, Lua, curl, busybox. */
+    suspend fun installBootstrap(onLine: (String) -> Unit): Int {
+        val script = "apt-get update && apt-get install -y --no-install-recommends " +
+            "dash git curl ca-certificates lua5.4 busybox-static nodejs && " +
+            "mkdir -p /usr/local/bin && ln -sf /usr/bin/lua5.4 /usr/local/bin/lua"
+        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
+    }
+
     fun resetRuntime() {
         Vault.save()
         stopServer()

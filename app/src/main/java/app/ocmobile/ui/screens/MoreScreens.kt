@@ -196,6 +196,13 @@ fun ServerScreen(nav: Nav) {
                         lines.add(if (code == 0) "✓ Done" else "✗ Failed (exit $code)")
                     }
                 })
+                SettingsRow("Bootstrap essentials", subtitle = "dash, git, node LTS, lua5.4, curl, busybox", icon = Ic.Terminal, onClick = {
+                    val lines = mutableStateListOf<String>(); tools = lines
+                    scope.launch {
+                        val code = Graph.runtime.installBootstrap { l -> scope.launch(Dispatchers.Main) { lines.add(l) } }
+                        lines.add(if (code == 0) "✓ Done" else "✗ Failed (exit $code)")
+                    }
+                })
                 SettingsRow("Don't kill the server in background", subtitle = "Exempt the app from battery optimization", icon = Ic.Zap, onClick = {
                     ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 })
