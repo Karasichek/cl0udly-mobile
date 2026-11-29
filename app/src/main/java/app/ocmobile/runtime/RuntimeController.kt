@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
 /**
@@ -34,6 +35,8 @@ class RuntimeController(
         const val OC_SHA = "8568230ccd847dc93e95b9f6894379077d3e014a16b48040743573e77c23e85f"
         const val OC_BIN = "/usr/local/bin/opencode"
         fun ocUrl(v: String) = "https://github.com/anomalyco/opencode/releases/download/v$v/opencode-linux-arm64.tar.gz"
+        /** After apt: drop package archives and indexes, plus npm/bun download caches. */
+        const val APT_CLEAN = "apt-get clean; rm -rf /var/lib/apt/lists/* /root/.npm/_cacache /root/.bun/install/cache"
     }
 
     val state = MutableStateFlow<RuntimeState>(
@@ -79,6 +82,7 @@ class RuntimeController(
             step("Installing tools", null)
             val tools = runCatching { installBootstrap { logLine(it) } }.getOrElse { logLine("tools: ${it.message}"); -1 }
             logLine("tools: exit $tools")
+            tidy(force = true)
 
             prefs.runtimeReady = true
             state.value = RuntimeState.Stopped
@@ -141,8 +145,20 @@ class RuntimeController(
         w("/etc/resolv.conf", "nameserver 1.1.1.1\nnameserver 8.8.8.8\n")
         w("/etc/hosts", "127.0.0.1 localhost\n::1 localhost ip6-localhost\n")
         w("/etc/hostname", "opencode-mobile\n")
-        // apt inside proot can't drop privileges to the _apt user.
-        w("/etc/apt/apt.conf.d/99proot", "APT::Sandbox::User \"root\";\nAcquire::Retries \"3\";\n")
+        // apt inside proot can't drop privileges to the _apt user. The rest keeps the image small:
+        // no translated package descriptions, no recommends/suggests, no .deb files left behind.
+        w(
+            "/etc/apt/apt.conf.d/99proot",
+            "APT::Sandbox::User \"root\";\n" +
+                "Acquire::Retries \"3\";\n" +
+                "Acquire::Languages \"none\";\n" +
+                "APT::Install-Recommends \"false\";\n" +
+                "APT::Install-Suggests \"false\";\n" +
+                "APT::Keep-Downloaded-Packages \"false\";\n",
+        )
+        // The agent (or the user) can reclaim the space again after installing packages by hand.
+        w("/usr/local/bin/cleanup-env", "#!/bin/sh\n" + APT_CLEAN.replace("; ", "\n") + "\n")
+        paths.host("/usr/local/bin/cleanup-env").setExecutable(true, false)
         val pem = app.assets.open("cacert.pem").use { it.readBytes() }
         for (p in listOf("/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/cert.pem")) {
             val f = paths.host(p); f.parentFile?.mkdirs(); f.delete(); f.writeBytes(pem)
@@ -162,6 +178,7 @@ class RuntimeController(
     // ---------- run ----------
 
     suspend fun supervise() = withContext(Sandbox.dispatcher) {
+        tidy()
         stopRequested = false
         var failures = 0
         var windowStart = System.currentTimeMillis()
@@ -280,12 +297,32 @@ class RuntimeController(
         p.exitValue()
     }
 
-    /** The small bootstrap from tools/bootstrap.sh: shell, git, Node LTS, Lua, curl, busybox. */
+    /** The small bootstrap from tools/bootstrap.sh: shell, git, Node LTS + npm, archive tools, Lua. */
     suspend fun installBootstrap(onLine: (String) -> Unit): Int {
+        val tz = TimeZone.getDefault().id
         val script = "apt-get update && apt-get install -y --no-install-recommends " +
-            "dash git curl ca-certificates lua5.4 busybox-static nodejs && " +
-            "mkdir -p /usr/local/bin && ln -sf /usr/bin/lua5.4 /usr/local/bin/lua"
-        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
+            "dash git curl ca-certificates lua5.4 busybox-static nodejs npm tar zip gzip && " +
+            "mkdir -p /usr/local/bin && ln -sf /usr/bin/lua5.4 /usr/local/bin/lua && " +
+            // `date` reads /etc/localtime: give the guest the phone's zone.
+            "if [ ! -d /usr/share/zoneinfo ]; then apt-get install -y --no-install-recommends tzdata; fi; " +
+            "if [ -r /usr/share/zoneinfo/$tz ]; then cp /usr/share/zoneinfo/$tz /etc/localtime && echo $tz > /etc/timezone; fi; " +
+            "true"
+        return runGuest(listOf("/bin/bash", "-lc", script), extraEnv = mapOf("TZ" to tz), onLine = onLine)
+    }
+
+    /**
+     * One-time cleanup for environments installed before the lean setup, and after apt work.
+     * The marker keeps it from running on every server start; [force] skips it.
+     */
+    suspend fun tidy(force: Boolean = false): Unit = withContext(Sandbox.dispatcher) {
+        if (!paths.rootfsReady) return@withContext
+        val marker = File(paths.rootfs, ".oc-lean")
+        if (!force && (installing || resetting || marker.exists())) return@withContext
+        runCatching {
+            val rc = runGuest(listOf("/bin/bash", "-lc", APT_CLEAN), timeoutSec = 120) { logLine("cleanup: $it") }
+            if (rc == 0) marker.writeText("1") else logLine("cleanup: exit $rc")
+        }.onFailure { logLine("cleanup: ${it.message}") }
+        Unit
     }
 
     /** Deletes the environment on the sandbox threads: the UI keeps drawing while the tree goes. */

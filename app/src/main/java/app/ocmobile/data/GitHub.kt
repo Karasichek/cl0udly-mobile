@@ -108,6 +108,8 @@ object GitHub {
             log.appendLine(line); state.value = State.Working("Installing git and GitHub CLI", line.take(80))
         }
         if (rc != 0) error("Could not install git and gh:\n" + log.lines().takeLast(4).joinToString("\n"))
+        // gh pulls its own package indexes; don't leave them (and the .deb files) on the phone.
+        runCatching { Graph.runtime.tidy(force = true) }
 
         state.value = State.Working("Signing in gh and git")
         val conf = """

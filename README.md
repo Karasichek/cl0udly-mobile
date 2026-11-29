@@ -130,6 +130,7 @@ This is a beta and there are bugs. Please report them in [Issues](../../issues).
 ## ⚙️ How it works
 
 - `runtime/` downloads and unpacks the rootfs and OpenCode and runs them through proot (taken from Termux, shipped as `libproot.so` in `jniLibs`). `ServerService` is a foreground service that keeps the server alive.
+- Setup installs the everyday tools up front — git, curl, Node LTS with npm, Lua, busybox and tar/zip/gzip — and sets the guest timezone from the phone so `date` shows local time. The environment then stays lean: after setup (and after GitHub installs `gh`) the APT indexes, `.deb` files and npm/bun caches are removed, and APT is told not to fetch translations or recommends. Run `apt-get update` before installing a package; `cleanup-env` frees the space again.
 - `api/` is a REST and SSE client for OpenCode 1.x.
 - `data/` holds chat state from SSE, the model catalog, usage tracking, memory, skills, GitHub sign-in, the phone MCP server (`PhoneBridge`), backup and updates.
 - `ui/` contains the Compose screens. Looks are defined in `ui/theme/Looks.kt`.
