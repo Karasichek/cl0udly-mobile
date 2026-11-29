@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -109,12 +110,15 @@ val TerminalLight = OcColors(
     userBubble = Color(0xFFF3F3F3), codeBg = Color(0xFFF3F3F3), scrim = Color(0x66000000),
 )
 
-val InterFamily = FontFamily(
-    Font(R.font.inter_regular, FontWeight.Normal),
-    Font(R.font.inter_medium, FontWeight.Medium),
-    Font(R.font.inter_semibold, FontWeight.SemiBold),
-    Font(R.font.inter_semibold, FontWeight.Bold),
+/**
+ * Google Sans Flex (OFL), the Material 3 Expressive typeface: one variable file, the weight
+ * picked from the `wght` axis so regular/medium/semibold/bold all come from the same source.
+ */
+private fun gsf(w: Int) = Font(
+    R.font.google_sans_flex, FontWeight(w),
+    variationSettings = FontVariation.Settings(FontVariation.weight(w)),
 )
+val GoogleSansFlex = FontFamily(gsf(400), gsf(500), gsf(600), gsf(700))
 
 /** Serif for replies and headings in the Claude edition: Source Serif 4 (OFL), the closest to Claude's font. */
 val SerifFamily = FontFamily(
@@ -143,7 +147,7 @@ object Oc {
     val heading: FontFamily
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
             "terminal" -> FontFamily.Monospace
-            "desktop", "chatgpt", "kimi", "cloud", "cards", "messenger" -> InterFamily
+            "desktop", "chatgpt", "kimi", "cloud", "cards", "messenger" -> GoogleSansFlex
             "hairline" -> UnboundedFamily
             "notebook" -> SerifDisplay
             else -> if (Graph.prefs.fontStyle == "default") SerifDisplay else FontFamily.Default
@@ -153,7 +157,7 @@ object Oc {
             "terminal" -> FontFamily.Monospace
             "notebook" -> SerifFamily
             "messenger" -> FontFamily.Default
-            else -> if (Graph.prefs.fontStyle == "default" || Graph.prefs.edition != "claude") InterFamily else FontFamily.Default
+            else -> if (Graph.prefs.fontStyle == "default" || Graph.prefs.edition != "claude") GoogleSansFlex else FontFamily.Default
         }
     /** Reply font: serif in Claude and Notebook. */
     val reply: FontFamily
