@@ -18,8 +18,6 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/kotlin-dark.svg"><img alt="Kotlin 2.4" src="docs/badges/kotlin-light.svg" height="32"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/compose-dark.svg"><img alt="Jetpack Compose" src="docs/badges/compose-light.svg" height="32"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/opencode-dark.svg"><img alt="OpenCode 1.19.4" src="docs/badges/opencode-light.svg" height="32"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/abi-dark.svg"><img alt="arm64 and armv7" src="docs/badges/abi-light.svg" height="32"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/unofficial-dark.svg"><img alt="unofficial client" src="docs/badges/unofficial-light.svg" height="32"></picture>
 </p>
 
 <p>

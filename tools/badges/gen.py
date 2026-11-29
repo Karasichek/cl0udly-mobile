@@ -42,8 +42,6 @@ PILLS = [
     ("kotlin", "Kotlin 2.4", "kotlin"),
     ("compose", "Compose", "compose"),
     ("opencode", "OpenCode 1.19.4", "terminal"),
-    ("abi", "arm64 · armv7", "memory"),
-    ("unofficial", "unofficial", "info"),
 ]
 
 H = 32
