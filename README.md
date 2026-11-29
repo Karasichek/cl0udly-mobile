@@ -8,18 +8,18 @@
 <h3>Your own OpenCode server, right in your phone.</h3>
 
 <p>
-<a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/mistqkw/cl0udly-mobile?style=for-the-badge&label=release&color=8B7CF6&logo=github&logoColor=white"></a>
-<a href="../../releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/mistqkw/cl0udly-mobile/total?style=for-the-badge&color=8B7CF6&logo=github&logoColor=white"></a>
-<img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white">
-<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/mistqkw/cl0udly-mobile?style=for-the-badge&color=8B7CF6"></a>
+<a href="../../releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/release-dark.svg"><img alt="release v0.0.2 beta-3" src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/release-light.svg" height="32"></picture></a>
+<a href="../../releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/downloads-dark.svg"><img alt="downloads" src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/downloads-light.svg" height="32"></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/android-dark.svg"><img alt="Android 8+" src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/android-light.svg" height="32"></picture>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/license-dark.svg"><img alt="MIT license" src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/license-light.svg" height="32"></picture></a>
 </p>
 
 <p>
-<img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
-<img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white">
-<img alt="OpenCode 1.19.4" src="https://img.shields.io/badge/OpenCode-1.19.4-18191C?style=flat-square">
-<img alt="arm64 + armv7" src="https://img.shields.io/badge/arm64%20%2B%20armv7-18191C?style=flat-square">
-<img alt="Unofficial client" src="https://img.shields.io/badge/unofficial-client-8B8D93?style=flat-square">
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/kotlin-dark.svg"><img alt="Kotlin 2.4" src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/kotlin-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/compose-dark.svg"><img alt="Jetpack Compose" src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/compose-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/opencode-dark.svg"><img alt="OpenCode 1.19.4" src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/opencode-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/abi-dark.svg"><img alt="arm64 and armv7" src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/abi-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/unofficial-dark.svg"><img alt="unofficial client" src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/unofficial-light.svg" height="32"></picture>
 </p>
 
 <p>
