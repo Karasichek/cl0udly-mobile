@@ -1,25 +1,25 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/banner-dark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
   <img alt="cl0udly mobile — OpenCode on Android" src="docs/banner-light.svg" width="100%">
 </picture>
 
 <h3>Your own OpenCode server, right in your phone.</h3>
 
 <p>
-<a href="../../releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/release-dark.svg"><img alt="release v0.0.2 beta-3" src="docs/badges/release-light.svg" height="32"></picture></a>
-<a href="../../releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/downloads-dark.svg"><img alt="downloads" src="docs/badges/downloads-light.svg" height="32"></picture></a>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/android-dark.svg"><img alt="Android 8+" src="docs/badges/android-light.svg" height="32"></picture>
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/license-dark.svg"><img alt="MIT license" src="docs/badges/license-light.svg" height="32"></picture></a>
+<a href="../../releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/release-dark.svg"><img alt="release v0.0.2 beta-3" src="docs/badges/release-light.svg" height="32"></picture></a>
+<a href="../../releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/downloads-dark.svg"><img alt="downloads" src="docs/badges/downloads-light.svg" height="32"></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/android-dark.svg"><img alt="Android 8+" src="docs/badges/android-light.svg" height="32"></picture>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/license-dark.svg"><img alt="MIT license" src="docs/badges/license-light.svg" height="32"></picture></a>
 </p>
 
 <p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/kotlin-dark.svg"><img alt="Kotlin 2.4" src="docs/badges/kotlin-light.svg" height="32"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/compose-dark.svg"><img alt="Jetpack Compose" src="docs/badges/compose-light.svg" height="32"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/opencode-dark.svg"><img alt="OpenCode 1.19.4" src="docs/badges/opencode-light.svg" height="32"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/abi-dark.svg"><img alt="arm64 and armv7" src="docs/badges/abi-light.svg" height="32"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/docs/badges/unofficial-dark.svg"><img alt="unofficial client" src="docs/badges/unofficial-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/kotlin-dark.svg"><img alt="Kotlin 2.4" src="docs/badges/kotlin-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/compose-dark.svg"><img alt="Jetpack Compose" src="docs/badges/compose-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/opencode-dark.svg"><img alt="OpenCode 1.19.4" src="docs/badges/opencode-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/abi-dark.svg"><img alt="arm64 and armv7" src="docs/badges/abi-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/unofficial-dark.svg"><img alt="unofficial client" src="docs/badges/unofficial-light.svg" height="32"></picture>
 </p>
 
 <p>
