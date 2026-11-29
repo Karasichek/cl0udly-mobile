@@ -400,7 +400,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 ComposerHost(
                     state = state, nav = nav, busy = busy || sendingNow, sessionId = id,
                     placeholder = if (sendingNow) "Sending…" else if (editing != null) "Edit your message" else "Reply to ${if (app.ocmobile.data.Persona.on) "cl0udly" else "OpenCode"}…",
-                    dashed = incognito, floating = true,
+                    dashed = incognito,
                     onSend = {
                         val text = state.text.trim()
                         val atts = state.attachments.toList()

@@ -126,8 +126,6 @@ fun ComposerHost(
     dashed: Boolean = false,
     modifier: Modifier = Modifier,
     onVoice: (() -> Unit)? = null,
-    /** Over the chat, which shows a little through it. */
-    floating: Boolean = false,
 ) {
     val ctx = LocalContext.current
     val c = Oc.c
@@ -194,7 +192,7 @@ fun ComposerHost(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             .then(if (look == "cloud") Modifier else Modifier.animateContentSize(tween(140)))
             .clip(if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(30.dp))
-            .background(when { compact -> c.surfaceHigh; look == "hairline" || look == "notebook" -> c.bg; else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.88f) else it })
+            .background(when { compact -> c.surfaceHigh; look == "hairline" || look == "notebook" -> c.bg; else -> c.surface })
             .then(
                 when {
                     dashed -> Modifier.dashedBorder(c.textDim, 30.dp)
