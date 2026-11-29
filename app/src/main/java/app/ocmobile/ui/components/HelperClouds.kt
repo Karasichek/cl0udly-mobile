@@ -151,8 +151,14 @@ fun HelperClouds(sessionId: String) {
     val busy = runs.filter { it.status == "working" || it.status == "asking" }.map { it.agent }.toSet()
     val team = if (Team.mode == "manual") Team.members.filter { it.on && Team.slug(it.name) !in busy } else emptyList()
     if (runs.isEmpty() && team.isEmpty()) return
+    val c = Oc.c
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp),
+        Modifier.fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clip(Oc.round(18.dp))
+            .background(c.surface)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom,
     ) {
         runs.forEach { r -> key(r.callId) { HelperCloud(sessionId, r, variantOf(runs, r)) } }
