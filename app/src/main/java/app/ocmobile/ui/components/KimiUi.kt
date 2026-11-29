@@ -236,7 +236,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
             Column(
                 Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
                     .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * -24.dp.toPx(); scaleY = 0.96f + 0.04f * enter.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) }
-                    .clip(RoundedCornerShape(32.dp)).background(c.surfaceHigh).border(1.dp, c.border, RoundedCornerShape(32.dp))
+                    .clip(RoundedCornerShape(28.dp)).background(c.surfaceHigh).border(1.dp, c.border, RoundedCornerShape(28.dp))
                     .clickable(remember { MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(240, easing = FastOutSlowInEasing))
                     .padding(vertical = 10.dp),
@@ -420,7 +420,7 @@ fun KimiAddPanel(
             Column(
                 Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
                     .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * 24.dp.toPx(); scaleY = 0.96f + 0.04f * enter.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) }
-                    .clip(RoundedCornerShape(32.dp)).background(c.surfaceHigh).border(1.dp, c.border, RoundedCornerShape(32.dp))
+                    .clip(RoundedCornerShape(28.dp)).background(c.surfaceHigh).border(1.dp, c.border, RoundedCornerShape(28.dp))
                     .clickable(remember { MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(240, easing = FastOutSlowInEasing))
                     .padding(vertical = 10.dp),
@@ -491,7 +491,7 @@ fun KimiAddPanel(
 private fun AddTile(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
     val c = Oc.c
     Column(
-        modifier.clip(RoundedCornerShape(24.dp)).background(c.text.copy(alpha = 0.06f)).tap(scale = 0.95f, onClick = onClick).padding(vertical = 14.dp),
+        modifier.clip(RoundedCornerShape(28.dp)).background(c.text.copy(alpha = 0.06f)).tap(scale = 0.95f, onClick = onClick).padding(vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(48.dp).clip(CircleShape).background(c.text.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) { Ico(icon, size = 24.dp) }
@@ -515,7 +515,7 @@ fun AskIdeas(code: Boolean, onPick: (String) -> Unit) {
     val ideas = remember(code) { (if (code) CODE_IDEAS else CHAT_IDEAS).shuffled().take(3) }
     Column(Modifier.padding(horizontal = 32.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ideas.forEach { t ->
-            Box(Modifier.clip(RoundedCornerShape(18.dp)).background(c.text.copy(alpha = 0.06f)).tap(scale = 0.97f) { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Box(Modifier.clip(RoundedCornerShape(16.dp)).background(c.text.copy(alpha = 0.06f)).tap(scale = 0.97f) { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Txt(t, size = 15.sp, color = c.textDim, maxLines = 1)
             }
         }

@@ -172,12 +172,26 @@ object Oc {
     val mono: FontFamily
         @Composable @ReadOnlyComposable get() = if (Graph.prefs.edition == "terminal" || Graph.prefs.codeFont == "mono") (if (Graph.prefs.edition == "hairline") JetBrainsMono else FontFamily.Monospace) else Oc.body
 
+    /** M3 Expressive corner scale: 4 / 8 / 12 / 16 / 28; anything rounder is a pill. */
+    fun snapRadius(dp: Float): Dp = when {
+        dp <= 0.5f -> 0.dp
+        dp <= 5f -> 4.dp
+        dp <= 9f -> 8.dp
+        dp <= 13f -> 12.dp
+        dp <= 21f -> 16.dp
+        else -> 28.dp
+    }
+
     /** Corner radius: soft for Claude, restrained for desktop, square for terminal; new looks use their own multiplier. */
     @Composable @ReadOnlyComposable
     fun round(r: Dp): Shape = when (Graph.prefs.edition) {
         "terminal" -> RoundedCornerShape(0.dp)
-        "desktop" -> RoundedCornerShape((r * 0.4f).coerceIn(6.dp, 14.dp))
-        else -> Looks.of(Graph.prefs.edition).let { l -> RoundedCornerShape((r * l.radius).let { x -> l.radiusMax?.let { x.coerceAtMost(it.dp) } ?: x }) }
+        "desktop" -> RoundedCornerShape(snapRadius((r.value * 0.4f).coerceIn(6f, 14f)))
+        else -> Looks.of(Graph.prefs.edition).let { l ->
+            val x = (r.value * l.radius).let { v -> l.radiusMax?.let { v.coerceAtMost(it) } ?: v }
+            // the capped looks (hairline, notebook) keep their own small radii; the rest snap to the scale
+            RoundedCornerShape(if (l.radiusMax != null) x.dp else snapRadius(x))
+        }
     }
 
     /** Pills and round buttons: rectangles in terminal, rounded rectangles in desktop and hairline. */

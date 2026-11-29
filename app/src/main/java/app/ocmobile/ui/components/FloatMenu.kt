@@ -101,7 +101,7 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
     val edge = with(LocalDensity.current) { 10.dp.roundToPx() }
     var above by remember { mutableStateOf(false) }
     val shown = remember { MutableTransitionState(false).apply { targetState = true } }
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(28.dp)
     val place = remember(at) {
         object : PopupPositionProvider {
             override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
@@ -201,7 +201,7 @@ fun FloatSheet(
             val top = wanted.coerceIn(margin, (h - margin - cardH).coerceAtLeast(margin))
             // moves smoothly when the card grows (a sub-page) instead of jumping
             val shownTop by androidx.compose.animation.core.animateFloatAsState(top, if (cardH > 0f && open.value >= 1f) tween(140) else tween(0), label = "top")
-            val shape = RoundedCornerShape(26.dp)
+            val shape = RoundedCornerShape(28.dp)
             Column(
                 Modifier.offset { IntOffset(0, shownTop.toInt()) }
                     .padding(horizontal = 12.dp).fillMaxWidth()

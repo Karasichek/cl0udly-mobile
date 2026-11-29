@@ -228,10 +228,10 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
         "hairline" -> RoundedCornerShape(2.dp)
         "notebook" -> RoundedCornerShape(6.dp)
         "desktop" -> RoundedCornerShape(12.dp)
-        "messenger" -> RoundedCornerShape(14.dp)
-        "chatgpt" -> RoundedCornerShape(24.dp)
-        "kimi", "cloud" -> RoundedCornerShape(32.dp)
-        else -> RoundedCornerShape(20.dp)
+        "messenger" -> RoundedCornerShape(16.dp)
+        "chatgpt" -> RoundedCornerShape(28.dp)
+        "kimi", "cloud" -> RoundedCornerShape(28.dp)
+        else -> RoundedCornerShape(16.dp)
     }
     val bg = when (look) { "terminal", "hairline", "notebook" -> c.bg; "chatgpt", "kimi", "cloud" -> c.surfaceHigh; "cards" -> Color.Transparent; else -> c.surface }
     val border = look !in setOf("chatgpt", "messenger", "cards")
@@ -284,7 +284,7 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
 @Composable
 private fun Section(look: String, content: @Composable ColumnScope.() -> Unit) {
     val c = Oc.c
-    if (look == "cards") Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).border(1.dp, c.border, RoundedCornerShape(18.dp)).padding(16.dp), content = content)
+    if (look == "cards") Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, c.border, RoundedCornerShape(16.dp)).padding(16.dp), content = content)
     else Column(Modifier.fillMaxWidth(), content = content)
 }
 

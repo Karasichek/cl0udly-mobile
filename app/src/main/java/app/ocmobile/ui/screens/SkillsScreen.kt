@@ -67,7 +67,7 @@ import kotlinx.coroutines.launch
 private fun cardShape(): Shape = when (Oc.look.id) {
     "terminal" -> androidx.compose.ui.graphics.RectangleShape
     "hairline" -> androidx.compose.foundation.shape.RoundedCornerShape(2.dp)
-    "kimi", "cloud" -> androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+    "kimi", "cloud" -> androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
     else -> Oc.round(20.dp)
 }
 

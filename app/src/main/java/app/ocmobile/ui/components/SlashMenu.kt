@@ -52,7 +52,7 @@ fun SlashMenu(state: ComposerState, nav: Nav) {
         .sortedWith(compareBy({ !it.name.lowercase().startsWith(q) }, { it.source != "skill" }, { it.name })) else emptyList()
     val look = Oc.look.id
     val lined = look == "hairline" || look == "terminal"
-    val shape = when (look) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(2.dp); "kimi", "cloud" -> RoundedCornerShape(26.dp); else -> Oc.round(22.dp) }
+    val shape = when (look) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(2.dp); "kimi", "cloud" -> RoundedCornerShape(28.dp); else -> Oc.round(22.dp) }
     val mono = if (lined) Oc.mono else null
     AnimatedVisibility(open, enter = fadeIn(tween(120)) + expandVertically(tween(160)), exit = fadeOut(tween(90)) + shrinkVertically(tween(120))) {
         Column(
