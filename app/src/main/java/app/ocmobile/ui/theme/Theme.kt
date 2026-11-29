@@ -118,7 +118,7 @@ private fun gsf(w: Int) = Font(
     R.font.google_sans_flex, FontWeight(w),
     variationSettings = FontVariation.Settings(
         FontVariation.weight(w),
-        FontVariation("ROND", 100f),
+        FontVariation.Setting("ROND", 100f),
     ),
 )
 val GoogleSansFlex = FontFamily(gsf(400), gsf(500), gsf(600), gsf(700))
