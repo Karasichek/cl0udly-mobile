@@ -26,46 +26,24 @@ ICONS = {
     "info": ("0 -960 960 960", "M508.5-291.5Q520-303 520-320v-160q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480v160q0 17 11.5 28.5T480-280q17 0 28.5-11.5Zm0-320Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"),
 }
 
-ACCENTS = {
-    "purple": {
-        "light": ("#6E5CF0", "#FFFFFF", "#EADDFF", "#21005D"),
-        "dark": ("#D0BCFF", "#21005D", "#4F378B", "#EADDFF"),
-    },
-    "blue": {
-        "light": ("#0B57D0", "#FFFFFF", "#D3E3FD", "#041E49"),
-        "dark": ("#A8C7FA", "#041E49", "#0842A0", "#D3E3FD"),
-    },
-    "green": {
-        "light": ("#1B6B1B", "#FFFFFF", "#B7F0B1", "#05210B"),
-        "dark": ("#8FD98A", "#05210B", "#2E6B2E", "#B7F0B1"),
-    },
-    "pink": {
-        "light": ("#8B4A5E", "#FFFFFF", "#FFD8E4", "#31111D"),
-        "dark": ("#FFB0C8", "#31111D", "#633B48", "#FFD8E4"),
-    },
-    "neutral": {
-        "light": ("#44464F", "#FFFFFF", "#E1E2E9", "#1C1B1F"),
-        "dark": ("#C4C6D0", "#1C1B1F", "#44464F", "#E1E2E9"),
-    },
-    "red": {
-        "light": ("#BC0100", "#FFFFFF", "#FFDAD6", "#410002"),
-        "dark": ("#FFB4A8", "#410002", "#93000A", "#FFDAD6"),
-    },
+ACCENT = {
+    "light": ("#6E5CF0", "#FFFFFF", "#EADDFF", "#21005D"),
+    "dark": ("#D0BCFF", "#21005D", "#4F378B", "#EADDFF"),
 }
 
 SPLIT = [
-    ("release", "release", "purple", "tag"),
-    ("downloads", "downloads", "pink", "download"),
-    ("android", "Android", "green", "android"),
-    ("license", "license", "neutral", "balance"),
+    ("release", "release", "tag"),
+    ("downloads", "downloads", "download"),
+    ("android", "Android", "android"),
+    ("license", "license", "balance"),
 ]
 
 PILLS = [
-    ("kotlin", "Kotlin 2.4", "purple", "kotlin"),
-    ("compose", "Compose", "blue", "compose"),
-    ("opencode", "OpenCode 1.19.4", "neutral", "terminal"),
-    ("abi", "arm64 · armv7", "neutral", "memory"),
-    ("unofficial", "unofficial", "red", "info"),
+    ("kotlin", "Kotlin 2.4", "kotlin"),
+    ("compose", "Compose", "compose"),
+    ("opencode", "OpenCode 1.19.4", "terminal"),
+    ("abi", "arm64 · armv7", "memory"),
+    ("unofficial", "unofficial", "info"),
 ]
 
 H = 32
@@ -121,8 +99,8 @@ def text(x, y, s, color, width):
     )
 
 
-def split_svg(label, value, accent, ic, dark):
-    label_bg, label_fg, val_bg, val_fg = ACCENTS[accent]["dark" if dark else "light"]
+def split_svg(label, value, ic, dark):
+    label_bg, label_fg, val_bg, val_fg = ACCENT["dark" if dark else "light"]
     tw = textw(label)
     vw = textw(value)
     wl = 42 + tw
@@ -144,8 +122,8 @@ def split_svg(label, value, accent, ic, dark):
     )
 
 
-def pill_svg(value, accent, ic, dark):
-    _, _, bg, fg = ACCENTS[accent]["dark" if dark else "light"]
+def pill_svg(value, ic, dark):
+    _, _, bg, fg = ACCENT["dark" if dark else "light"]
     tw = textw(value)
     total = 48 + tw
     body = [
@@ -192,13 +170,13 @@ def main():
         "android": "8+",
         "license": "MIT",
     }
-    for name, label, accent, ic in SPLIT:
+    for name, label, ic in SPLIT:
         for dark in (True, False):
-            svg = split_svg(label, values[name], accent, ic, dark)
+            svg = split_svg(label, values[name], ic, dark)
             open(os.path.join(OUT, f"{name}-{'dark' if dark else 'light'}.svg"), "w", encoding="utf-8").write(svg)
-    for name, value, accent, ic in PILLS:
+    for name, value, ic in PILLS:
         for dark in (True, False):
-            svg = pill_svg(value, accent, ic, dark)
+            svg = pill_svg(value, ic, dark)
             open(os.path.join(OUT, f"{name}-{'dark' if dark else 'light'}.svg"), "w", encoding="utf-8").write(svg)
     print(f"wrote {len(SPLIT) + len(PILLS)} badges x2 to docs/badges (release {values['release']}, downloads {values['downloads']})")
 
