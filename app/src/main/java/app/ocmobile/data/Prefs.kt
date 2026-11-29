@@ -203,6 +203,8 @@ class Prefs(ctx: Context) {
     /** OpenCode updates: when GitHub was last asked, the version kept to go back to, a version that failed its test, why, and a note for the user. */
     var ocChecked by lng("oc_checked", 0L)
     var ocPrevVersion by str("oc_prev_version", "")
+    /** When the current OpenCode took over; the previous one is deleted a few days after. */
+    var ocSwitched by lng("oc_switched", 0L)
     var ocSkip by str("oc_skip", "")
     var ocUpdateError by str("oc_update_error", "")
     var ocNotice by str("oc_notice", "")

@@ -171,7 +171,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
             // no quick chips above the field (New project, Code, Scheduled…): the home screen stays clean
             ComposerHost(
                 state = state, nav = nav, busy = sending, dashed = ghost,
-                placeholder = if (Oc.look.id.kimiLike) "Ask me. Give me a task." else if (code) "Describe a task…" else "Chat with OpenCode…",
+                placeholder = if (Oc.look.id.kimiLike) "Ask me. Give me a task." else if (Oc.look.id == "claude") "Type or hold to talk" else if (code) "Describe a task…" else "Chat with OpenCode…",
                 onStop = {},
                 onVoice = if (code || ghost) null else ({ voiceHome = true }),
                 onSend = {

@@ -208,7 +208,7 @@ fun ComposerHost(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             .then(if (look == "cloud") Modifier else Modifier.animateContentSize(tween(140)))
             .clip(if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(30.dp))
-            .background(when { compact -> c.surfaceHigh; look == "hairline" || look == "notebook" -> c.bg; else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
+            .background(when { compact -> if (look == "claude") c.surface else c.surfaceHigh; look == "hairline" || look == "notebook" -> c.bg; else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
             .then(
                 when {
                     dashed -> Modifier.dashedBorder(c.textDim, 30.dp)
@@ -223,12 +223,16 @@ fun ComposerHost(
                 },
             ),
     ) {
-        if (state.attachments.isNotEmpty()) {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                AttachmentStrip(state.attachments)
+        // the cl0udly input does not animate its size (typing would lag), so the strip does: on send it folds
+        // away instead of snapping, and the chat behind does not jump by its height
+        Box(Modifier.fillMaxWidth().then(if (look == "cloud") Modifier.animateContentSize(tween(140)) else Modifier)) {
+            if (state.attachments.isNotEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    AttachmentStrip(state.attachments)
+                }
             }
         }
         if (look == "cloud" && !dict.active) {
@@ -286,7 +290,7 @@ fun ComposerHost(
                 },
             )
         } else if (compact && !dict.active) Row(Modifier.fillMaxWidth().padding(if (look.kimiLike) 9.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 44.dp, bg = if (look.kimiLike) c.text.copy(alpha = 0.08f) else androidx.compose.ui.graphics.Color.Transparent)
+            IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 44.dp, bg = if (look.kimiLike) c.text.copy(alpha = 0.08f) else if (look == "claude") c.surfaceHigh else androidx.compose.ui.graphics.Color.Transparent)
             Box(Modifier.weight(1f).padding(horizontal = 8.dp).heightIn(min = 24.dp, max = 160.dp), contentAlignment = Alignment.CenterStart) {
                 if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim, maxLines = 1)
                 BasicTextField(
@@ -299,13 +303,14 @@ fun ComposerHost(
             Spacer(Modifier.width(4.dp))
             val ready = busy || state.canSend
             val voice = !ready && onVoice != null
-            val bg = when { ready -> readyCol ?: c.text; voice -> sendCol ?: c.border; else -> c.border }
+            // Alternative Claude: a white voice button while the field is empty, like the app
+            val bg = when { ready -> readyCol ?: c.text; voice -> sendCol ?: if (look == "claude") c.text else c.border; else -> c.border }
             Box(
                 Modifier.size(44.dp).clip(CircleShape).background(bg)
                     .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (busy && !state.canSend) onStop() else onSend() },
                 contentAlignment = Alignment.Center,
             ) {
-                Ico(if (voice) Ic.Waveform else if (busy && !state.canSend) Ic.Stop else Ic.ArrowUp, tint = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else c.text, size = 20.dp)
+                Ico(if (voice) Ic.Waveform else if (busy && !state.canSend) Ic.Stop else Ic.ArrowUp, tint = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else if (voice && look == "claude") c.bg else c.text, size = 20.dp)
             }
         } else {
         Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 2.dp).heightIn(min = 26.dp, max = 200.dp)) {

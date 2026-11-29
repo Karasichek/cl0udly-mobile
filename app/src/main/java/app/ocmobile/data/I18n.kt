@@ -26,6 +26,14 @@ object I18n {
     private val patterns = listOf(
         "Read (.+)" to "Прочитал $1", "Edited (.+)" to "Изменил $1", "Wrote (.+)" to "Записал $1",
         "Searched for (.+)" to "Искал $1", "Opened (.+)" to "Открыл $1", "Frees up in (.+)" to "Освободится через $1",
+        "(\\d+(?:[.,]\\d)?) (MB|GB), (\\d+(?:[.,]\\d)?) (MB|GB) can be freed" to "$1 $2, можно освободить $3 $4", "Free (\\d+(?:[.,]\\d)?) (MB|GB)" to "Освободить $1 $2",
+        "Today ≈ (.+)" to "Сегодня ≈ $1", "14 days ≈ (.+)" to "14 дней ≈ $1", "≈ (\\S+) of (\\S+)" to "≈ $1 из $2",
+        "Limits from opencode\\.ai, updated just now\\. Costs below are list prices of (\\d+) repl(?:y|ies) seen here, about (\\S+) in 30 days\\." to
+            "Лимиты с opencode.ai, обновлены только что. Расходы ниже посчитаны по прайсу из ответов здесь ($1), за 30 дней около $2.",
+        "Limits from opencode\\.ai, updated (\\d+) min ago\\. Costs below are list prices of (\\d+) repl(?:y|ies) seen here, about (\\S+) in 30 days\\." to
+            "Лимиты с opencode.ai, обновлены $1 мин назад. Расходы ниже посчитаны по прайсу из ответов здесь ($2), за 30 дней около $3.",
+        "Limits estimated on this device\\. Costs below are list prices of (\\d+) repl(?:y|ies) seen here, about (\\S+) in 30 days\\." to
+            "Лимиты посчитаны на этом устройстве. Расходы ниже посчитаны по прайсу из ответов здесь ($1), за 30 дней около $2.",
         "Imported (\\d+) notes into memory" to "В память добавлено заметок: $1", "Saved to (.+)" to "Сохранено в $1",
         "Couldn't import: (.+)" to "Не получилось импортировать: $1", "Couldn't save: (.+)" to "Не получилось сохранить: $1",
         "Updated to v(.+)" to "Обновлено до v$1", "(v\\S+) is out" to "Вышла $1",

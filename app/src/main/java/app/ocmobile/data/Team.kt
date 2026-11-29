@@ -96,8 +96,10 @@ object Team {
         val s = Graph.usage.snapshot.value
         val w = listOf(s.fiveHour, s.week, s.month).filter { it.limit > 0 }
         if (w.isEmpty()) return null
-        return "Subscription spent so far (counted by the app): " + w.joinToString("; ") {
-            "${it.label} \$${String.format(java.util.Locale.US, "%.2f", it.used)} of \$${String.format(java.util.Locale.US, "%.0f", it.limit)}"
+        val official = w.all { it.official }
+        return "Subscription spent so far (${if (official) "from opencode.ai" else "counted by the app"}): " + w.joinToString("; ") {
+            if (it.official) "${it.label} ${it.percent.toInt()}%"
+            else "${it.label} \$${String.format(java.util.Locale.US, "%.2f", it.used)} of \$${String.format(java.util.Locale.US, "%.0f", it.limit)}"
         } + ". When a window is nearly used up, prefer free helpers."
     }
 

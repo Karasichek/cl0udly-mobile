@@ -859,3 +859,33 @@ A Files button under a reply; folder and branch above the input in code chats	К
 Hold the mic to dictate; code wrap, + and − in changes, text size	Удерживай микрофон, чтобы диктовать; перенос строк в коде, + и − в правках, размер текста
 Your own server, agent editing, profiles, integrations, plots, edit or undo a message	Свой сервер, правка агентов, профили, интеграции, графики, правка и отмена сообщения
 All of it is in Settings → Layout, each one can be turned off	Всё это в Настройки → Раскладка, любое можно выключить
+Alternative Claude	Alternative Claude
+The new Claude app, one to one	Новое приложение Claude один в один
+Type or hold to talk	Пиши или удерживай, чтобы говорить
+Reply or hold to talk	Ответь или удерживай, чтобы говорить
+Let's noodle	Давай подумаем
+What needs fixing?	Что починить?
+Last 14 days, estimated	Последние 14 дней, примерно
+Models, last 30 days, estimated	Модели за 30 дней, примерно
+OpenCode Go, from opencode.ai	OpenCode Go, данные opencode.ai
+OpenCode Go, estimated	OpenCode Go, примерно
+Your limits, estimated	Ваши лимиты, примерно
+How this is counted	Как это считается
+With an OpenCode Go key, the three limits are read from opencode.ai: the same percents and reset times as opencode.ai/console, including usage from other devices. Without a key the app adds up the list price of every reply that passed through this server over rolling windows of 5 hours, 7 days and 30 days and compares it with the limits you set ($12 / $30 / $60 by default); usage elsewhere is not seen then. Per-model and per-day costs are always that estimate.	Если в OpenCode есть ключ Go, все три лимита берутся с opencode.ai: те же проценты и время сброса, что в opencode.ai/console, вместе с расходом с других устройств. Без ключа приложение складывает цену по прайсу каждого ответа через этот сервер за скользящие 5 часов, 7 и 30 дней и сравнивает с вашими лимитами (по умолчанию $12 / $30 / $60); расход в других местах тогда не виден. Расходы по моделям и по дням всегда посчитаны так, примерно.
+Space used	Занято места
+Counting…	Считаю…
+git, ripgrep, curl, python3, about 120 MB	git, ripgrep, curl, python3, около 120 МБ
+Install compilers	Установить компиляторы
+gcc, g++, make for building code, about 250 MB	gcc, g++, make для сборки кода, около 250 МБ
+Freeing…	Освобождаю…
+Previous OpenCode	Прошлый OpenCode
+Package cache	Кэш пакетов
+Your chats and projects	Ваши чаты и проекты
+Ubuntu and installed tools	Ubuntu и установленные инструменты
+Freeing deletes the previous OpenCode (it also goes by itself three days after an update) and downloaded packages. Chats, projects and settings stay.	Удалятся прошлая версия OpenCode (она и сама удаляется через три дня после обновления) и скачанные пакеты. Чаты, проекты и настройки останутся.
+Go limits come from opencode.ai: the same percents as the console	Лимиты Go берутся с opencode.ai: те же проценты, что в консоли
+Sending is smooth: no jumps with text or pictures, the reply types out evenly	Отправка без рывков с текстом и картинками, ответ печатается ровно
+Your message goes to the top with room below for the reply, like in Claude	Твоё сообщение уходит наверх, под ним место для ответа, как в Claude
+Space used in Local server: see where it went and free it up	«Занято места» в локальном сервере: куда ушло место и как его освободить
+The agent knows your time zone	Агент знает твой часовой пояс
+New look: Alternative Claude	Новый вид: Alternative Claude

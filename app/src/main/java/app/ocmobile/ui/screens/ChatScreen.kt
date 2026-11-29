@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -98,6 +99,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     var megaBand by remember { mutableStateOf(0.dp) }
     val state = rememberComposerState()
     val listState = rememberLazyListState()
+    // the room under a just-sent message (see the list below): its item and size, for the follow loop
+    val roomAt = remember { androidx.compose.runtime.mutableIntStateOf(-1) }
     // an error card's "Change model" opens this chat's picker
     val pickReq = app.ocmobile.ui.components.UiRequests.pickModel
     val pickStart = remember(id) { pickReq }
@@ -180,6 +183,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             val resized = lastViewport != 0 && viewport != lastViewport
             lastViewport = viewport
             val seen = info.visibleItemsInfo.lastOrNull() ?: continue
+            // room under a just-sent message: the reply grows into it, so hold that message at the top and don't
+            // chase the end. The room is measured a frame late; chasing it moved the chat up and back on every line.
+            info.visibleItemsInfo.firstOrNull { it.index == roomAt.intValue }?.let { top ->
+                if (top.offset > 0) listState.scrollBy(if (resized) top.offset.toFloat() else maxOf(2f, top.offset * 0.4f).coerceAtMost(top.offset.toFloat()))
+                continue
+            }
             // a new message or two just came in below: glide down to them instead of jumping
             if (seen.index < info.totalItemsCount - 2 && seen.index >= info.totalItemsCount - 4) { runCatching { listState.animateScrollToItem(info.totalItemsCount - 1) }; continue }
             // the end is far away (opened an old chat, tapped "down"): go straight there
@@ -267,6 +276,29 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         }
                     }
                 }
+                // Like in Claude: a message sent here goes to the top of the screen with room below for the reply,
+                // instead of sitting at the bottom with nowhere to scroll; the room shrinks as the reply fills it.
+                // Only for a message sent since the chat opened (or just before, from Home), so old chats end as they did.
+                val openedAt = remember { System.currentTimeMillis() }
+                val roomFrom by remember(chat) {
+                    androidx.compose.runtime.derivedStateOf {
+                        val i = turns.indexOfLast { it.first().info.isUser }
+                        if (i >= 0 && turns[i].first().info.time.created >= openedAt - 120_000) i else -1
+                    }
+                }
+                val room by remember(listState) {
+                    androidx.compose.runtime.derivedStateOf {
+                        val from = roomFrom; val tail = turns.size
+                        if (from < 0) 0 else {
+                            val info = listState.layoutInfo
+                            val seen = info.visibleItemsInfo.filter { it.index in from until tail }
+                            // part of the turn is off screen: it already fills more than the screen
+                            if (seen.size != tail - from) 0
+                            else (info.viewportSize.height - info.beforeContentPadding - info.afterContentPadding - seen.sumOf { it.size } - info.mainAxisItemSpacing * (tail - from)).coerceAtLeast(0)
+                        }
+                    }
+                }
+                androidx.compose.runtime.SideEffect { roomAt.intValue = if (room > 0) roomFrom else -1 }
                 // the messages read at Kimi's size (measured off their chat: ~17.5 sp text, 29 dp lines),
                 // a step above the rest of the app; the app's text size setting still scales it
                 val dens = androidx.compose.ui.platform.LocalDensity.current
@@ -282,7 +314,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     chapterJump = null
                 }
                 LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(when (Graph.prefs.chatDensity) { "compact" -> 8.dp; "roomy" -> 30.dp; else -> 18.dp }), contentPadding = PaddingValues(top = topPad + 8.dp + (if (megaRun != null) megaBand else 0.dp), bottom = bottomPad + 12.dp)) {
-                    items(turns, key = { it.first().id }) { turn ->
+                    items(turns, key = { it.first().key }) { turn ->
                         val m = turn.last()
                         val head = turn.first()
                         val open = { u: String -> val l = imageList(); viewer = l to l.indexOf(u).coerceAtLeast(0) }
@@ -302,7 +334,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     }
                     item(key = "tail") {
                         // "Thinking…" fades in and out: without it the chat tail jumped in height
-                        Column(Modifier.fillMaxWidth().animateContentSize(tween(140)).padding(horizontal = 20.dp)) {
+                        // the room is a minimum outside the size animation: it gives way as the reply grows, without lagging behind it
+                        Column(Modifier.fillMaxWidth().heightIn(min = with(dens) { room.toDp() }).animateContentSize(tween(140)).padding(horizontal = 20.dp)) {
                             chat.loadError?.let { Txt(it, size = 14.sp, color = c.danger) }
                             // right after a reply ends the mascot reacts for a moment, by its eyes
                             val outcome = app.ocmobile.ui.components.MascotSignals.outcome
@@ -458,7 +491,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             } else Box(Modifier.navigationBarsPadding()) {
                 ComposerHost(
                     state = state, nav = nav, busy = busy || sendingNow, sessionId = id,
-                    placeholder = if (sendingNow) "Sending…" else if (editing != null) "Edit your message" else if (megaLive) "Add a hint while it searches" else "Reply to ${if (app.ocmobile.data.Persona.on) "cl0udly" else "OpenCode"}…",
+                    placeholder = if (sendingNow) "Sending…" else if (editing != null) "Edit your message" else if (megaLive) "Add a hint while it searches" else if (Oc.look.id == "claude") "Reply or hold to talk" else "Reply to ${if (app.ocmobile.data.Persona.on) "cl0udly" else "OpenCode"}…",
                     dashed = incognito, floating = true,
                     onSend = {
                         val text = state.text.trim()

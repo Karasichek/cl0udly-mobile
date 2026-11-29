@@ -130,6 +130,17 @@ fun DrawerContent(nav: Nav, close: () -> Unit) {
                 if (prefs.drawerSearch) Spacer(Modifier.width(10.dp)) else Spacer(Modifier.weight(1f))
                 if (Oc.look.id == "cloud") app.ocmobile.ui.components.KimiCircleBtn(Ic.Edit, { go(Route.Home) }, size = 52.dp)
                 else app.ocmobile.ui.components.KimiCircleBtn(Ic.Sliders, { go(Route.Settings) }, size = 52.dp)
+            } else if (Oc.look.id == "claude") {
+                // as in Claude: settings, a search field and a white new chat button
+                app.ocmobile.ui.components.ClaudeCircleBtn(Ic.Settings, { go(Route.Settings) }, c.text, "Settings")
+                Spacer(Modifier.width(10.dp))
+                Row(
+                    Modifier.weight(1f).height(48.dp).clip(CircleShape).background(c.surfaceHigh)
+                        .tap(scale = 0.98f) { SearchHandoff.pending = true; go(Route.Recents) }.padding(horizontal = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { Txt("Search", size = 17.sp, color = c.textDim) }
+                Spacer(Modifier.width(10.dp))
+                Box(Modifier.size(48.dp).clip(CircleShape).background(c.text).tap { go(Route.Home) }, contentAlignment = Alignment.Center) { Ico(Ic.Edit, tint = c.bg, size = 22.dp) }
             } else {
             Avatar(52.dp) { go(Route.Profile) }
             Spacer(Modifier.weight(1f))
@@ -201,6 +212,8 @@ private fun DrawerHeader(go: (Route) -> Unit) {
                 fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontSize = 15.sp, color = c.textDim,
             )
         }
+        // Alternative Claude: just the name in serif; search and settings live at the bottom
+        "claude" -> Heading("Alternative Claude", Modifier.padding(start = 24.dp, end = 16.dp, top = 18.dp, bottom = 10.dp), size = 26.sp)
         else -> Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Heading("OpenCode", Modifier.weight(1f), size = 30.sp)
             IconBtn(Ic.Search, { go(Route.Recents) })

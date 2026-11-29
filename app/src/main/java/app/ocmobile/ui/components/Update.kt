@@ -196,6 +196,14 @@ private fun WhatsNewHost() {
 /** What each version brought, said simply. The newest goes on top; add a line per feature when it lands. */
 object WhatsNew {
     val notes: Map<String, List<String>> = mapOf(
+        "0.0.2 beta-4" to listOf(
+            "Go limits come from opencode.ai: the same percents as the console",
+            "Sending is smooth: no jumps with text or pictures, the reply types out evenly",
+            "Your message goes to the top with room below for the reply, like in Claude",
+            "Space used in Local server: see where it went and free it up",
+            "The agent knows your time zone",
+            "New look: Alternative Claude",
+        ),
         "0.0.2 beta-3" to listOf(
             "Major bug fix: error 413 with Pollinations, crashes, the input hiding a draft",
             "Reflect: your time with cl0udly over a week, a month or a year",
