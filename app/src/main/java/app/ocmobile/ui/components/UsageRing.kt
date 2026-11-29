@@ -89,7 +89,7 @@ fun UsageRing(chat: Chat?, nav: Nav) {
             Txt("[${(f * 100).toInt()}%]", size = 14.sp, family = Oc.mono, color = col)
         }
         "kimi", "cloud" -> Box(
-            Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap(onClick = onClick),
+            Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape).tap(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) { Ring(f, col, Modifier.size(22.dp), 3.dp) }
         else -> Box(Modifier.size(44.dp).clip(CircleShape).tap(onClick = onClick), contentAlignment = Alignment.Center) {

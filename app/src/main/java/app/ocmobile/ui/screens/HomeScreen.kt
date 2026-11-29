@@ -233,7 +233,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
     if (picker) ProjectPicker({ picker = false })
 }
 
-/** "Build · Model  Provider", like the mode line in terminal OpenCode. */
+/** "Build · Model", like the mode line in terminal OpenCode. */
 @Composable
 private fun ModeLine(code: Boolean) {
     val c = Oc.c
@@ -247,7 +247,6 @@ private fun ModeLine(code: Boolean) {
             Txt("  ·  ", size = 15.sp, color = c.textDim, family = Oc.mono)
             Txt(model?.name?.ifBlank { null } ?: if (providers.isEmpty()) "…" else prefs.modelId.ifBlank { "no model" }, size = 15.sp, family = Oc.mono, maxLines = 1)
         }
-        provider?.let { Txt(it.name, Modifier.padding(top = 4.dp), size = 13.sp, color = c.textDim, family = Oc.mono, maxLines = 1) }
     }
 }
 

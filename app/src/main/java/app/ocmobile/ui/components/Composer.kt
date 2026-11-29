@@ -170,8 +170,9 @@ fun ComposerHost(
     val readyCol = if (Oc.look.compact) null else sendCol
     var focused by remember { mutableStateOf(false) }
     // cl0udly: a hairline that darkens a little while you type, no glow
-    // cl0udly: the keyboard going away (back, swipe) ends typing, so the input folds back into one line
-    if (look == "cloud") {
+    // one-line looks (ChatGPT, Kimi, cl0udly): the keyboard going away (back, swipe) ends typing,
+    // so the input folds back into one line
+    if (look == "cloud" || compact) {
         val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
         val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
         var imeSeen by remember { mutableStateOf(false) }
@@ -239,7 +240,7 @@ fun ComposerHost(
                         )
                     }
                 },
-                plus = { IconBtn(Ic.Plus, { haptic(); state.showAdd = true }, size = 44.dp, bg = c.text.copy(alpha = 0.08f)) },
+                plus = { IconBtn(Ic.Plus, { haptic(); state.showAdd = true }, size = 44.dp, bg = c.surfaceHigh) },
                 mic = { IconBtn(Ic.Mic, { haptic(); startDict() }, size = 44.dp, tint = c.text) },
                 send = {
                     val bg by animateColorAsState(if (ready) readyCol ?: c.text else if (voice) sendCol ?: c.border else c.border, tween(120), label = "sendBg")
@@ -272,13 +273,14 @@ fun ComposerHost(
                 },
             )
         } else if (compact && !dict.active) Row(Modifier.fillMaxWidth().padding(if (look.kimiLike) 9.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBtn(Ic.Plus, { haptic(); state.showAdd = true }, size = 44.dp, bg = if (look.kimiLike) c.text.copy(alpha = 0.08f) else androidx.compose.ui.graphics.Color.Transparent)
-            Box(Modifier.weight(1f).padding(horizontal = 8.dp).heightIn(min = 24.dp, max = 160.dp), contentAlignment = Alignment.CenterStart) {
+            IconBtn(Ic.Plus, { haptic(); state.showAdd = true }, size = 44.dp, bg = if (look.kimiLike) c.surfaceHigh else androidx.compose.ui.graphics.Color.Transparent)
+            Box(Modifier.weight(1f).padding(horizontal = 8.dp).heightIn(min = 24.dp, max = 160.dp).animateContentSize(tween(140)), contentAlignment = Alignment.CenterStart) {
                 if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim, maxLines = 1)
                 BasicTextField(
                     value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                     textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
-                    cursorBrush = SolidColor(c.text), maxLines = 6, modifier = Modifier.fillMaxWidth(),
+                    cursorBrush = SolidColor(c.text), maxLines = if (focused) 6 else 1,
+                    modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
                 )
             }
             IconBtn(Ic.Mic, { haptic(); startDict() }, size = 44.dp, tint = c.text)
@@ -326,7 +328,6 @@ fun ComposerHost(
                     if (prefs.variant.isNotBlank()) { Spacer(Modifier.width(6.dp)); Txt(prefs.variant.replaceFirstChar { it.uppercase() }, size = 15.sp, color = c.textDim, maxLines = 1) }
                 }
             } else {
-                val providerName = providers.firstOrNull { it.id == prefs.providerId }?.name.orEmpty()
                 IconBtn(Ic.Plus, { haptic(); state.showAdd = true }, size = 36.dp)
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     // agent: switched with a tap, like Tab in the terminal
@@ -342,7 +343,6 @@ fun ComposerHost(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Txt(modelName, size = 14.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                        if (Oc.terminal && providerName.isNotBlank()) { Spacer(Modifier.width(8.dp)); Txt(providerName, size = 13.sp, color = c.textDim, maxLines = 1, modifier = Modifier.widthIn(max = 90.dp)) }
                         if (Oc.desktop) { Spacer(Modifier.width(2.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp) }
                     }
                     if (Oc.desktop && prefs.variant.isNotBlank()) {
@@ -779,7 +779,7 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
                     if (m.reasoning) add("reasoning")
                 }.joinToString(" · ")
                 Row(
-                    Modifier.fillMaxWidth().background(c.surface).tap(scale = 1f) {
+                    Modifier.fillMaxWidth().then(if (Oc.look.id == "cloud") Modifier.clip(Oc.round(20.dp)) else Modifier).background(c.surface).tap(scale = 1f) {
                         pickModel(pid, m)
                         if (m.variantNames.isEmpty()) onDismiss()
                     }.padding(horizontal = 18.dp, vertical = 13.dp),
@@ -799,7 +799,7 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
         if (current != null && current.variantNames.isNotEmpty()) {
             Box(Modifier.padding(bottom = 14.dp)) {
                 SettingsGroup {
-                    Row(Modifier.fillMaxWidth().background(c.surface).tap(scale = 1f, onClick = onEffort).padding(horizontal = 18.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().then(if (Oc.look.id == "cloud") Modifier.clip(Oc.round(20.dp)) else Modifier).background(c.surface).tap(scale = 1f, onClick = onEffort).padding(horizontal = 18.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Txt("Effort", size = 19.sp)
                         if (prefs.variant == "medium" || prefs.variant.isBlank()) { Spacer(Modifier.width(10.dp)); Chip("Recommended") }
                         Spacer(Modifier.weight(1f))

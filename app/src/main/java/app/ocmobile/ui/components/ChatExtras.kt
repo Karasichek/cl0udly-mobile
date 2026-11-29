@@ -124,23 +124,22 @@ fun CostHint(chat: Chat?, text: String, attachments: Int) {
     }
 }
 
-/** The price of the message being typed ("Free model", "≈ $0.02 · 1.3% of 5h"), or null when there's nothing to show. */
+/** The price of the message being typed ("≈ $0.02 · 1.3% of 5h"), or null when there's nothing to show. */
 fun costHintText(chat: Chat?, text: String, attachments: Int): String? {
     val prefs = Graph.prefs
     if (!prefs.costHint || text.isBlank()) return null
     val m = Graph.catalog.model(prefs.providerId, prefs.modelId) ?: return null
     fun price(k: String) = m.cost?.get(k)?.jsonPrimitive?.doubleOrNull ?: 0.0
     val pin = price("input"); val pout = price("output"); val pcache = m.cost?.get("cache_read")?.jsonPrimitive?.doubleOrNull ?: pin
-    val hint = if (pin == 0.0 && pout == 0.0) "Free model" else {
-        val replies = chat?.messages?.mapNotNull { it.info.tokens?.takeIf { t -> t.output > 0 } }.orEmpty()
-        val ctxTokens = replies.lastOrNull()?.let { it.input + it.cache.read + it.cache.write + it.output } ?: 12_000L
-        val outAvg = if (replies.isEmpty()) 800L else replies.takeLast(5).map { it.output + it.reasoning }.average().toLong()
-        val newTokens = text.length / 4 + attachments * 1_200
-        val usd = (ctxTokens * pcache + newTokens * pin + outAvg * pout) / 1_000_000.0
-        val counted = prefs.limitProviders.split(',').map { it.trim() }.let { it.isEmpty() || prefs.providerId in it }
-        val share = if (counted && prefs.limit5h > 0) usd / prefs.limit5h * 100 else null
-        "≈ " + Fmt.price(usd) +
-            (share?.let { " · " + (if (it < 0.1) "<" + Fmt.percent(0.1, 1) else Fmt.percent(it, 1)) + " of 5h" } ?: "")
-    }
-    return hint
+    // free models show no price at all: there's nothing to warn about
+    if (pin == 0.0 && pout == 0.0) return null
+    val replies = chat?.messages?.mapNotNull { it.info.tokens?.takeIf { t -> t.output > 0 } }.orEmpty()
+    val ctxTokens = replies.lastOrNull()?.let { it.input + it.cache.read + it.cache.write + it.output } ?: 12_000L
+    val outAvg = if (replies.isEmpty()) 800L else replies.takeLast(5).map { it.output + it.reasoning }.average().toLong()
+    val newTokens = text.length / 4 + attachments * 1_200
+    val usd = (ctxTokens * pcache + newTokens * pin + outAvg * pout) / 1_000_000.0
+    val counted = prefs.limitProviders.split(',').map { it.trim() }.let { it.isEmpty() || prefs.providerId in it }
+    val share = if (counted && prefs.limit5h > 0) usd / prefs.limit5h * 100 else null
+    return "≈ " + Fmt.price(usd) +
+        (share?.let { " · " + (if (it < 0.1) "<" + Fmt.percent(0.1, 1) else Fmt.percent(it, 1)) + " of 5h" } ?: "")
 }

@@ -58,8 +58,10 @@ jobs:
           cp armv7.apk "$V7" && zip -q "$V7.zip" "$V7"
           NOTES="docs/releases/$TAG.md"
           [ -f "$NOTES" ] || echo "cl0udly $TAG" > "$NOTES"
-          # betas go out as full releases, visible as the latest one (not marked pre-release)
+          # betas go out as full releases, visible as the latest one (not marked pre-release);
+          # release candidates (v*-rc-*) are pre-releases and never become "latest"
           PRE=""
+          case "$TAG" in *-rc-*) PRE="--prerelease" ;; esac
           NAME="${TAG/-beta-/ beta-}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber

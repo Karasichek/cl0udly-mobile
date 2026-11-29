@@ -88,13 +88,13 @@ val LocalInTopBar = compositionLocalOf { false }
 fun KimiCircleBtn(icon: ImageVector, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 48.dp, tint: Color = Oc.c.text, contentDescription: String? = app.ocmobile.ui.theme.iconLabel(icon)) {
     val c = Oc.c
     Box(
-        Modifier.size(size).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap(onClick = onClick)
+        Modifier.size(size).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape).tap(onClick = onClick)
             .semantics { role = androidx.compose.ui.semantics.Role.Button; if (contentDescription != null) this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) { TopBarIcon(icon, tint, 22.dp) }
 }
 
-/** Model pill in the header: "OpenCode" and the model in grey, like "Kimi K2.8 Preview". */
+/** Model pill in the header: just the model in grey, like "Kimi K2.8 Preview". */
 @Composable
 fun KimiModelPill(onClick: () -> Unit) {
     val c = Oc.c
@@ -102,12 +102,10 @@ fun KimiModelPill(onClick: () -> Unit) {
     val providers by Graph.catalog.providers.collectAsState()
     val name = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Model" }
     Row(
-        Modifier.padding(start = 8.dp).height(48.dp).widthIn(max = 196.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f))
+        Modifier.padding(start = 8.dp).height(48.dp).widthIn(max = 196.dp).clip(CircleShape).background(c.surfaceHigh)
             .border(1.dp, c.border, CircleShape).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Txt("OpenCode", size = 17.sp, maxLines = 1)   // the model runs through OpenCode, so that's what we say, in any look
-        Spacer(Modifier.width(7.dp))
         Txt(name.removeSuffix(" Free"), Modifier.weight(1f, fill = false), size = 17.sp, color = c.textDim, maxLines = 1)
     }
 }
@@ -385,7 +383,7 @@ fun KimiHero(code: Boolean, typing: Boolean = false, onMore: () -> Unit) {
             size = 25.sp, weight = FontWeight.SemiBold, align = TextAlign.Center, lineHeight = 34.sp,
         )
         Spacer(Modifier.height(18.dp))
-        if (Oc.look.id != "cloud") Box(Modifier.clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).tap(scale = 0.96f, onClick = onMore).padding(horizontal = 18.dp, vertical = 10.dp)) {
+        if (Oc.look.id != "cloud") Box(Modifier.clip(CircleShape).background(c.surfaceHigh).tap(scale = 0.96f, onClick = onMore).padding(horizontal = 18.dp, vertical = 10.dp)) {
             Txt("More models", size = 16.sp, color = c.accent, weight = FontWeight.Medium)
         }
     }
@@ -491,10 +489,10 @@ fun KimiAddPanel(
 private fun AddTile(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
     val c = Oc.c
     Column(
-        modifier.clip(RoundedCornerShape(28.dp)).background(c.text.copy(alpha = 0.06f)).tap(scale = 0.95f, onClick = onClick).padding(vertical = 14.dp),
+        modifier.clip(RoundedCornerShape(28.dp)).background(c.surfaceHigh).tap(scale = 0.95f, onClick = onClick).padding(vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(48.dp).clip(CircleShape).background(c.text.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) { Ico(icon, size = 24.dp) }
+        Box(Modifier.size(48.dp).clip(CircleShape).background(c.surface), contentAlignment = Alignment.Center) { Ico(icon, size = 24.dp) }
         Spacer(Modifier.height(8.dp))
         Txt(label, size = 16.sp)
     }
@@ -515,7 +513,7 @@ fun AskIdeas(code: Boolean, onPick: (String) -> Unit) {
     val ideas = remember(code) { (if (code) CODE_IDEAS else CHAT_IDEAS).shuffled().take(3) }
     Column(Modifier.padding(horizontal = 32.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ideas.forEach { t ->
-            Box(Modifier.clip(RoundedCornerShape(16.dp)).background(c.text.copy(alpha = 0.06f)).tap(scale = 0.97f) { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Box(Modifier.clip(RoundedCornerShape(16.dp)).background(c.surfaceHigh).tap(scale = 0.97f) { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Txt(t, size = 15.sp, color = c.textDim, maxLines = 1)
             }
         }

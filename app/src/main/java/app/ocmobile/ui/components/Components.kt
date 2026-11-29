@@ -247,7 +247,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 private val tgColors = listOf(0xFFF2564E, 0xFFF49B34, 0xFF45B649, 0xFF3D8BF2, 0xFF9B6BEB, 0xFF3DB4E6, 0xFFEF5DA8, 0xFF5C6BC0)
 private fun tgColor(key: String) = Color(tgColors[(key.hashCode() and 0x7fffffff) % tgColors.size])
 
-/** A group of rows in one "tile": a 2 dp gap between rows, rounded edges. */
+/** A group of settings rows: one tile with thin gaps, or separate rounded cards in the cl0udly look. */
 @Composable
 fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = Oc.c
@@ -258,10 +258,12 @@ fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScop
         "messenger" -> modifier.fillMaxWidth().background(c.border)
         "cards" -> modifier.padding(horizontal = 16.dp).fillMaxWidth()
         "chatgpt" -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(18.dp)).background(c.border)
+        // cl0udly: every row is its own card with a gap, so the flat edges inside a group get rounded too
+        "cloud" -> modifier.padding(horizontal = 16.dp).fillMaxWidth()
         // the gaps between rows show the page colour, not the pictures drawn behind the page
         else -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(24.dp)).background(c.bg)
     }
-    val gap = when (Oc.look.id) { "hairline", "notebook", "messenger", "chatgpt" -> 1.dp; "cards" -> 8.dp; else -> 2.dp }
+    val gap = when (Oc.look.id) { "hairline", "notebook", "messenger", "chatgpt" -> 1.dp; "cards", "cloud" -> 8.dp; else -> 2.dp }
     Column(m, verticalArrangement = Arrangement.spacedBy(gap), content = content)
 }
 
@@ -283,6 +285,7 @@ fun SettingsRow(
     val bg = when (look) {
         "hairline", "notebook" -> modifier.fillMaxWidth().background(c.bg)
         "cards" -> modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp))
+        "cloud" -> modifier.fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface)
         else -> modifier.fillMaxWidth().background(c.surface)
     }
     val pad = when (look) {
