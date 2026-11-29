@@ -188,22 +188,24 @@ fun ComposerHost(
     val known by Graph.catalog.commands.collectAsState()
     val names = remember(known) { known.map { it.name }.toSet() }
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
+    // Material 3 Expressive: a text field is extra-large (28dp), not a full pill.
+    val fieldRadius = 28.dp
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             .then(if (look == "cloud") Modifier else Modifier.animateContentSize(tween(140)))
-            .clip(if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(30.dp))
+            .clip(if (compact) RoundedCornerShape(fieldRadius) else Oc.round(fieldRadius))
             .background(when { compact -> c.surfaceHigh; look == "hairline" || look == "notebook" -> c.bg; else -> c.surface })
             .then(
                 when {
-                    dashed -> Modifier.dashedBorder(c.textDim, 30.dp)
+                    dashed -> Modifier.dashedBorder(c.textDim, fieldRadius)
                     // Hairline: an empty 1px frame; Notebook: no frame, just a rule on top, like a line in a notebook
-                    look == "hairline" -> Modifier.border(1.dp, c.border, Oc.round(30.dp))
+                    look == "hairline" -> Modifier.border(1.dp, c.border, Oc.round(fieldRadius))
                     look == "notebook" -> Modifier.drawBehind { drawRect(c.accent.copy(alpha = 0.55f), size = androidx.compose.ui.geometry.Size(size.width, 1.5.dp.toPx())) }
-                    compact -> Modifier.border(1.dp, c.border, RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp))
+                    compact -> Modifier.border(1.dp, c.border, RoundedCornerShape(fieldRadius))
                     Oc.terminal -> Modifier.drawBehind { drawRect(c.link, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
-                    Oc.desktop -> Modifier.border(1.dp, c.border, Oc.round(30.dp))
-                    look == "cloud" -> Modifier.border(1.dp, cloudEdge, Oc.round(30.dp))
-                    else -> Modifier.border(1.5.dp, c.border, Oc.round(30.dp))
+                    Oc.desktop -> Modifier.border(1.dp, c.border, Oc.round(fieldRadius))
+                    look == "cloud" -> Modifier.border(1.dp, cloudEdge, Oc.round(fieldRadius))
+                    else -> Modifier.border(1.5.dp, c.border, Oc.round(fieldRadius))
                 },
             ),
     ) {
