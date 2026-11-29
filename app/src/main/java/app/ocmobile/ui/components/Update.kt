@@ -196,6 +196,16 @@ private fun WhatsNewHost() {
 /** What each version brought, said simply. The newest goes on top; add a line per feature when it lands. */
 object WhatsNew {
     val notes: Map<String, List<String>> = mapOf(
+        "0.0.2 beta-3" to listOf(
+            "Google Sans Flex as the default typeface, closer to Material 3 Expressive",
+            "One corner-radius scale for the input, menus, cards and the agent strip",
+            "The prompt field is a 28dp rounded rectangle now, not a pill",
+            "The agent strip above the input has its own surface and matches the field",
+            "Tools install themselves after the first start: git, curl, Node, Lua and BusyBox",
+            "The sandbox runs on its own threads, so the app stays smooth while a command runs",
+            "Fixed: card buttons (Try again, Allow, Deny, Continue) could crash when the card closed",
+            "Fixed: the prompt field's see-through background",
+        ),
         "0.0.2 beta-2" to listOf(
             "New look: a night sky with pixel clouds, and a new launch screen",
             "Menus and windows open right where you tap, as floating cards",
