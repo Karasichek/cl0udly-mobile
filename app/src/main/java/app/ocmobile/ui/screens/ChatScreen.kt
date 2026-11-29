@@ -7,6 +7,8 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,6 +92,10 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     val session = sessions.firstOrNull { it.id == id } ?: hub.session(id)
     val incognito = hub.isIncognito(id)
     val busy = statuses[id] == "busy" || statuses[id] == "retry"
+    // a Mega search: the planet and the page cards while it searches, the planet behind the report after
+    val megaRun = if (app.ocmobile.data.MegaSearch.isMega(id)) app.ocmobile.data.MegaSearch.run(id) else null
+    val megaLive = megaRun?.phase.let { it == app.ocmobile.data.MegaSearch.Phase.Search || it == app.ocmobile.data.MegaSearch.Phase.Paused }
+    var megaBand by remember { mutableStateOf(0.dp) }
     val state = rememberComposerState()
     val listState = rememberLazyListState()
     // an error card's "Change model" opens this chat's picker
@@ -102,11 +108,16 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     var confirmDelete by remember { mutableStateOf(false) }
     var showDiff by remember { mutableStateOf(false) }
     var showTimeline by remember { mutableStateOf(false) }
+    var showChapters by remember { mutableStateOf(false) }
+    var showGit by remember { mutableStateOf(false) }
+    var showFiles by remember { mutableStateOf(false) }
+    var chapterJump by remember { mutableStateOf<String?>(null) }
     var actionsFor by remember { mutableStateOf<ChatMessage?>(null) }
     var selectText by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<ChatMessage?>(null) }
     val pinned = Graph.prefs.pinnedSet()
-    var stick by remember { mutableStateOf(true) }
+    // a finished Mega search opens at its top: the planet, then the report rising over it as you scroll
+    var stick by remember { mutableStateOf(!app.ocmobile.data.MegaSearch.isMega(id)) }
     var voice by remember { mutableStateOf(false) }
     var sendingNow by remember { mutableStateOf(false) }
     // what you were typing stays with the chat (across leaving it and closing the app) until you send or erase it
@@ -169,6 +180,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             val resized = lastViewport != 0 && viewport != lastViewport
             lastViewport = viewport
             val seen = info.visibleItemsInfo.lastOrNull() ?: continue
+            // a new message or two just came in below: glide down to them instead of jumping
+            if (seen.index < info.totalItemsCount - 2 && seen.index >= info.totalItemsCount - 4) { runCatching { listState.animateScrollToItem(info.totalItemsCount - 1) }; continue }
             // the end is far away (opened an old chat, tapped "down"): go straight there
             if (seen.index < info.totalItemsCount - 2) { listState.scrollToItem(info.totalItemsCount - 1); continue }
             // the last chunk is still past the screen edge: catch up smoothly, not with a jump
@@ -179,7 +192,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     }
     // first time the chat is shown: straight to the end, without scrolling through the whole history
     LaunchedEffect(chat.messages.isNotEmpty()) {
-        if (chat.messages.isNotEmpty()) listState.scrollToItem(chat.messages.size)
+        if (chat.messages.isNotEmpty() && megaRun == null) listState.scrollToItem(chat.messages.size)
     }
 
     fun imageList(): List<String> = chat.messages.flatMap { m ->
@@ -193,7 +206,14 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
         }
     }
 
-    fun beginEdit(m: ChatMessage) { editing = m; state.attachments.clear(); state.text = userText(m) }
+    // going back: the edit or undo waiting for "yes" after the warning of what is lost
+    var rewindAsk by remember { mutableStateOf<Pair<ChatMessage, Boolean>?>(null) }
+    fun startEdit(m: ChatMessage) { editing = m; state.attachments.clear(); state.text = userText(m) }
+    fun beginEdit(m: ChatMessage) {
+        // the last message: nothing after it to lose, edit right away
+        if (app.ocmobile.data.Rewind.warning(app.ocmobile.data.Rewind.risk(chat.messages.toList(), m.id), editing = true).isEmpty()) startEdit(m)
+        else rewindAsk = m to true
+    }
     fun retry(m: ChatMessage) {
         val parent = chat.messages.firstOrNull { it.id == m.info.parentID } ?: return
         scope.launch { runCatching { hub.edit(ctx, id, parent, userText(parent), emptyList()) }.onFailure { hub.toasts.tryEmit(it.message ?: "Retry failed") } }
@@ -231,7 +251,10 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     Row { Spacer(Modifier.weight(0.5f)); app.ocmobile.ui.components.Skeleton(Modifier.weight(0.5f), lines = 1, height = 40.dp) }
                     app.ocmobile.ui.components.Skeleton(lines = 3)
                 }
+            } else if (megaLive) {
+                app.ocmobile.ui.mega.MegaScene(id, chat, topPad, bottomPad)
             } else {
+                if (megaRun != null) app.ocmobile.ui.mega.MegaBackdrop(id, chat, topPad, bottomPad) { megaBand = it }
                 // one reply's steps arrive as separate messages: merge them into one turn. Rebuilt only when
                 // messages come or go, not on every chunk of text (the text is read inside each item)
                 val turns by remember(chat) {
@@ -252,19 +275,29 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(dens.density, dens.fontScale * CHAT_TEXT),
                     app.ocmobile.ui.components.LocalChatText provides true,
                 ) {
-                LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(top = topPad + 8.dp, bottom = bottomPad + 12.dp)) {
+                LaunchedEffect(chapterJump) {
+                    val target = chapterJump ?: return@LaunchedEffect
+                    val at = turns.indexOfFirst { t -> t.any { it.id == target } }
+                    if (at >= 0) { stick = false; listState.animateScrollToItem(at) }
+                    chapterJump = null
+                }
+                LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(when (Graph.prefs.chatDensity) { "compact" -> 8.dp; "roomy" -> 30.dp; else -> 18.dp }), contentPadding = PaddingValues(top = topPad + 8.dp + (if (megaRun != null) megaBand else 0.dp), bottom = bottomPad + 12.dp)) {
                     items(turns, key = { it.first().id }) { turn ->
                         val m = turn.last()
                         val head = turn.first()
                         val open = { u: String -> val l = imageList(); viewer = l to l.indexOf(u).coerceAtLeast(0) }
                         // our own bubble already appeared as a draft (zzzz-local-…); the real one from the server replaces it without appearing twice
                         Appear(animate = chat.live && head.id !in chat.initialIds && !(m.info.isUser && !m.id.startsWith("zzzz-local")), modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) {
+                            Column {
+                            ChapterLine(id, head.id)
+                            if (head !== m) ChapterLine(id, m.id)
                             if (m.info.isUser) UserBubble(m, open, onSelect = { selectText = userText(m) }, onEdit = { beginEdit(m) })
                             else AssistantBlock(
                                 m, m === chat.messages.lastOrNull(), open, onLong = { actionsFor = m },
                                 parts = if (turn.size == 1) m.parts else turn.flatMap { it.parts },
                                 onRetry = if (m === chat.messages.lastOrNull() && !busy && m.info.time.completed != null) ({ retry(m) }) else null,
                             )
+                            }
                         }
                     }
                     item(key = "tail") {
@@ -330,7 +363,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 title = null,
                 left = { Row(verticalAlignment = Alignment.CenterVertically) { if (incognito) IconBtn(Ic.Close, { nav.pop() }) else app.ocmobile.ui.components.MenuBtn(onMenu); app.ocmobile.ui.components.TopModelPill(state) } },
                 right = {
-                    app.ocmobile.ui.components.UsageRing(chat, nav)
+                    if (megaLive) app.ocmobile.ui.mega.MegaPauseButton(id) else app.ocmobile.ui.components.UsageRing(chat, nav)
                     if (!incognito) {
                         // no title over the chat: rename, pin, memory, changes, fork, compact, archive and delete live here
                         Box {
@@ -353,8 +386,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                             hub.toasts.tryEmit(if (!on) "Memory is on in this chat" else "This chat won't read or save memory")
                                         }
                                     },
+                                    if (Chapters.of(id).none { ch -> chat.messages.any { it.id == ch.messageId } }) null else MenuItem("Chapters", Ic.Menu) { showChapters = true },
                                     MenuItem("Timeline", Ic.Clock) { showTimeline = true },
+                                    if (Graph.devices.isRemote || chat.directory.isNullOrBlank()) null else MenuItem("Git", Ic.Branch) { showGit = true },
                                     MenuItem("Changes", Ic.Diff) { showDiff = true },
+                                    MenuItem("Files", Ic.File) { showFiles = true },
                                     MenuItem("Fork", Ic.Branch) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.getOrNull()?.let { nav.openChat(it.id) } } },
                                     MenuItem("Compact context", Ic.Scroll) { scope.launch { runCatching { Graph.api.summarize(id, chat.directory, Graph.prefs.providerId, Graph.prefs.modelId) } } },
                                     MenuItem("Archive", Ic.Archive) { scope.launch { runCatching { Graph.api.archiveSession(id, chat.directory) }; nav.pop() } },
@@ -371,6 +407,14 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             val allS by hub.allSessions.collectAsState()
             val myPerm = perms.firstOrNull { it.sessionID == id } ?: perms.firstOrNull { p -> allS[p.sessionID]?.parentID == id }
             val myQuestion = questions.firstOrNull { it.sessionID == id }
+            if (app.ocmobile.data.Rewind.undone[id] == true && editing == null) Row(
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Ico(Ic.Refresh, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(10.dp))
+                Txt("Undone. Your next message makes it final.", size = 14.sp, color = c.textDim, modifier = Modifier.weight(1f))
+                app.ocmobile.ui.components.SmallButton("Restore", { scope.launch { runCatching { hub.restoreUndone(id) }.onFailure { hub.toasts.tryEmit(it.message ?: "Couldn't restore") } } })
+            }
             editing?.let {
                 Row(
                     Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
@@ -383,7 +427,22 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             }
             app.ocmobile.ui.components.InterruptedCard(id)
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.PreviewChips(chat, id, nav)
+            // quick replies: one tap sends a phrase you use often
+            if (Graph.prefs.quickOn && !busy && editing == null && myQuestion == null && myPerm == null && chat.messages.isNotEmpty()) {
+                val phrases = Graph.prefs.quickPhrases.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                if (phrases.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    phrases.forEach { ph ->
+                        Txt(ph, Modifier.clip(Oc.round(16.dp)).background(c.surface.copy(alpha = 0.9f)).border(1.dp, c.border, Oc.round(16.dp))
+                            .clickable { stick = true; scope.launch { runCatching { hub.send(ctx, id, ph, emptyList()) }.onFailure { hub.toasts.tryEmit(it.message ?: "Send failed") } } }
+                            .padding(horizontal = 14.dp, vertical = 8.dp), size = 14.sp, raw = true)
+                    }
+                }
+            }
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.HelperClouds(id)
+            // folder · branch of a code chat, a tap opens Git (Settings → Layout)
+            val dir = chat.directory
+            if (myQuestion == null && myPerm == null && Graph.prefs.composerChips && !dir.isNullOrBlank() && dir.trimEnd('/') != app.ocmobile.data.CHAT_DIR)
+                ComposerChips(dir, git = !Graph.devices.isRemote) { showGit = true }
             if (myQuestion != null || myPerm != null) Box(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
                 androidx.compose.animation.AnimatedContent(myQuestion?.id ?: myPerm?.id, label = "ask", transitionSpec = {
                     (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(160)) { it / 4 }) togetherWith
@@ -399,7 +458,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             } else Box(Modifier.navigationBarsPadding()) {
                 ComposerHost(
                     state = state, nav = nav, busy = busy || sendingNow, sessionId = id,
-                    placeholder = if (sendingNow) "Sending…" else if (editing != null) "Edit your message" else "Reply to ${if (app.ocmobile.data.Persona.on) "cl0udly" else "OpenCode"}…",
+                    placeholder = if (sendingNow) "Sending…" else if (editing != null) "Edit your message" else if (megaLive) "Add a hint while it searches" else "Reply to ${if (app.ocmobile.data.Persona.on) "cl0udly" else "OpenCode"}…",
                     dashed = incognito, floating = true,
                     onSend = {
                         val text = state.text.trim()
@@ -408,11 +467,18 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         state.clear(); stick = true; editing = null; sendingNow = true
                         scope.launch {
                             runCatching { if (e != null) hub.edit(ctx, id, e, text, atts) else hub.send(ctx, id, text, atts) }
-                                .onFailure { hub.toasts.tryEmit(it.message ?: "Send failed") }
+                                .onFailure {
+                                    // the risk notice was declined: the text comes back to the input
+                                    if (it is app.ocmobile.data.MegaSearch.Cancelled) { state.text = text; state.attachments.addAll(atts) }
+                                    else hub.toasts.tryEmit(it.message ?: "Send failed")
+                                }
                             sendingNow = false
                         }
                     },
-                    onStop = { scope.launch { runCatching { Graph.api.abort(id, chat.directory) } } },
+                    onStop = {
+                        if (megaLive) app.ocmobile.data.MegaSearch.finish(id, "the user stopped it")
+                        else scope.launch { runCatching { Graph.api.abort(id, chat.directory) } }
+                    },
                     onVoice = if (incognito) null else ({ voice = true }),
                 )
             }
@@ -435,11 +501,32 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             onSelect = { selectText = messageText(m) },
             onEdit = if (m.info.isUser) ({ beginEdit(m) }) else null,
             onRetry = if (!m.info.isUser) ({ retry(m) }) else null,
-            onFork = { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, m.id) }.getOrNull()?.let { nav.openChat(it.id) } } },
+            onUndo = if (!m.info.isUser && !Graph.devices.isRemote) ({ rewindAsk = m to false }) else null,
+            // the copy keeps everything up to and including this message
+            onFork = {
+                val next = chat.messages.getOrNull(chat.messages.indexOf(m) + 1)?.id
+                scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, next) }.getOrNull()?.let { nav.openChat(it.id) } }
+            },
             onDelete = { scope.launch { runCatching { Graph.api.deleteMessage(id, chat.directory, m.id) }.onSuccess { chat.messages.remove(m) } } },
+            sessionId = id,
+            onQuote = { t -> state.text = t.trim().lines().joinToString("\n") { "> $it" } + "\n\n" + state.text },
         )
     }
     selectText?.let { SelectTextSheet(it) { selectText = null } }
+    rewindAsk?.let { (m, isEdit) ->
+        val lines = remember(m.id) { app.ocmobile.data.Rewind.warning(app.ocmobile.data.Rewind.risk(chat.messages.toList(), m.id), isEdit) }
+        app.ocmobile.ui.components.OcDialog(if (isEdit) "Edit an earlier message?" else "Undo from here?", { rewindAsk = null }, if (isEdit) "Edit" else "Undo", {
+            rewindAsk = null
+            if (isEdit) startEdit(m)
+            else scope.launch { runCatching { hub.undoFrom(id, m) }.onFailure { hub.toasts.tryEmit(it.message ?: "Couldn't undo") } }
+        }, danger = !isEdit) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Txt(if (isEdit) "The chat goes back to this message and the agent answers your new text." else "The chat goes back to before this reply.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+                (lines.ifEmpty { listOf("Nothing after it is lost.") }).forEach { Txt("• $it", size = 15.sp, lineHeight = 21.sp) }
+                if (!isEdit) Txt("Until you send the next message, Restore brings it all back.", size = 14.sp, color = c.textDim)
+            }
+        }
+    }
 
     if (rename) {
         var t by remember { mutableStateOf(session?.title.orEmpty()) }
@@ -452,6 +539,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     if (confirmDelete) LaunchedEffect(Unit) { confirmDelete = false; nav.pop(); hub.deleteWithUndo(listOf(id)) }
     if (showDiff) DiffSheet(id, chat.directory) { showDiff = false }
     if (showTimeline) TimelineSheet(chat) { showTimeline = false }
+    if (showGit) chat.directory?.let { GitSheet(it) { showGit = false } }
+    if (showFiles) FilesSheet("Files in this chat", remember(chat.messages.size) { chat.messages.flatMap { changedFiles(it.parts) }.distinct() }, chat.directory) { showFiles = false }
+    if (showChapters) app.ocmobile.ui.components.FloatMenu({ showChapters = false }, Chapters.of(id).filter { ch -> chat.messages.any { it.id == ch.messageId } }.map { ch ->
+        app.ocmobile.ui.components.FloatItem(ch.title) { chapterJump = ch.messageId }
+    }, "Chapters")
 }
 
 /** Soft appearance of a new message: opacity and a slide from below. */
@@ -543,9 +635,7 @@ private fun RetryCard(r: app.ocmobile.data.RetryInfo, nav: Nav, onStop: () -> Un
         @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
         androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (r.message.contains("Free usage", ignoreCase = true)) {
-                val scope = androidx.compose.runtime.rememberCoroutineScope()
                 app.ocmobile.ui.components.SmallButton("Free options", { nav.push(app.ocmobile.ui.Route.Login) }, filled = true)
-                app.ocmobile.ui.components.SmallButton("No account", { scope.launch { runCatching { app.ocmobile.data.FreeModels.enablePollinations() }; Graph.chats.toasts.tryEmit("Switched to GPT-OSS 20B (Pollinations). Send again.") } })
             } else app.ocmobile.ui.components.SmallButton("Connect provider", { nav.push(app.ocmobile.ui.Route.Providers) }, filled = true)
             r.link?.let { l -> app.ocmobile.ui.components.SmallButton(r.label?.replaceFirstChar { it.uppercase() } ?: "Open", { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(l)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }) }
         }
@@ -613,5 +703,30 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
                 }
             }
         }
+    }
+}
+
+/** Above the input in a code chat: the folder and, in a git repo, its branch. A tap opens the Git panel. */
+@Composable
+private fun ComposerChips(dir: String, git: Boolean, onGit: () -> Unit) {
+    val c = Oc.c
+    val branch by androidx.compose.runtime.produceState<String?>(null, dir, git) {
+        value = if (git) runCatching { app.ocmobile.data.Git.status(dir).takeIf { it.repo }?.branch }.getOrNull() else null
+    }
+    Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Chip(Ic.Folder, dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, onGit)
+        branch?.let { Chip(Ic.Branch, it, onGit) }
+    }
+}
+
+@Composable
+private fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, onClick: () -> Unit) {
+    val c = Oc.c
+    Row(
+        Modifier.clip(Oc.pill).background(c.surface.copy(alpha = 0.9f)).border(1.dp, c.border, Oc.pill).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Ico(icon, tint = c.textDim, size = 15.dp); Spacer(Modifier.width(7.dp))
+        Txt(text, size = 14.sp, maxLines = 1)
     }
 }

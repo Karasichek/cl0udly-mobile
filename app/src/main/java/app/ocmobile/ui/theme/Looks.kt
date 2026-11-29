@@ -2,6 +2,7 @@ package app.ocmobile.ui.theme
 
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.Font
@@ -142,6 +143,23 @@ fun androidx.compose.ui.Modifier.screenBackdrop(variant: String): androidx.compo
 @androidx.compose.runtime.Composable
 fun androidx.compose.ui.Modifier.lookBackdrop(home: Boolean = false): androidx.compose.ui.Modifier {
     val c = Oc.c
+    // your own picture behind the chat, covered by the background color so the text stays readable
+    val pic = app.ocmobile.Graph.prefs.chatBackground
+    if (!home && pic.isNotBlank()) {
+        val img = androidx.compose.runtime.remember(pic) {
+            runCatching {
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(pic, o)
+                // about screen size is enough: a full photo would take tens of MB
+                var s = 1; while (o.outWidth / (s * 2) >= 1080 && o.outHeight / (s * 2) >= 1080) s *= 2
+                android.graphics.BitmapFactory.decodeFile(pic, android.graphics.BitmapFactory.Options().apply { inSampleSize = s })?.asImageBitmap()
+            }.getOrNull()
+        }
+        if (img != null) {
+            val dim = (app.ocmobile.Graph.prefs.chatBgDim.toIntOrNull() ?: 70).coerceIn(0, 90) / 100f
+            return this.background(c.bg).drawBehind { coverImage(img); drawRect(c.bg.copy(alpha = dim)) }
+        }
+    }
     // cl0udly: on home and in chat the clouds are only at the top, the input area stays clean
     if (Oc.look.id == "cloud") return with(app.ocmobile.ui.components.CloudBackdrop) { backdrop(c.bg, c.isDark, if (home) "home" else "chat", topOnly = true) }
     if (Oc.look.id != "notebook") return this.background(c.bg)
@@ -151,4 +169,14 @@ fun androidx.compose.ui.Modifier.lookBackdrop(home: Boolean = false): androidx.c
         while (y < size.height) { drawRect(c.border.copy(alpha = 0.55f), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Size(size.width, 1f)); y += step }
         drawRect(c.accent.copy(alpha = 0.3f), androidx.compose.ui.geometry.Offset(12.dp.toPx(), 0f), androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height))
     }
+}
+
+/** Draws [img] to fill the area, cut to its proportions (like ContentScale.Crop). */
+fun androidx.compose.ui.graphics.drawscope.DrawScope.coverImage(img: androidx.compose.ui.graphics.ImageBitmap) {
+    val k = maxOf(size.width / img.width, size.height / img.height)
+    val sw = (size.width / k).toInt().coerceIn(1, img.width); val sh = (size.height / k).toInt().coerceIn(1, img.height)
+    drawImage(
+        img, androidx.compose.ui.unit.IntOffset((img.width - sw) / 2, (img.height - sh) / 2), androidx.compose.ui.unit.IntSize(sw, sh),
+        dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()),
+    )
 }

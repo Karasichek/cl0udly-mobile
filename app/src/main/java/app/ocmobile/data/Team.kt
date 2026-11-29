@@ -81,7 +81,9 @@ object Team {
         val inp = num("input"); val out = num("output")
         fun f(d: Double) = if (d >= 10) String.format(java.util.Locale.US, "%.0f", d) else String.format(java.util.Locale.US, "%.2f", d).trimEnd('0').trimEnd('.')
         return when {
-            m.endsWith("-free") || p == "pollinations" -> "free"
+            // without a key Pollinations now refuses anything over 16,000 characters, less than OpenCode's own prompt
+            p == "pollinations" -> "needs a Pollinations key"
+            m.endsWith("-free") -> "free"
             p == "opencode-go" -> "subscription: OpenCode Go"
             p == "github-copilot" || p == "copilot-chat" -> "subscription: GitHub Copilot"
             inp == 0.0 && out == 0.0 -> "free"

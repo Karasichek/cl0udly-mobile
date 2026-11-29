@@ -183,6 +183,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                             val dir = if (code || Graph.devices.isRemote) Graph.prefs.currentDir else CHAT_DIR
                             if (!Graph.devices.isRemote) Graph.paths.host(dir).mkdirs()
                             val flight = launch { prog.animateTo(1f, androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+                            if (!app.ocmobile.data.MegaSearch.ready(null)) throw app.ocmobile.data.MegaSearch.Cancelled()
                             val s = Graph.chats.createSession(dir)
                             if (ghost) Graph.chats.markIncognito(s.id)
                             Graph.chats.send(ctx, s.id, text, atts)

@@ -68,6 +68,8 @@ fun DrawerContent(nav: Nav, close: () -> Unit) {
         val navBar = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val loaded = Graph.chats.loaded.collectAsState().value
         val cloudLook = Oc.look.id == "cloud"
+        // a new grouping starts the list from the top, so its first heading isn't scrolled away
+        androidx.compose.runtime.key(prefs.group()) {
         LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 112.dp + navBar)) {
             if (prefs.drawerHeader) item { DrawerHeader { go(it) } }
             item {
@@ -96,9 +98,10 @@ fun DrawerContent(nav: Nav, close: () -> Unit) {
             }
             if (!loaded && recent.isEmpty() && pinned.isEmpty()) {
                 item { app.ocmobile.ui.components.Skeleton(Modifier.padding(horizontal = 24.dp, vertical = 14.dp), lines = 5, height = 18.dp) }
-            } else if (cloudLook && prefs.drawerByDay) {
-                // cl0udly: recent chats by day
-                dayGroups(recent).forEach { (label, list) ->
+            } else if (prefs.group() != "none") {
+                // by day, by state or by folder (Settings → Layout)
+                val needIds = (Graph.chats.questions.value.map { it.sessionID } + Graph.chats.permissions.value.map { it.sessionID }).toSet()
+                listGroups(recent, prefs.group(), statuses.keys, needIds, Graph.chats.doneUnseen.value).forEach { (label, list) ->
                     item(key = "h$label") { Txt(label, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp), size = 13.sp, color = c.textDim) }
                     items(list, key = { "r" + it.id }) { SessionRow(it, statuses[it.id], nav, close) }
                 }
@@ -107,6 +110,7 @@ fun DrawerContent(nav: Nav, close: () -> Unit) {
                 items(recent, key = { "r" + it.id }) { SessionRow(it, statuses[it.id], nav, close) }
             }
             if (loaded && recent.isEmpty() && pinned.isEmpty()) item { Txt("No sessions yet", Modifier.padding(start = 24.dp, top = 8.dp), size = 16.sp, color = c.textDim) }
+        }
         }
         Row(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
@@ -276,6 +280,21 @@ private fun SessionRow(s: Session, status: String?, nav: Nav, close: () -> Unit)
             else app.ocmobile.ui.components.WorkDot(working = status != null && !done, size = 11.dp)
         }
     }
+}
+
+/** Chats split the way Settings → Layout says: by day, by state (needs you, working, done) or by folder. */
+fun listGroups(list: List<Session>, mode: String, working: Set<String>, needs: Set<String>, unseen: Set<String>): List<Pair<String, List<Session>>> = when (mode) {
+    "status" -> listOf(
+        "Needs you" to list.filter { it.id in needs },
+        "Working" to list.filter { it.id in working && it.id !in needs },
+        "New replies" to list.filter { it.id in unseen && it.id !in working && it.id !in needs },
+        "Other" to list.filter { it.id !in needs && it.id !in working && it.id !in unseen },
+    ).filter { it.second.isNotEmpty() }
+    "folder" -> list.groupBy { s ->
+        val d = s.directory.trimEnd('/')
+        if (d.isBlank() || d == app.ocmobile.data.CHAT_DIR) "Chats" else d.substringAfterLast('/')
+    }.toList()
+    else -> dayGroups(list)
 }
 
 /** Chats split into Today, Yesterday and Earlier by when they last changed; empty groups are left out. */

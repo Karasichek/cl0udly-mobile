@@ -196,6 +196,15 @@ private fun WhatsNewHost() {
 /** What each version brought, said simply. The newest goes on top; add a line per feature when it lands. */
 object WhatsNew {
     val notes: Map<String, List<String>> = mapOf(
+        "0.0.2 beta-3" to listOf(
+            "Major bug fix: error 413 with Pollinations, crashes, the input hiding a draft",
+            "Reflect: your time with cl0udly over a week, a month or a year",
+            "Tabs at the bottom, chats grouped by day, state or folder, a small + menu",
+            "A Files button under a reply; folder and branch above the input in code chats",
+            "Hold the mic to dictate; code wrap, + and − in changes, text size",
+            "Your own server, agent editing, profiles, integrations, plots, edit or undo a message",
+            "All of it is in Settings → Layout, each one can be turned off",
+        ),
         "0.0.2 beta-2" to listOf(
             "New look: a night sky with pixel clouds, and a new launch screen",
             "Menus and windows open right where you tap, as floating cards",
