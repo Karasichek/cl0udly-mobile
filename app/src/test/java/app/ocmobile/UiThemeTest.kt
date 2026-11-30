@@ -4,7 +4,9 @@ import androidx.compose.ui.graphics.Color
 import app.ocmobile.ui.theme.Looks
 import app.ocmobile.ui.theme.Oc
 import app.ocmobile.ui.theme.OcMotion
+import app.ocmobile.ui.theme.claudeTop
 import app.ocmobile.ui.theme.kimiLike
+import app.ocmobile.ui.theme.tuned
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
