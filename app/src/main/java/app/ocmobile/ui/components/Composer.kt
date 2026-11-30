@@ -279,18 +279,8 @@ fun ComposerHost(
                     val ink = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else c.text
                     // Material 3 Expressive: the send circle morphs into a rounded stop square while the answer comes
                     val shape by animateDpAsState(if (stopping) 12.dp else 22.dp, OcMotion.fast(), label = "sendShape")
-                    // while the answer comes, a thin arc runs around the stop square (a line, not a pulse)
-                    val spin = if (stopping && app.ocmobile.ui.theme.rememberMotionEnabled())
-                        androidx.compose.animation.core.rememberInfiniteTransition(label = "spin").animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(tween(1100, easing = androidx.compose.animation.core.LinearEasing)), label = "spinA")
-                    else null
                     Box(
                         Modifier.size(44.dp).clip(RoundedCornerShape(shape)).background(bg)
-                            .drawBehind {
-                                val a = spin?.value ?: return@drawBehind
-                                val sw = 1.5.dp.toPx(); val inset = 4.dp.toPx()
-                                drawArc(ink.copy(alpha = 0.55f), a, 80f, false, androidx.compose.ui.geometry.Offset(inset, inset),
-                                    androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2), style = Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-                            }
                             .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (stopping) onStop() else onSend() },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -302,7 +292,13 @@ fun ComposerHost(
                                 else androidx.compose.animation.scaleIn(tween(140), 0.6f) + androidx.compose.animation.fadeIn(tween(100))
                                 enter togetherWith (androidx.compose.animation.fadeOut(tween(70)) + androidx.compose.animation.scaleOut(tween(70), 0.8f))
                             },
-                        ) { k -> Ico(when (k) { 2 -> Ic.Waveform; 1 -> Ic.Stop; else -> Ic.ArrowUp }, tint = ink, size = 20.dp) }
+                        ) { k ->
+                            if (k == 1) androidx.compose.material3.ContainedLoadingIndicator(
+                                modifier = Modifier.matchParentSize(), containerColor = bg, indicatorColor = ink,
+                                containerShape = RoundedCornerShape(shape),
+                            )
+                            else Ico(if (k == 2) Ic.Waveform else Ic.ArrowUp, tint = ink, size = 20.dp)
+                        }
                     }
                 },
             )
@@ -322,13 +318,18 @@ fun ComposerHost(
             val voice = !ready && onVoice != null
             // Alternative Claude: a white voice button while the field is empty, like the app
             val bg = when { ready -> readyCol ?: c.text; voice -> sendCol ?: if (look == "claude") c.text else c.border; else -> c.border }
-            val stopShape by animateDpAsState(if (busy && !state.canSend) 12.dp else 22.dp, OcMotion.fast(), label = "sendShapeCompact")
+            val stoppingCompact = busy && !state.canSend
+            val stopShape by animateDpAsState(if (stoppingCompact) 12.dp else 22.dp, OcMotion.fast(), label = "sendShapeCompact")
+            val ink = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else if (voice && look == "claude") c.bg else c.text
             Box(
                 Modifier.size(44.dp).clip(RoundedCornerShape(stopShape)).background(bg)
-                    .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (busy && !state.canSend) onStop() else onSend() },
+                    .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (stoppingCompact) onStop() else onSend() },
                 contentAlignment = Alignment.Center,
             ) {
-                Ico(if (voice) Ic.Waveform else if (busy && !state.canSend) Ic.Stop else Ic.ArrowUp, tint = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else if (voice && look == "claude") c.bg else c.text, size = 20.dp)
+                if (stoppingCompact) androidx.compose.material3.ContainedLoadingIndicator(
+                    modifier = Modifier.matchParentSize(), containerColor = bg, indicatorColor = ink,
+                    containerShape = RoundedCornerShape(stopShape),
+                ) else Ico(if (voice) Ic.Waveform else Ic.ArrowUp, tint = ink, size = 20.dp)
             }
         } else {
         Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 2.dp).heightIn(min = 26.dp, max = 200.dp)) {
@@ -399,20 +400,22 @@ fun ComposerHost(
             // empty and idle: the voice mode button, like in Claude
             val voice = !ready && onVoice != null
             val sendBg by animateColorAsState(if (voice && sendCol != null) sendCol else if (ready && readyCol != null) readyCol else if (ready || voice) c.text else c.surfaceHigh, tween(90), label = "sendBg")
-            // stop breathes slowly while the agent works (not when motion is off)
             val stopping = !voice && busy && !state.canSend
-            val pulse = if (stopping && app.ocmobile.ui.theme.rememberMotionEnabled())
-                androidx.compose.animation.core.rememberInfiniteTransition(label = "stop").animateFloat(1f, 0.7f, androidx.compose.animation.core.infiniteRepeatable(tween(600), androidx.compose.animation.core.RepeatMode.Reverse), label = "stopA")
-            else null
+            val ink = if ((voice && sendCol != null) || (ready && readyCol != null)) androidx.compose.ui.graphics.Color.White else if (ready || voice) c.bg else c.textDim
             Box(
-                Modifier.size(40.dp).graphicsLayer { alpha = pulse?.value ?: 1f }.clip(Oc.pill).background(sendBg)
-                    .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (busy && !state.canSend) onStop() else onSend() },
+                Modifier.size(40.dp).clip(Oc.pill).background(sendBg)
+                    .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (stopping) onStop() else onSend() },
                 contentAlignment = Alignment.Center,
             ) {
                 androidx.compose.animation.AnimatedContent(
-                    if (voice) 2 else if (busy && !state.canSend) 1 else 0, label = "sendIcon",
+                    if (voice) 2 else if (stopping) 1 else 0, label = "sendIcon",
                     transitionSpec = { (androidx.compose.animation.fadeIn(tween(90)) + androidx.compose.animation.scaleIn(tween(120), 0.6f)) togetherWith androidx.compose.animation.fadeOut(tween(60)) },
-                ) { k -> Ico(when (k) { 2 -> Ic.Waveform; 1 -> Ic.Stop; else -> Ic.ArrowUp }, tint = if ((voice && sendCol != null) || (ready && readyCol != null)) androidx.compose.ui.graphics.Color.White else if (ready || voice) c.bg else c.textDim, size = 20.dp) }
+                ) { k ->
+                    if (k == 1) androidx.compose.material3.ContainedLoadingIndicator(
+                        modifier = Modifier.matchParentSize(), containerColor = sendBg, indicatorColor = ink,
+                        containerShape = Oc.pill,
+                    ) else Ico(if (k == 2) Ic.Waveform else Ic.ArrowUp, tint = ink, size = 20.dp)
+                }
             }
         }
         }

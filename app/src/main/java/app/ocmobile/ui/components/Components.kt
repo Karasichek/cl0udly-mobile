@@ -486,13 +486,7 @@ fun Logo(size: Dp = 56.dp, color: Color = Oc.c.accent) {
 
 @Composable
 fun Spinner(size: Dp = 22.dp, color: Color = Oc.c.accent, stroke: Dp = 2.5.dp) {
-    // the angle is read only while drawing: turning it recomposes nothing; with motion off it stands still
-    val a = if (app.ocmobile.ui.theme.rememberMotionEnabled()) rememberInfiniteTransition(label = "spin")
-        .animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "a") else null
-    Canvas(Modifier.size(size).graphicsLayer { rotationZ = a?.value ?: 0f }) {
-        val w = stroke.toPx()
-        drawArc(color, 0f, 270f, false, topLeft = Offset(w / 2, w / 2), size = Size(this.size.width - w, this.size.height - w), style = Stroke(w, cap = StrokeCap.Round))
-    }
+    androidx.compose.material3.LoadingIndicator(Modifier.size(size), color = color)
 }
 
 /** Work indicator: ">" and a blinking cursor, like in a terminal. */
