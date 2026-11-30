@@ -146,16 +146,16 @@ class RuntimeController(
         w("/etc/hosts", "127.0.0.1 localhost\n::1 localhost ip6-localhost\n")
         w("/etc/hostname", "opencode-mobile\n")
         // apt inside proot can't drop privileges to the _apt user. The rest keeps the image small:
-        // no translated package descriptions, no recommends/suggests, no .deb files left behind.
+        // no translated package descriptions, no recommends/suggests; Storage.slimApt drops .deb files.
         w(
             "/etc/apt/apt.conf.d/99proot",
             "APT::Sandbox::User \"root\";\n" +
                 "Acquire::Retries \"3\";\n" +
                 "Acquire::Languages \"none\";\n" +
                 "APT::Install-Recommends \"false\";\n" +
-                "APT::Install-Suggests \"false\";\n" +
-                "APT::Keep-Downloaded-Packages \"false\";\n",
+                "APT::Install-Suggests \"false\";\n",
         )
+        Storage.slimApt(paths)
         // The agent (or the user) can reclaim the space again after installing packages by hand.
         w("/usr/local/bin/cleanup-env", "#!/bin/sh\n" + APT_CLEAN.replace("; ", "\n") + "\n")
         paths.host("/usr/local/bin/cleanup-env").setExecutable(true, false)
@@ -180,6 +180,7 @@ class RuntimeController(
     suspend fun supervise() = withContext(Sandbox.dispatcher) {
         tidy()
         stopRequested = false
+        Storage.slimApt(paths)
         var failures = 0
         var windowStart = System.currentTimeMillis()
         while (isActive && !stopRequested) {
@@ -308,6 +309,17 @@ class RuntimeController(
             "if [ -r /usr/share/zoneinfo/$tz ]; then cp /usr/share/zoneinfo/$tz /etc/localtime && echo $tz > /etc/timezone; fi; " +
             "true"
         return runGuest(listOf("/bin/bash", "-lc", script), extraEnv = mapOf("TZ" to tz), onLine = onLine)
+    }
+
+    /**
+     * git, ripgrep and the like: without them the agent in Ubuntu is nearly useless. Compilers (gcc, g++, make,
+     * about 250 MB) only when asked. Old uncompressed package lists go first, so the new ones are gzipped.
+     */
+    suspend fun installDevTools(compilers: Boolean = false, onLine: (String) -> Unit): Int {
+        Storage.slimApt(paths)
+        val pkgs = if (compilers) "build-essential" else "git ripgrep curl ca-certificates openssh-client unzip less nano python3"
+        val script = "rm -rf /var/lib/apt/lists/* && apt-get update && apt-get install -y --no-install-recommends $pkgs; rc=\$?; apt-get clean; exit \$rc"
+        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
     }
 
     /**

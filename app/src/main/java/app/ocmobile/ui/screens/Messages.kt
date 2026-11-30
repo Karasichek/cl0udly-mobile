@@ -127,7 +127,7 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.End) {
         if (images.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                images.forEach { p -> p.raw.str("url")?.let { u -> ImageThumb(u, 132.dp, { onImage(u) }) } }
+                images.forEach { p -> p.raw.str("url")?.let { u -> ImageThumb(p.raw.str("preview") ?: u, 132.dp, { onImage(u) }) } }
             }
         }
         files.forEach { (name, src) ->
@@ -239,6 +239,10 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
                     IconBtn(Ic.More, { app.ocmobile.ui.components.MenuAnchor.rect = at; onLong() }, size = 40.dp, iconSize = 20.dp, tint = c.textDim)
                 }
             }
+            if (Graph.prefs.replyFiles) {
+                val files = remember(m.parts.size, info.time.completed) { changedFiles(m.parts) }
+                if (files.isNotEmpty()) ReplyFilesButton(files, Graph.chats.session(info.sessionID)?.directory)
+            }
             if (last) Txt((if (app.ocmobile.data.Persona.on) "cl0udly" else "OpenCode") + " can make mistakes. Check important changes.", size = 13.sp, color = c.textDim, modifier = Modifier.padding(top = 2.dp))
         } }
     }
@@ -265,8 +269,9 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
             val p = seg[0]
             when (p.type) {
                 "text" -> if (p.text.isNotBlank()) androidx.compose.runtime.key(p.id) {
-                    // while it's typed, the block grows smoothly instead of jumping a line at a time
-                    androidx.compose.foundation.text.selection.SelectionContainer(if (running) Modifier.animateContentSize(androidx.compose.animation.core.spring(stiffness = 900f)) else Modifier) { Markdown(smoothText(p.text, running)) }
+                    // while it's typed, the block grows smoothly instead of jumping a line at a time; also in the last
+                    // reply after it ends, since the typing finishes a moment later than the reply
+                    androidx.compose.foundation.text.selection.SelectionContainer(if (running || last) Modifier.animateContentSize(androidx.compose.animation.core.spring(stiffness = 600f)) else Modifier) { Markdown(smoothText(p.text, running)) }
                 }
                 "reasoning" -> if (p.text.isNotBlank()) ReasoningBlock(p)
                 "tool" -> ToolCard(p, onImage)
@@ -722,7 +727,7 @@ private fun QuestionResult(input: JsonObject?, state: JsonObject?) {
 
 /**
  * Text that arrives in chunks is typed out evenly: the shown part catches up with what arrived
- * within ~0.15 s, however much came at once. Finished text (history) is shown at once,
+ * within ~0.6 s, however much came at once, so a big chunk flows in instead of landing at once. Finished text (history) is shown at once,
  * a new reply ([live]) is typed from the first letter.
  * Words come out whole: a half-typed word never jumps to the next line, and the reply is laid out
  * once per word instead of on every frame.
@@ -744,7 +749,7 @@ private fun smoothText(target: String, live: Boolean): String {
             val dt = if (lastT == 0L) 1f / 60 else ((t - lastT) / 1e9f).coerceAtMost(0.05f)
             lastT = t
             val back = latest.value.length - shown
-            acc += maxOf(260f, back / 0.15f) * dt
+            acc += maxOf(120f, back / 0.6f) * dt
             val n = acc.toInt()
             if (n > 0) { acc -= n; shown = minOf(latest.value.length, shown + n) }
         }

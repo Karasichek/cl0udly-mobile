@@ -196,15 +196,29 @@ private fun WhatsNewHost() {
 /** What each version brought, said simply. The newest goes on top; add a line per feature when it lands. */
 object WhatsNew {
     val notes: Map<String, List<String>> = mapOf(
+        "0.0.2 rc-2" to listOf(
+            "Merged the upstream beta-4: Go limits from opencode.ai, smooth sending, room for the reply, space used, Alternative Claude",
+            "Expressive motion: springs instead of fixed durations, the send circle morphs into a stop square",
+            "The clouds drift slowly in a random direction",
+            "The error card says what went wrong and what was already done; Continue work picks up where it stopped",
+            "npm, tar, zip and gzip come with the tools; the guest time zone follows the phone",
+        ),
+        "0.0.2 beta-4" to listOf(
+            "Go limits come from opencode.ai: the same percents as the console",
+            "Sending is smooth: no jumps with text or pictures, the reply types out evenly",
+            "Your message goes to the top with room below for the reply, like in Claude",
+            "Space used in Local server: see where it went and free it up",
+            "The agent knows your time zone",
+            "New look: Alternative Claude",
+        ),
         "0.0.2 beta-3" to listOf(
-            "Google Sans Flex as the default typeface, closer to Material 3 Expressive",
-            "One corner-radius scale for the input, menus, cards and the agent strip",
-            "The prompt field is a 28dp rounded rectangle now, not a pill",
-            "The agent strip above the input has its own surface and matches the field",
-            "Tools install themselves after the first start: git, curl, Node, Lua and BusyBox",
-            "The sandbox runs on its own threads, so the app stays smooth while a command runs",
-            "Fixed: card buttons (Try again, Allow, Deny, Continue) could crash when the card closed",
-            "Fixed: the prompt field's see-through background",
+            "Major bug fix: error 413 with Pollinations, crashes, the input hiding a draft",
+            "Reflect: your time with cl0udly over a week, a month or a year",
+            "Tabs at the bottom, chats grouped by day, state or folder, a small + menu",
+            "A Files button under a reply; folder and branch above the input in code chats",
+            "Hold the mic to dictate; code wrap, + and − in changes, text size",
+            "Your own server, agent editing, profiles, integrations, plots, edit or undo a message",
+            "All of it is in Settings → Layout, each one can be turned off",
         ),
         "0.0.2 beta-2" to listOf(
             "New look: a night sky with pixel clouds, and a new launch screen",
