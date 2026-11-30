@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -56,4 +58,14 @@ fun WhileStarted(vararg keys: Any?, block: suspend CoroutineScope.() -> Unit) {
 fun rememberResumed(): Boolean {
     val st by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     return st.isAtLeast(Lifecycle.State.RESUMED)
+}
+
+/**
+ * Material 3 Expressive motion: spatial changes (size, position, shape) settle with a slight
+ * overshoot, effects (color, alpha) settle without one. Springs, not fixed durations.
+ */
+object OcMotion {
+    fun <T> spatial(stiffness: Float = 700f): SpringSpec<T> = spring(dampingRatio = 0.9f, stiffness = stiffness)
+    fun <T> fast(stiffness: Float = 1400f): SpringSpec<T> = spring(dampingRatio = 0.9f, stiffness = stiffness)
+    fun <T> effects(stiffness: Float = 1600f): SpringSpec<T> = spring(dampingRatio = 1f, stiffness = stiffness)
 }

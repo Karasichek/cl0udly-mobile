@@ -380,11 +380,11 @@ fun KimiHero(code: Boolean, typing: Boolean = false, onMore: () -> Unit) {
         val hello = remember(code, cloud) { if (cloud) Greetings.pick(name, code) else null }
         Txt(
             hello ?: ((if (name.isBlank()) "Hi." else "Hi, $name.") + "\n" + (if (code) "What are we building today?" else "What shall we do today?")),
-            size = 25.sp, weight = FontWeight.SemiBold, align = TextAlign.Center, lineHeight = 34.sp,
+            size = 26.sp, weight = FontWeight.Bold, spacing = (-0.3).sp, align = TextAlign.Center, lineHeight = 34.sp,
         )
         Spacer(Modifier.height(18.dp))
-        if (Oc.look.id != "cloud") Box(Modifier.clip(CircleShape).background(c.surfaceHigh).tap(scale = 0.96f, onClick = onMore).padding(horizontal = 18.dp, vertical = 10.dp)) {
-            Txt("More models", size = 16.sp, color = c.accent, weight = FontWeight.Medium)
+        if (Oc.look.id != "cloud") Box(Modifier.clip(CircleShape).background(c.surfaceHigh).tap(scale = 0.96f, onClick = onMore).height(48.dp).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+            Txt("More models", size = 16.sp, color = c.accent, weight = FontWeight.SemiBold)
         }
     }
 }

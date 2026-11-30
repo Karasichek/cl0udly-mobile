@@ -654,3 +654,10 @@ Search finds words inside messages, whatever the letter case	Поиск нахо
 A deleted chat can be brought back, and errors say what to do	Удалённый чат можно вернуть, а ошибки подсказывают, что делать
 Fixed: the "OK" error and the used-up free limit with GitHub Copilot, broken replies from GPT-OSS	Исправлено: ошибка «OK» и съеденный бесплатный лимит GitHub Copilot, сломанные ответы GPT-OSS
 The chat stays where you left it when you scroll up a little	Чат остаётся на месте, если чуть прокрутить вверх
+Continue work	Продолжить работу
+Less	Свернуть
+Couldn't continue the work	Не получилось продолжить работу
+It happens with some free models. Continue the work, or pick another model.	Бывает с некоторыми бесплатными моделями. Продолжи работу или выбери другую модель.
+Continue in a moment, or pick another model.	Продолжи через мгновение или выбери другую модель.
+Check the connection and continue.	Проверь соединение и продолжи.
+Continue the work, or pick another model.	Продолжи работу или выбери другую модель.

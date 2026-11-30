@@ -770,16 +770,41 @@ object CloudBackdrop {
     @Composable
     fun Modifier.backdrop(bg: Color, dark: Boolean, variant: String, topOnly: Boolean): Modifier {
         val bgArgb = bg.toArgb()
-        val density = androidx.compose.ui.platform.LocalDensity.current
-        val safeTop = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(density) + with(density) { 72.dp.roundToPx() }
+        val dn = androidx.compose.ui.platform.LocalDensity.current
+        val safeTop = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(dn) + with(dn) { 72.dp.roundToPx() }
+        // the clouds drift very slowly in a random direction, one per screen; the bitmap is drawn
+        // a little larger than the screen, so no cut edge ever comes into view
+        val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
+        val origin = remember(variant) { System.nanoTime() }
+        var dx by remember(variant) { mutableStateOf(0f) }
+        var dy by remember(variant) { mutableStateOf(0f) }
+        app.ocmobile.ui.theme.WhileStarted(variant, motion) {
+            if (!motion) { dx = 0f; dy = 0f; return@WhileStarted }
+            val rnd = java.util.Random(variant.hashCode().toLong() * 31L + 7L)
+            val angle = rnd.nextDouble() * Math.PI * 2.0
+            val ax = kotlin.math.cos(angle).toFloat()
+            val ay = kotlin.math.sin(angle).toFloat()
+            val half = 150_000_000_000L   // 150 s one way, then back: slow enough to be weather, not a loop
+            while (true) {
+                val t = ((System.nanoTime() - origin) % (2 * half)).toDouble() / half
+                val k = (if (t < 1.0) t else 2.0 - t).toFloat()
+                dx = ax * 12f * k
+                dy = ay * 12f * k
+                delay(90)
+            }
+        }
         return this.drawWithCache {
             val px = 4.dp.toPx().roundToInt().toFloat()
-            val gw = ceil(size.width / px).toInt()
-            val gh = ceil(size.height / px).toInt()
-            val safe = ceil(safeTop / px).toInt()
+            val over = 28.dp.toPx()
+            val gw = ceil((size.width + over * 2) / px).toInt()
+            val gh = ceil((size.height + over * 2) / px).toInt()
+            val safe = ceil((safeTop + over) / px).toInt()
             val key = "$gw:$gh:$bgArgb:$variant:$safe"
             val img = synchronized(cache) { cache.getOrPut(key) { build(gw, gh, bgArgb, dark, variant, topOnly, safe) } }
-            onDrawBehind { pixels(img, 0f, 0f, px) }
+            onDrawBehind {
+                drawRect(bg)
+                pixels(img, -over + dx * density, -over + dy * density, px)
+            }
         }
     }
 }

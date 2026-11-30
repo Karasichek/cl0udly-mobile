@@ -4,6 +4,7 @@ import app.ocmobile.ui.theme.kimiLike
 import android.content.Intent
 import android.net.Uri
 import android.speech.RecognizerIntent
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateColorAsState
@@ -73,6 +74,7 @@ import app.ocmobile.ui.Nav
 import app.ocmobile.ui.Route
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
+import app.ocmobile.ui.theme.OcMotion
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 import java.io.File
@@ -170,9 +172,8 @@ fun ComposerHost(
     val readyCol = if (Oc.look.compact) null else sendCol
     var focused by remember { mutableStateOf(false) }
     // cl0udly: a hairline that darkens a little while you type, no glow
-    // one-line looks (ChatGPT, Kimi, cl0udly): the keyboard going away (back, swipe) ends typing,
-    // so the input folds back into one line
-    if (look == "cloud" || compact) {
+    // cl0udly: the keyboard going away (back, swipe) ends typing; an empty field folds back into one line
+    if (look == "cloud") {
         val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
         val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
         var imeSeen by remember { mutableStateOf(false) }
@@ -193,7 +194,7 @@ fun ComposerHost(
     val fieldRadius = 28.dp
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            .then(if (look == "cloud") Modifier else Modifier.animateContentSize(tween(140)))
+            .then(if (look == "cloud") Modifier else Modifier.animateContentSize(OcMotion.spatial()))
             .clip(if (compact) RoundedCornerShape(fieldRadius) else Oc.round(fieldRadius))
             .background(when { compact -> c.surfaceHigh; look == "hairline" || look == "notebook" -> c.bg; else -> c.surface })
             .then(
@@ -224,18 +225,18 @@ fun ComposerHost(
             val voice = false
             val stopping = busy && !state.canSend
             CloudInput(
-                // only while typing: with the keyboard down even a written draft sits in one line
-                expanded = focused,
+                // like ChatGPT: a card while there is text or the keyboard is up; an empty idle field is one line
+                expanded = focused || state.text.isNotBlank(),
                 hint = costHintText(sessionId?.let { Graph.chats.chat(it) }, state.text, state.attachments.size),
                 micShown = true,
                 field = {
                     // grows line by line instead of jumping; past six lines it scrolls inside
-                    Box(Modifier.animateContentSize(tween(140)), contentAlignment = Alignment.CenterStart) {
+                    Box(Modifier.animateContentSize(OcMotion.spatial()), contentAlignment = Alignment.CenterStart) {
                         if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim, maxLines = 1)
                         BasicTextField(
                             value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                             textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
-                            cursorBrush = SolidColor(c.text), maxLines = if (focused) 6 else 1,
+                            cursorBrush = SolidColor(c.text), maxLines = if (focused || state.text.isNotBlank()) 6 else 1,
                             modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
                         )
                     }
@@ -245,12 +246,14 @@ fun ComposerHost(
                 send = {
                     val bg by animateColorAsState(if (ready) readyCol ?: c.text else if (voice) sendCol ?: c.border else c.border, tween(120), label = "sendBg")
                     val ink = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else c.text
+                    // Material 3 Expressive: the send circle morphs into a rounded stop square while the answer comes
+                    val shape by animateDpAsState(if (stopping) 12.dp else 22.dp, OcMotion.fast(), label = "sendShape")
                     // while the answer comes, a thin arc runs around the stop square (a line, not a pulse)
                     val spin = if (stopping && app.ocmobile.ui.theme.rememberMotionEnabled())
                         androidx.compose.animation.core.rememberInfiniteTransition(label = "spin").animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(tween(1100, easing = androidx.compose.animation.core.LinearEasing)), label = "spinA")
                     else null
                     Box(
-                        Modifier.size(44.dp).clip(CircleShape).background(bg)
+                        Modifier.size(44.dp).clip(RoundedCornerShape(shape)).background(bg)
                             .drawBehind {
                                 val a = spin?.value ?: return@drawBehind
                                 val sw = 1.5.dp.toPx(); val inset = 4.dp.toPx()
@@ -274,13 +277,12 @@ fun ComposerHost(
             )
         } else if (compact && !dict.active) Row(Modifier.fillMaxWidth().padding(if (look.kimiLike) 9.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconBtn(Ic.Plus, { haptic(); state.showAdd = true }, size = 44.dp, bg = if (look.kimiLike) c.surfaceHigh else androidx.compose.ui.graphics.Color.Transparent)
-            Box(Modifier.weight(1f).padding(horizontal = 8.dp).heightIn(min = 24.dp, max = 160.dp).animateContentSize(tween(140)), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.weight(1f).padding(horizontal = 8.dp).heightIn(min = 24.dp, max = 160.dp).animateContentSize(OcMotion.spatial()), contentAlignment = Alignment.CenterStart) {
                 if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim, maxLines = 1)
                 BasicTextField(
                     value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                     textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
-                    cursorBrush = SolidColor(c.text), maxLines = if (focused) 6 else 1,
-                    modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+                    cursorBrush = SolidColor(c.text), maxLines = 6, modifier = Modifier.fillMaxWidth(),
                 )
             }
             IconBtn(Ic.Mic, { haptic(); startDict() }, size = 44.dp, tint = c.text)
@@ -288,8 +290,9 @@ fun ComposerHost(
             val ready = busy || state.canSend
             val voice = !ready && onVoice != null
             val bg = when { ready -> readyCol ?: c.text; voice -> sendCol ?: c.border; else -> c.border }
+            val stopShape by animateDpAsState(if (busy && !state.canSend) 12.dp else 22.dp, OcMotion.fast(), label = "sendShapeCompact")
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(bg)
+                Modifier.size(44.dp).clip(RoundedCornerShape(stopShape)).background(bg)
                     .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (busy && !state.canSend) onStop() else onSend() },
                 contentAlignment = Alignment.Center,
             ) {

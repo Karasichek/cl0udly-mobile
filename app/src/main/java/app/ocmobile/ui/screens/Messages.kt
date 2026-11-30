@@ -286,7 +286,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
             if (info.time.completed == null) emptyList() else app.ocmobile.ui.components.OutFiles.findRemote(parts.filter { it.type == "text" }.joinToString("\n") { it.text } + "\n" + app.ocmobile.ui.components.OutFiles.written(parts.map { it.raw }))
         }
         if (remoteFiles.isNotEmpty()) app.ocmobile.ui.components.RemoteFileCards(remoteFiles, Graph.chats.session(info.sessionID)?.directory)
-        info.errorMessage?.let { ErrorCard(info.errorName, it, info.sessionID) }
+        info.errorMessage?.let { ErrorCard(info.errorName, it, info.sessionID, parts) }
         if (boxed) {
             if (look.reply == "bubble" && info.time.completed != null)
                 Txt(hhmm(info.time.created), Modifier.align(Alignment.End).offset(y = (-4).dp), size = 12.sp, color = c.textDim)
@@ -345,27 +345,30 @@ private fun troubleOf(name: String?, message: String): Trouble {
         m.contains("context") && (m.contains("length") || m.contains("too long") || m.contains("maximum") || m.contains("window")) ->
             Trouble("This chat got too long for the model", "Compact it to free up room, or switch to a model with a bigger memory.", retry = false, compact = true)
         m.contains("function.name") || m.contains("expected '") || m.contains("tool call") || m.contains("invalid json") ->
-            Trouble("The model sent a broken step", "It happens with some free models. Try again, or pick another model.")
+            Trouble("The model sent a broken step", "It happens with some free models. Continue the work, or pick another model.")
         m.contains("timeout") || m.contains("timed out") || m.contains("network") || m.contains("fetch failed") || m.contains("econn") || m.contains("unable to connect") || m.contains("socket") ->
-            Trouble("Couldn't reach the model's server", "Check the connection and try again.", model = false)
+            Trouble("Couldn't reach the model's server", "Check the connection and continue.", model = false)
         m.contains("overloaded") || m.contains("503") || m.contains("502") || m.contains("unavailable") ->
-            Trouble("The model's server is busy right now", "Try again in a moment, or pick another model.")
-        else -> Trouble("Something went wrong with this reply", "Try again, or pick another model.")
+            Trouble("The model's server is busy right now", "Continue in a moment, or pick another model.")
+        else -> Trouble("Something went wrong with this reply", "Continue the work, or pick another model.")
     }
 }
 
 @Composable
-private fun ErrorCard(name: String?, message: String, sessionId: String) {
+private fun ErrorCard(name: String?, message: String, sessionId: String, parts: List<Part>) {
     val c = Oc.c
     if (app.ocmobile.data.Limits.isLimit(name, message)) { LimitCard(message, sessionId); return }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val t = remember(name, message) { troubleOf(name, message) }
     var details by remember { mutableStateOf(false) }
-    fun again() {
-        val chat = Graph.chats.chat(sessionId)
-        val last = chat.messages.lastOrNull { it.info.isUser } ?: return
-        val text = userText(last)
-        if (text.isNotBlank()) Graph.scope.launch { runCatching { Graph.chats.edit(ctx, sessionId, last, text, emptyList()) }.onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Couldn't send again") } }
+    // what the agent managed to do before it stopped: the same summary the steps line shows
+    val done = remember(parts) { stepsSummary(parts) }
+    val reason = message.trim()
+    fun continueWork() {
+        Graph.scope.launch {
+            runCatching { Graph.chats.continueWork(ctx, sessionId) }
+                .onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Couldn't continue the work") }
+        }
     }
     // a calm card, not a red alarm: what happened, why, and the way on
     Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, if (t.quiet) c.border else c.danger.copy(alpha = .3f), Oc.round(18.dp)).padding(16.dp)) {
@@ -374,15 +377,25 @@ private fun ErrorCard(name: String?, message: String, sessionId: String) {
             Txt(t.title, size = 15.sp, weight = FontWeight.Medium)
         }
         Txt(t.hint, Modifier.padding(top = 6.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
+        if (done.isNotBlank()) Txt(
+            "Already done: " + done.replaceFirstChar { it.lowercase() },
+            Modifier.padding(top = 8.dp), size = 13.sp, color = c.textDim, lineHeight = 18.sp,
+        )
+        // the real reason, right away; long technical messages open up under Details
+        if (!t.quiet && reason.isNotBlank()) {
+            Txt(reason, Modifier.padding(top = 8.dp), size = 13.sp, color = c.textDim, lineHeight = 18.sp, maxLines = if (details) Int.MAX_VALUE else 4)
+            if (reason.length > 180) Txt(
+                if (details) "Less" else "Details", Modifier.padding(top = 6.dp).clickable { details = !details }, size = 13.sp, color = c.link,
+            )
+        }
         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (t.retry) SmallButton("Try again", { again() }, filled = true)
+            if (t.retry) SmallButton("Continue work", { continueWork() }, filled = true)
             if (t.compact) SmallButton("Compact chat", {
                 Graph.scope.launch { runCatching { Graph.api.summarize(sessionId, Graph.chats.session(sessionId)?.directory, Graph.prefs.providerId, Graph.prefs.modelId) } }
             }, filled = true)
             if (t.signIn) SmallButton("Sign in", { Graph.chats.openRequest.value = "route:connect:" + Graph.prefs.providerId.removeSuffix("-chat").let { if (it == "copilot") "github-copilot" else it } }, filled = true)
             if (t.model || t.signIn || t.compact) SmallButton("Change model", { app.ocmobile.ui.components.UiRequests.pickModel++ })
         }
-        if (!t.quiet) Txt(if (details) message else "Details", Modifier.padding(top = 10.dp).clickable { details = !details }, size = 13.sp, color = c.textDim, lineHeight = 18.sp)
     }
 }
 

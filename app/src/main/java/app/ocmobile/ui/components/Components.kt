@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
+import app.ocmobile.ui.theme.OcMotion
 
 @Composable
 fun Txt(
@@ -93,6 +94,8 @@ fun Txt(
     maxLines: Int = Int.MAX_VALUE,
     align: TextAlign? = null,
     lineHeight: TextUnit = TextUnit.Unspecified,
+    /** Material 3 Expressive: larger text sits tighter, emphasized labels a touch wider. */
+    spacing: TextUnit = TextUnit.Unspecified,
     /** User or agent text: shown as it is, never translated. */
     raw: Boolean = false,
 ) {
@@ -100,7 +103,7 @@ fun Txt(
         if (raw) text else app.ocmobile.data.I18n.t(text), modifier = modifier, color = color, fontSize = size, fontWeight = weight,
         fontFamily = family ?: Oc.body, maxLines = maxLines,
         overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
-        textAlign = align, lineHeight = lineHeight,
+        textAlign = align, lineHeight = lineHeight, letterSpacing = spacing,
     )
 }
 
@@ -167,10 +170,10 @@ fun TopBar(
         if (title != null) when (Oc.look.id) {
             // Hairline: mono uppercase title; Messenger: title on the left, like in Telegram
             "hairline" -> Txt(title.uppercase(), Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 13.sp, family = Oc.label, maxLines = 1)
-            "kimi", "cloud" -> Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 64.dp), size = 20.sp, weight = FontWeight.SemiBold, maxLines = 1)
+            "kimi", "cloud" -> Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 64.dp), size = 20.sp, weight = FontWeight.Bold, spacing = (-0.2).sp, maxLines = 1)
             "messenger" -> Txt(title, Modifier.align(Alignment.CenterStart).padding(start = if (left != null) 60.dp else 12.dp, end = 56.dp), size = 20.sp, weight = FontWeight.SemiBold, maxLines = 1)
             else -> if (serif) Heading(title, Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 22.sp)
-                else Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 20.sp, weight = FontWeight.Medium, maxLines = 1)
+                else Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 20.sp, weight = FontWeight.SemiBold, spacing = (-0.2).sp, maxLines = 1)
         }
         androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) {
             Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (Oc.look.id.kimiLike) 8.dp else 0.dp), content = right)
@@ -212,8 +215,8 @@ fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 @Composable
 fun OcSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     val c = Oc.c
-    val track by animateColorAsState(if (checked) c.toggleOn else c.surfaceHigh, tween(160), label = "track")
-    val x by animateDpAsState(if (checked) 22.dp else 2.dp, tween(160), label = "thumb")
+    val track by animateColorAsState(if (checked) c.toggleOn else c.surfaceHigh, OcMotion.effects(), label = "track")
+    val x by animateDpAsState(if (checked) 22.dp else 2.dp, OcMotion.fast(), label = "thumb")
     // TalkBack reads it as a switch with its state
     val toggle = Modifier.toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
     if (Oc.look.id == "hairline") {
@@ -239,7 +242,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         "notebook" -> Text(text, m.padding(start = 8.dp), fontSize = 16.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
         "messenger" -> Txt(text, m, size = 15.sp, color = c.link, weight = FontWeight.SemiBold)
         "cards" -> Txt(text, m, size = 13.sp, color = c.textDim, weight = FontWeight.SemiBold)
-        else -> Txt(text, m, size = 15.sp, color = c.textDim)
+        else -> Txt(text, m, size = 13.sp, color = c.textDim, weight = FontWeight.SemiBold, spacing = 0.2.sp)
     }
 }
 

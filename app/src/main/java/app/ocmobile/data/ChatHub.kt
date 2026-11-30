@@ -42,6 +42,10 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
 
     private val chats = HashMap<String, Chat>()
 
+    companion object {
+        const val CONTINUE_PROMPT = "The server was stopped in the middle of your last task. Check what is already done and continue from where you stopped."
+    }
+
     /** Tasks cut off when the server stopped: the chat offers to continue or cancel. */
     val interrupted = MutableStateFlow(prefs.interruptedIds.split(',').filter { it.isNotBlank() }.toSet())
 
@@ -52,9 +56,15 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         prefs.interruptedIds = interrupted.value.joinToString(",")
     }
 
-    suspend fun resumeInterrupted(ctx: android.content.Context, id: String) {
+    suspend fun resumeInterrupted(ctx: android.content.Context, id: String) = continueWork(ctx, id)
+
+    /**
+     * Ask the agent to pick up where it stopped: the same prompt the chat gets after the server
+     * was stopped mid-task, so a failed reply can be continued the same way.
+     */
+    suspend fun continueWork(ctx: android.content.Context, id: String) {
         dismissInterrupted(id)
-        send(ctx, id, "The server was stopped in the middle of your last task. Check what is already done and continue from where you stopped.", emptyList())
+        send(ctx, id, CONTINUE_PROMPT, emptyList())
     }
 
     /** Was busy before the stop and is idle now: if the last reply is unfinished or cut off, it was interrupted. */
