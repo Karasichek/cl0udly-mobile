@@ -292,10 +292,45 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 private val tgColors = listOf(0xFFF2564E, 0xFFF49B34, 0xFF45B649, 0xFF3D8BF2, 0xFF9B6BEB, 0xFF3DB4E6, 0xFFEF5DA8, 0xFF5C6BC0)
 private fun tgColor(key: String) = Color(tgColors[(key.hashCode() and 0x7fffffff) % tgColors.size])
 
-/** A group of settings rows: one tile with thin gaps, or separate rounded cards in the cl0udly look. */
+private class SegmentState { var index = 0; var count = 1 }
+private val LocalSegment = androidx.compose.runtime.compositionLocalOf { SegmentState() }
+
+/** Material 3 Expressive segmented list: the ends round, the middle stays square, with a hairline gap. */
+@Composable
+private fun segmentShapes(index: Int, count: Int) = androidx.compose.material3.ListItemDefaults.segmentedShapes(
+    index = index, count = count,
+    defaultShapes = androidx.compose.material3.ListItemShapes(
+        shape = RoundedCornerShape(4.dp),
+        selectedShape = RoundedCornerShape(16.dp),
+        pressedShape = RoundedCornerShape(16.dp),
+        focusedShape = RoundedCornerShape(16.dp),
+        hoveredShape = RoundedCornerShape(16.dp),
+        draggedShape = RoundedCornerShape(16.dp),
+    ),
+)
+
+/** A group of settings rows: M3 segmented items in cl0udly, the old tiles in the other looks. */
 @Composable
 fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = Oc.c
+    if (Oc.look.id == "cloud") {
+        val seg = remember { SegmentState() }
+        val pass = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        Column(
+            modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(androidx.compose.material3.ListItemDefaults.SegmentedGap),
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalSegment provides seg) {
+                androidx.compose.runtime.key(pass.intValue) {
+                    seg.index = 0
+                    content()
+                    seg.count = seg.index.coerceAtLeast(1)
+                }
+            }
+        }
+        androidx.compose.runtime.SideEffect { if (pass.intValue == 0 && seg.count > 1) pass.intValue = 1 }
+        return
+    }
     // gaps between rows are painted with the group background: that gives 1px lines without separate dividers
     val m = when (Oc.look.id) {
         "hairline" -> modifier.padding(horizontal = 16.dp).fillMaxWidth().border(1.dp, c.border).background(c.border)
@@ -327,6 +362,46 @@ fun SettingsRow(
 ) {
     val c = Oc.c
     val look = Oc.look.id
+    if (look == "cloud") {
+        val seg = LocalSegment.current
+        val index = seg.index
+        val count = seg.count.coerceAtLeast(index + 1)
+        seg.index = index + 1
+        val shapes = segmentShapes(index, count)
+        val colors = androidx.compose.material3.ListItemDefaults.segmentedColors(
+            containerColor = c.surface, contentColor = titleColor,
+            leadingContentColor = c.textDim, trailingContentColor = c.textDim, supportingContentColor = c.textDim,
+            disabledContainerColor = c.surface, disabledContentColor = c.textDim,
+            selectedContainerColor = c.surfaceHigh, selectedContentColor = titleColor,
+            draggedContainerColor = c.surfaceHigh, draggedContentColor = titleColor,
+        )
+        val pad = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+        val lead: @Composable (() -> Unit)? = when {
+            leading != null -> leading
+            icon != null -> { { Ico(icon, tint = titleColor, size = 20.dp) } }
+            else -> null
+        }
+        val trail: @Composable (() -> Unit)? = when {
+            trailing != null && chevron -> { {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    trailing(); Spacer(Modifier.width(8.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 20.dp)
+                }
+            } }
+            trailing != null -> trailing
+            chevron -> { { Ico(Ic.ChevronRight, tint = c.textDim, size = 20.dp) } }
+            else -> null
+        }
+        val support: @Composable (() -> Unit)? = subtitle?.let { { Txt(it, size = 14.sp, color = c.textDim) } }
+        val body: @Composable () -> Unit = { Txt(title, size = 17.sp, color = titleColor) }
+        if (onClick != null) androidx.compose.material3.SegmentedListItem(
+            onClick = onClick, modifier = modifier, shapes = shapes, colors = colors, contentPadding = pad,
+            leadingContent = lead, trailingContent = trail, supportingContent = support, content = body,
+        ) else androidx.compose.material3.SegmentedListItem(
+            modifier = modifier, shapes = shapes, colors = colors, contentPadding = pad,
+            leadingContent = lead, trailingContent = trail, supportingContent = support, content = body,
+        )
+        return
+    }
     val bg = when (look) {
         "hairline", "notebook" -> modifier.fillMaxWidth().background(c.bg)
         "cards" -> modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp))
