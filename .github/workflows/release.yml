@@ -14,7 +14,28 @@ permissions:
   contents: write
 
 jobs:
+  # A release candidate is published only when every layer's unit tests pass.
+  test:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests (all layers)
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+
   apk:
+    needs: test
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}

@@ -338,9 +338,9 @@ private fun InfoLine(icon: ImageVector, text: String) {
 }
 
 /** What went wrong in plain words, and what to do about it. */
-private class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false)
+internal class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false)
 
-private fun troubleOf(name: String?, message: String): Trouble {
+internal fun troubleOf(name: String?, message: String): Trouble {
     val m = message.lowercase()
     return when {
         name == "MessageAbortedError" || m.contains("aborted") ->
