@@ -7,7 +7,7 @@ plugins {
 android {
     namespace = "app.ocmobile"
     compileSdk = 37
-    compileSdkExtension = 2
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "app.ocmobile"
