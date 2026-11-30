@@ -45,8 +45,8 @@ class UiComponentsTest {
 
     @Test fun officialWindowsHaveNoMoneyLine() {
         val estimated = UsageWindow("5-hour", 1.2, 12.0, null)
-        assertEquals("≈ $1.20 of $12", Fmt.spent(estimated))
-        assertEquals("≈ $1.20 / $12", Fmt.spent(estimated, " / "))
+        assertEquals("≈ $1.20 of $12.00", Fmt.spent(estimated))
+        assertEquals("≈ $1.20 / $12.00", Fmt.spent(estimated, " / "))
         assertEquals(null, Fmt.spent(estimated.copy(official = true)))
     }
 

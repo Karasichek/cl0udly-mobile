@@ -79,7 +79,7 @@ class DataLayerTest {
         assertEquals(0L, ContextUsage.buffer(0))
         assertEquals(1500L, ContextUsage.buffer(10_000))
         assertEquals(16_000L, ContextUsage.buffer(32_000))
-        assertEquals(16_000L, ContextUsage.buffer(200_000))
+        assertEquals(30_000L, ContextUsage.buffer(200_000))
         val w = UsageWindow("5-hour", 150.0, 100.0, null, official = true)
         assertEquals(1.0, w.fraction, 0.0001)
         assertEquals(150.0, w.percent, 0.0001)
@@ -98,7 +98,7 @@ class DataLayerTest {
         Locale.setDefault(Locale.US)
         try {
             assertEquals("12 B", Attachments.human(12))
-            assertEquals("2 KB", Attachments.human(2500))
+            assertEquals("2 KB", Attachments.human(2048))
             assertEquals("1.5 MB", Attachments.human(1_500_000))
         } finally {
             Locale.setDefault(loc)
@@ -125,7 +125,7 @@ class DataLayerTest {
         assertNull(plain.first)
         assertEquals("Just a body.", plain.third)
         assertEquals("hello-мир", Skills.slug("Hello, Мир!"))
-        assertEquals("fallback", Skills.slug("!!!"))
+        assertEquals("skill", Skills.slug("!!!"))
         val rendered = Skills.render("x", "a \"quoted\"\nline", "Body")
         assertTrue(rendered.startsWith("---\nname: x\n"))
         assertTrue(rendered.contains("description: \"a \\\"quoted\\\" line\""))

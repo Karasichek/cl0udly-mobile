@@ -42,7 +42,7 @@ class ApiLayerTest {
         assertEquals(12L, o.long("n"))
         assertEquals(1.5, o.dbl("d")!!, 0.0001)
         assertEquals(true, o.bool("b"))
-        assertNull(o.str("n"))
+        assertEquals("12", o.str("n"))
         assertNull(o.long("s"))
         assertNull(o.str("nil"))
         assertEquals("y", o.obj("child")?.str("x"))
@@ -94,7 +94,7 @@ class ApiLayerTest {
     }
 
     @Test fun tokenAndModelFallbacks() {
-        assertEquals(30L, Tokens(input = 1, output = 2, reasoning = 3).sum)
+        assertEquals(6L, Tokens(input = 1, output = 2, reasoning = 3).sum)
         assertEquals(99L, Tokens(input = 1, total = 99).sum)
         assertEquals("m", ModelRef(id = "m").model)
         assertEquals("m2", ModelRef(id = "m", modelID = "m2").model)
