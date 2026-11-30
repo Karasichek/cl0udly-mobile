@@ -165,7 +165,7 @@ object Oc {
     /** Reply font: the one picked in settings, else serif in Claude and Notebook. */
     val reply: FontFamily
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.replyFont) {
-            "sans" -> InterFamily
+            "sans" -> GoogleSansFlex
             "serif" -> SerifFamily
             "mono" -> JetBrainsMono
             else -> lookReply
