@@ -68,7 +68,7 @@ class DataLayerTest {
     }
 
     @Test fun deviceUrlsAreNormalized() {
-        assertEquals("http://192.168.0.5:4096", Devices.normalize("192.168.0.5"))
+        assertEquals("https://192.168.0.5:4096", Devices.normalize("192.168.0.5"))
         assertEquals("http://192.168.0.5:4096/chat", Devices.normalize("http://192.168.0.5:4096/chat/"))
         assertEquals("https://example.com", Devices.normalize("https://example.com/"))
         assertEquals("192.168.0.5", Devices.host("http://192.168.0.5:4096/chat"))
