@@ -68,8 +68,13 @@ fun FilesSheet(title: String, files: List<String>, directory: String?, onDismiss
     PickerFrame(title, onDismiss) {
         if (files.isEmpty()) Txt("Nothing changed yet.", Modifier.padding(24.dp), size = 15.sp, color = Oc.c.textDim)
         files.forEach { f ->
-            PickRow(f.substringAfterLast('/'), { onDismiss(); FileView.open(ViewSrc.Remote(f, directory)) }, icon = Ic.File,
-                subtitle = f.substringBeforeLast('/', "").removePrefix(directory.orEmpty()).trimStart('/').ifBlank { null })
+            val parent = f.substringBeforeLast('/', "")
+            val root = directory?.trimEnd('/').orEmpty()
+            val subtitle = when {
+                root.isNotBlank() && (parent == root || parent.startsWith("$root/")) -> parent.removePrefix(root).trimStart('/').ifBlank { null }
+                else -> parent.ifBlank { null }
+            }
+            PickRow(f.substringAfterLast('/'), { onDismiss(); FileView.open(ViewSrc.Remote(f, directory)) }, icon = Ic.File, subtitle = subtitle)
         }
     }
 }

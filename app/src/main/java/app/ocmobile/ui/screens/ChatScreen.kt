@@ -570,10 +570,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     }
     // no "are you sure?": leave the chat, it disappears, and "Undo" at the bottom brings it back
     if (confirmDelete) LaunchedEffect(Unit) { confirmDelete = false; nav.pop(); hub.deleteWithUndo(listOf(id)) }
-    if (showDiff) DiffSheet(id, chat.directory) { showDiff = false }
+    val touched = remember(id, chat.messages.size, showDiff, showGit, showFiles) { chat.messages.flatMap { changedFiles(it.parts) }.distinct() }
+    val workDir = remember(chat.directory, touched) { app.ocmobile.data.Git.projectDir(chat.directory, touched) }
+    if (showDiff) DiffSheet(id, workDir, touched) { showDiff = false }
     if (showTimeline) TimelineSheet(chat) { showTimeline = false }
-    if (showGit) chat.directory?.let { GitSheet(it) { showGit = false } }
-    if (showFiles) FilesSheet("Files in this chat", remember(chat.messages.size) { chat.messages.flatMap { changedFiles(it.parts) }.distinct() }, chat.directory) { showFiles = false }
+    if (showGit) GitSheet(workDir) { showGit = false }
+    if (showFiles) FilesSheet("Files in this chat", touched, workDir) { showFiles = false }
     if (showChapters) app.ocmobile.ui.components.FloatMenu({ showChapters = false }, Chapters.of(id).filter { ch -> chat.messages.any { it.id == ch.messageId } }.map { ch ->
         app.ocmobile.ui.components.FloatItem(ch.title) { chapterJump = ch.messageId }
     }, "Chapters")
@@ -590,17 +592,29 @@ private fun Appear(animate: Boolean, modifier: Modifier = Modifier, content: @Co
 }
 
 @Composable
-private fun DiffSheet(id: String, directory: String?, onDismiss: () -> Unit) {
+private fun DiffSheet(id: String, directory: String?, touched: List<String>, onDismiss: () -> Unit) {
     val c = Oc.c
     var files by remember { mutableStateOf<List<JsonObject>?>(null) }
-    LaunchedEffect(id) { files = runCatching { Graph.api.diff(id, directory).mapNotNull { it as? JsonObject } }.getOrDefault(emptyList()) }
+    LaunchedEffect(id, directory) { files = runCatching { Graph.api.diff(id, directory).mapNotNull { it as? JsonObject } }.getOrDefault(emptyList()) }
     val scope = rememberCoroutineScope()
     val kept = remember { androidx.compose.runtime.mutableStateMapOf<String, String>() }   // file → keep | undone
     var confirm by remember { mutableStateOf<JsonObject?>(null) }
     OcSheet(onDismiss, "Changes", skipHalf = false) {
         val list = files
         if (list == null) Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { Spinner(28.dp) }
-        else if (list.isEmpty()) Txt("No file changes in this session yet.", color = c.textDim, modifier = Modifier.padding(24.dp))
+        else if (list.isEmpty() && touched.isEmpty()) Txt("No file changes in this session yet.", color = c.textDim, modifier = Modifier.padding(24.dp))
+        else if (list.isEmpty()) LazyColumn(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(touched) { f ->
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(Oc.round(16.dp)).background(c.surface)
+                        .clickable { onDismiss(); app.ocmobile.ui.components.FileView.open(app.ocmobile.ui.components.ViewSrc.Remote(f, directory)) }
+                        .padding(14.dp), verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Ico(Ic.File, tint = c.textDim, size = 20.dp); Spacer(Modifier.width(10.dp))
+                    Txt(f, size = 14.sp, maxLines = 1, family = Oc.mono, raw = true)
+                }
+            }
+        }
         else LazyColumn(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(list) { f ->
                 var open by remember { mutableStateOf(false) }

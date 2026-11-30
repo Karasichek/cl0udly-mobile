@@ -9,6 +9,7 @@ import app.ocmobile.data.CHAT_DIR
 import app.ocmobile.data.ContextInfo
 import app.ocmobile.data.ContextUsage
 import app.ocmobile.data.Devices
+import app.ocmobile.data.Git
 import app.ocmobile.data.Limits
 import app.ocmobile.data.MegaGeo
 import app.ocmobile.data.Rewind
@@ -73,6 +74,22 @@ class DataLayerTest {
         assertEquals("Moscow", MegaGeo.locate("m.habr.com")?.city)
         assertEquals("Berlin", MegaGeo.locate("example.de")?.city)
         assertNull(MegaGeo.locate("nothing-we-know.com"))
+    }
+
+    @Test fun gitFolderIsFoundFromTheFilesTheAgentTouched() {
+        val repos = setOf("/root/work/cl0udly-mobile")
+        fun isRepo(p: String) = p in repos
+        assertEquals(
+            "/root/work/cl0udly-mobile",
+            Git.projectDir(
+                CHAT_DIR,
+                listOf("/root/work/cl0udly-mobile/tools/bootstrap.sh", "/root/work/cl0udly-mobile/app/src/Main.kt"),
+                ::isRepo,
+            ),
+        )
+        assertEquals(CHAT_DIR, Git.projectDir(CHAT_DIR, emptyList(), ::isRepo))
+        assertEquals(CHAT_DIR, Git.projectDir(CHAT_DIR, listOf("/root/chats/notes.txt"), ::isRepo))
+        assertEquals("/root/work/app", Git.projectDir(null, listOf("/root/work/app/a.txt"), { it == "/root/work/app" }))
     }
 
     @Test fun contextBufferAndWindows() {

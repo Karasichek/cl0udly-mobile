@@ -1,5 +1,7 @@
 package app.ocmobile.data
 
+import java.io.File
+
 /**
  * Git for the chat's folder without a terminal: the branch, what changed, commit, pull, push and the
  * last commits. Commands run where the agent works (on the phone inside Ubuntu), with no prompts: a push
@@ -7,6 +9,26 @@ package app.ocmobile.data
  */
 object Git {
     class Status(val repo: Boolean, val branch: String, val ahead: Int, val behind: Int, val files: List<Pair<String, String>>, val error: String? = null)
+
+    /**
+     * A chat can start in CHAT_DIR and still have the agent work inside a repo (it cd's there in a command).
+     * Find that repo from the files it touched, so Git and Changes look at the project, not at the chat folder.
+     */
+    fun projectDir(dir: String?, files: List<String>, isRepo: (String) -> Boolean = { p ->
+        !app.ocmobile.Graph.devices.isRemote && File(app.ocmobile.Graph.paths.host(p), ".git").exists()
+    }): String {
+        val base = dir?.takeIf { it.isNotBlank() }?.trimEnd('/') ?: CHAT_DIR
+        if (files.isEmpty()) return base
+        val votes = HashMap<String, Int>()
+        files.forEach { path ->
+            var p = path.trim().substringBeforeLast('/').trimEnd('/')
+            while (p.isNotBlank()) {
+                if (isRepo(p)) { votes[p] = (votes[p] ?: 0) + 1; break }
+                p = if (p.startsWith("/")) p.substringBeforeLast('/') else ""
+            }
+        }
+        return votes.maxByOrNull { it.value }?.key ?: base
+    }
 
     /** git with [args] in [dir]: (exit code, output). */
     suspend fun run(dir: String, vararg args: String): Pair<Int, String> {
