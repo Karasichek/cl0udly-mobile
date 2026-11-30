@@ -1,10 +1,17 @@
 package app.ocmobile
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import app.ocmobile.data.I18n
+import app.ocmobile.ui.theme.GoogleSansFlex
+import app.ocmobile.ui.theme.JetBrainsMono
 import app.ocmobile.ui.theme.Looks
 import app.ocmobile.ui.theme.Oc
 import app.ocmobile.ui.theme.OcMotion
+import app.ocmobile.ui.theme.Onest
+import app.ocmobile.ui.theme.SerifFamily
 import app.ocmobile.ui.theme.claudeTop
+import app.ocmobile.ui.theme.cyrillic
 import app.ocmobile.ui.theme.kimiLike
 import app.ocmobile.ui.theme.tuned
 import org.junit.Assert.assertEquals
@@ -63,5 +70,21 @@ class UiThemeTest {
         assertEquals(1400f, fast.stiffness, 0.0001f)
         assertEquals(1f, effects.dampingRatio, 0.0001f)
         assertEquals(1600f, effects.stiffness, 0.0001f)
+    }
+
+    @Test fun russianUsesOnestForSansFamiliesOnly() {
+        val lang = I18n.lang
+        try {
+            I18n.lang = "en"
+            assertEquals(GoogleSansFlex, cyrillic(GoogleSansFlex))
+            assertEquals(FontFamily.Default, cyrillic(FontFamily.Default))
+            I18n.lang = "ru"
+            assertEquals(Onest, cyrillic(GoogleSansFlex))
+            assertEquals(Onest, cyrillic(FontFamily.Default))
+            assertEquals(SerifFamily, cyrillic(SerifFamily))
+            assertEquals(JetBrainsMono, cyrillic(JetBrainsMono))
+            assertEquals(FontFamily.Monospace, cyrillic(FontFamily.Monospace))
+            assertEquals(Onest, cyrillic(Onest))
+        } finally { I18n.lang = lang }
     }
 }

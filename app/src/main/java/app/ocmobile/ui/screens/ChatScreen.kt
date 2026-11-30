@@ -201,7 +201,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     }
     // first time the chat is shown: straight to the end, without scrolling through the whole history
     LaunchedEffect(chat.messages.isNotEmpty()) {
-        if (chat.messages.isNotEmpty() && megaRun == null) listState.scrollToItem(chat.messages.size)
+        if (chat.messages.isNotEmpty() && megaRun == null) {
+            androidx.compose.runtime.withFrameNanos { }
+            val total = listState.layoutInfo.totalItemsCount
+            if (total > 0) listState.scrollToItem(total - 1)
+        }
     }
 
     fun imageList(): List<String> = chat.messages.flatMap { m ->
@@ -282,8 +286,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 val openedAt = remember { System.currentTimeMillis() }
                 val roomFrom by remember(chat) {
                     androidx.compose.runtime.derivedStateOf {
-                        val i = turns.indexOfLast { it.first().info.isUser }
-                        if (i >= 0 && turns[i].first().info.time.created >= openedAt - 120_000) i else -1
+                        val first = turns.indexOfFirst { it.first().info.isUser }
+                        val last = turns.indexOfLast { it.first().info.isUser }
+                        if (first >= 0 && last > first && turns[last].first().info.time.created >= openedAt - 120_000) last else -1
                     }
                 }
                 val room by remember(listState) {

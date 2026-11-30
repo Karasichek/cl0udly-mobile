@@ -94,20 +94,30 @@ object Sync {
         val there = d.url.trimEnd('/') to d.password
         val ledger = Ledger(d.id)
         val busyHere = Graph.chats.statuses.value.filterValues { it != "idle" }.keys
-        val busyThere = runCatching { JsonObjectOf(get("${there.first}/session/status", there.second)).keys }.getOrDefault(emptySet())
+        val busyThere = runCatching {
+            JsonObjectOf(get("${there.first}/session/status", there.second)).entries
+                .filter { (_, v) -> (v as? JsonObject)?.get("type")?.let { (it as? JsonPrimitive)?.content != "idle" } == true }
+                .map { it.key }.toSet()
+        }.getOrDefault(emptySet())
+        val hereChats = chats(here, CHAT_DIR)
+        val thereChats = chats(there, theirChats)
+        val movedHere = HashSet<String>()
+        val movedThere = HashSet<String>()
         var moved = 0
 
-        for ((id, upd) in chats(here, CHAT_DIR)) if (id !in busyHere && ledger["l:$id"] != upd) {
+        for ((id, upd) in hereChats) if (id !in busyHere && ledger["l:$id"] != upd) {
             post("$url/sync/import", d.password, export(here, CHAT_DIR, id).toString().toRequestBody(JSON))
+            movedHere += id
             moved++
         }
-        for ((id, upd) in chats(there, theirChats)) if (id !in busyThere && ledger["r:$id"] != upd) {
+        for ((id, upd) in thereChats) if (id !in busyThere && ledger["r:$id"] != upd) {
             importHere(export(there, theirChats, id))
+            movedThere += id
             moved++
         }
-        // what both sides look like now is the starting point for next time
-        chats(here, CHAT_DIR).forEach { (id, u) -> ledger["l:$id"] = u }
-        chats(there, theirChats).forEach { (id, u) -> ledger["r:$id"] = u }
+        // only chats that actually moved are the starting point for next time
+        hereChats.forEach { (id, u) -> if (id in movedHere) ledger["l:$id"] = u }
+        thereChats.forEach { (id, u) -> if (id in movedThere) ledger["r:$id"] = u }
         ledger.save()
 
         syncMemory(url, d.password)

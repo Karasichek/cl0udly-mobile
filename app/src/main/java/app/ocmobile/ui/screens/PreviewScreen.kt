@@ -129,6 +129,11 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
                                 }
                                 if (browsing) return false
                                 val h = req.url.host ?: return false
+                                // the page knows the preview token; it must never navigate to the MCP bridge
+                                if (req.url.port == PhoneBridge.PORT && !req.url.path.orEmpty().startsWith("/preview/")) {
+                                    runCatching { cx.startActivity(Intent(Intent.ACTION_VIEW, req.url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                    return true
+                                }
                                 if (h == "127.0.0.1" || h == "localhost") return false
                                 // other links go to the external browser, the preview stays on the project
                                 runCatching { cx.startActivity(Intent(Intent.ACTION_VIEW, req.url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

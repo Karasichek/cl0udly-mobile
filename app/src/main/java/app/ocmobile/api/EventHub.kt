@@ -4,6 +4,7 @@ import app.ocmobile.Graph
 import app.ocmobile.runtime.RuntimeController
 import app.ocmobile.runtime.RuntimeState
 import app.ocmobile.runtime.Sandbox
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -24,8 +25,12 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
 
     val events = MutableSharedFlow<Event>(extraBufferCapacity = 1024)
     val connected = MutableStateFlow(false)
+    /** Why the event stream is not connected, if known. */
+    val streamStatus = MutableStateFlow<String?>(null)
     /** Grows on every (re)connect: subscribers must reload their state. */
     val generation = MutableStateFlow(0)
+
+    companion object { private const val STABLE_MS = 1000L }
 
     fun start(scope: CoroutineScope) {
         scope.launch {
@@ -41,10 +46,17 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
     private suspend fun connectLoop() {
         var backoff = 500L
         while (currentCoroutineContext().isActive) {
+            var refused = false
             try {
                 withContext(Sandbox.dispatcher) { stream { backoff = 500L } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ApiException) {
+                streamStatus.value = e.message
+                refused = e.code in 400..499
             } catch (_: Exception) { }
             connected.value = false
+            if (refused) return
             delay(backoff)
             backoff = (backoff * 2).coerceAtMost(8000)
         }
@@ -55,20 +67,28 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
         val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
         try {
             call.execute().use { r ->
-                if (!r.isSuccessful) return
-                onOpen()
-                connected.value = true
-                generation.value++
-                val src = r.body.source()
-                val data = StringBuilder()
-                while (true) {
-                    val line = src.readUtf8Line() ?: break
-                    if (line.isEmpty()) {
-                        if (data.isNotEmpty()) { dispatch(data.toString()); data.setLength(0) }
-                    } else if (line.startsWith("data:")) {
-                        data.append(line.removePrefix("data:").removePrefix(" "))
-                    }
+                if (!r.isSuccessful) {
+                    val detail = runCatching { r.body.string() }.getOrNull()?.lineSequence()?.firstOrNull { it.isNotBlank() }.orEmpty().take(120)
+                    throw ApiException(r.code, "Event stream HTTP ${r.code}" + if (detail.isBlank()) "" else ": $detail")
                 }
+                connected.value = true
+                streamStatus.value = null
+                val watcher = CoroutineScope(currentCoroutineContext()).launch {
+                    delay(STABLE_MS)
+                    if (isActive && connected.value) { onOpen(); generation.value++ }
+                }
+                try {
+                    val src = r.body.source()
+                    val data = StringBuilder()
+                    while (true) {
+                        val line = src.readUtf8Line() ?: break
+                        if (line.isEmpty()) {
+                            if (data.isNotEmpty()) { dispatch(data.toString()); data.setLength(0) }
+                        } else if (line.startsWith("data:")) {
+                            data.append(line.removePrefix("data:").removePrefix(" "))
+                        }
+                    }
+                } finally { watcher.cancel() }
             }
         } finally { handle.dispose() }
     }
@@ -77,6 +97,6 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
         val o = runCatching { OcJson.parseToJsonElement(json) as? JsonObject }.getOrNull() ?: return
         val payload = o.obj("payload") ?: o
         val type = payload.str("type") ?: return
-        events.tryEmit(Event(o.str("directory"), type, payload.obj("properties") ?: JsonObject(emptyMap())))
+        if (!events.tryEmit(Event(o.str("directory"), type, payload.obj("properties") ?: JsonObject(emptyMap())))) generation.value++
     }
 }

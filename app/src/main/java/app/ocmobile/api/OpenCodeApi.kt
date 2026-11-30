@@ -2,6 +2,7 @@ package app.ocmobile.api
 
 import app.ocmobile.Graph
 import app.ocmobile.data.Prefs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -33,6 +34,16 @@ import kotlin.coroutines.resumeWithException
 
 class ApiException(val code: Int, message: String) : IOException(message)
 
+/** A 2xx with a non-JSON body is a server/proxy error, not an empty result. */
+fun parseApiResponse(text: String, code: Int): JsonElement? =
+    if (text.isBlank()) null else (runCatching { OcJson.parseToJsonElement(text) }.getOrNull()
+        ?: throw ApiException(code, "Invalid response: ${text.take(200)}"))
+
+/** Free-text MCP names must be encoded before becoming part of a request path. */
+fun mcpActionUrl(baseUrl: String, name: String, action: String): String =
+    baseUrl.trimEnd('/').toHttpUrl().newBuilder()
+        .addPathSegment("mcp").addPathSegment(name).addPathSegment(action).build().toString()
+
 /** REST API client for the local `opencode serve` (OpenCode 1.x). */
 class OpenCodeApi(private val prefs: Prefs) {
     val baseUrl get() = Graph.devices.active()?.url ?: "http://127.0.0.1:${prefs.serverPort}"
@@ -43,13 +54,14 @@ class OpenCodeApi(private val prefs: Prefs) {
         .dispatcher(okhttp3.Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 32 })
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
+        .callTimeout(90, TimeUnit.SECONDS)
         .build()
 
     /** SSE client: the server sends a heartbeat every 10 s, so 30 s of silence means a dropped connection and we reconnect. */
-    val streamHttp: OkHttpClient = http.newBuilder().readTimeout(30, TimeUnit.SECONDS).pingInterval(20, TimeUnit.SECONDS).build()
+    val streamHttp: OkHttpClient = http.newBuilder().callTimeout(0, TimeUnit.MILLISECONDS).readTimeout(30, TimeUnit.SECONDS).pingInterval(20, TimeUnit.SECONDS).build()
 
     fun request(path: String, query: Map<String, String?> = emptyMap()): Request.Builder {
-        val url = (baseUrl + path).toHttpUrl().newBuilder().apply {
+        val url = (if (path.startsWith("http://") || path.startsWith("https://")) path else baseUrl + path).toHttpUrl().newBuilder().apply {
             query.forEach { (k, v) -> if (v != null) addQueryParameter(k, v) }
         }.build()
         return Request.Builder().url(url).header("Authorization", Credentials.basic("opencode", password))
@@ -75,7 +87,7 @@ class OpenCodeApi(private val prefs: Prefs) {
         return http.newCall(req).await().use { r ->
             val text = withContext(Dispatchers.IO) { r.body.string() }
             if (!r.isSuccessful) throw ApiException(r.code, errorText(text, r.code))
-            if (text.isBlank()) null else runCatching { OcJson.parseToJsonElement(text) }.getOrNull()
+            parseApiResponse(text, r.code)
         }
     }
 
@@ -108,11 +120,11 @@ class OpenCodeApi(private val prefs: Prefs) {
                 else -> null
             }
         }
-    } catch (e: Exception) { "Not reachable — is it on, on the same network, and is `opencode serve` running?" }
-
-    suspend fun healthVersion(): String? = try {
-        (call("GET", "/global/health") as? JsonObject)?.takeIf { it.bool("healthy") == true }?.str("version")
-    } catch (_: Exception) { null }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        "Not reachable — is it on, on the same network, and is `opencode serve` running?"
+    }
 
     /** Checks a remote server's address and password before saving; returns the OpenCode version or throws with the reason. */
     suspend fun probe(url: String, password: String): String {
@@ -140,11 +152,11 @@ class OpenCodeApi(private val prefs: Prefs) {
             title?.let { put("title", it) }
             permission?.let { put("permission", it) }
         }
-        return OcJson.decodeFromJsonElement(Session.serializer(), call("POST", "/session", dir(directory), body)!!)
+        return OcJson.decodeFromJsonElement(Session.serializer(), call("POST", "/session", dir(directory), body) ?: JsonObject(emptyMap()))
     }
 
     suspend fun getSession(id: String, directory: String?): Session =
-        OcJson.decodeFromJsonElement(Session.serializer(), call("GET", "/session/$id", dir(directory))!!)
+        OcJson.decodeFromJsonElement(Session.serializer(), call("GET", "/session/$id", dir(directory)) ?: JsonObject(emptyMap()))
 
     suspend fun renameSession(id: String, directory: String?, title: String) {
         call("PATCH", "/session/$id", dir(directory), buildJsonObject { put("title", title) })
@@ -163,7 +175,7 @@ class OpenCodeApi(private val prefs: Prefs) {
     suspend fun forkSession(id: String, directory: String?, messageID: String?): Session =
         OcJson.decodeFromJsonElement(
             Session.serializer(),
-            call("POST", "/session/$id/fork", dir(directory), buildJsonObject { messageID?.let { put("messageID", it) } })!!,
+            call("POST", "/session/$id/fork", dir(directory), buildJsonObject { messageID?.let { put("messageID", it) } }) ?: JsonObject(emptyMap()),
         )
 
     suspend fun summarize(id: String, directory: String?, providerID: String, modelID: String) {
@@ -238,10 +250,10 @@ class OpenCodeApi(private val prefs: Prefs) {
     // ---------- providers and models ----------
 
     suspend fun connectedProviders(): ProvidersResponse =
-        OcJson.decodeFromJsonElement(ProvidersResponse.serializer(), call("GET", "/config/providers")!!)
+        OcJson.decodeFromJsonElement(ProvidersResponse.serializer(), call("GET", "/config/providers") ?: JsonObject(emptyMap()))
 
     suspend fun allProviders(): AllProvidersResponse =
-        OcJson.decodeFromJsonElement(AllProvidersResponse.serializer(), call("GET", "/provider")!!)
+        OcJson.decodeFromJsonElement(AllProvidersResponse.serializer(), call("GET", "/provider") ?: JsonObject(emptyMap()))
 
     suspend fun providerAuthMethods(): Map<String, List<AuthMethod>> =
         OcJson.decodeFromJsonElement(
@@ -301,8 +313,8 @@ class OpenCodeApi(private val prefs: Prefs) {
 
     suspend fun mcpStatus(): JsonObject = call("GET", "/mcp") as? JsonObject ?: JsonObject(emptyMap())
 
-    suspend fun mcpConnect(name: String) { call("POST", "/mcp/$name/connect") }
-    suspend fun mcpDisconnect(name: String) { call("POST", "/mcp/$name/disconnect") }
+    suspend fun mcpConnect(name: String) { call("POST", mcpActionUrl(baseUrl, name, "connect")) }
+    suspend fun mcpDisconnect(name: String) { call("POST", mcpActionUrl(baseUrl, name, "disconnect")) }
 
     suspend fun mcpAdd(name: String, config: JsonObject) {
         call("POST", "/mcp", body = buildJsonObject { put("name", name); put("config", config) })

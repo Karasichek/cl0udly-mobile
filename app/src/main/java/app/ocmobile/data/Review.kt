@@ -31,32 +31,45 @@ object Review {
 
     private fun patchCreates(patch: String?) = patch != null && patch.lineSequence().any { it.startsWith("--- /dev/null") }
 
-    /** Reverts a unified diff: finds the blocks (+ and context) in the "after" text and puts "before" (- and context) in their place. */
+    private class Hunk(val newStart: Int) {
+        val now = mutableListOf<String>()
+        val was = mutableListOf<String>()
+    }
+
+    /** Reverts a unified diff: finds each block (+ and context) in the "after" text and puts "before" (- and context) in its place. */
     fun reverse(after: String, patch: String): String {
         var lines = after.split("\n").toMutableList()
-        val hunks = ArrayList<Pair<List<String>, List<String>>>()      // (as it is now, as it was)
-        var cur: Pair<MutableList<String>, MutableList<String>>? = null
+        val hunks = ArrayList<Hunk>()
+        val header = Regex("@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@")
+        var cur: Hunk? = null
         for (l in patch.lines()) {
             when {
-                l.startsWith("@@") -> { cur?.let { hunks += it }; cur = mutableListOf<String>() to mutableListOf() }
+                l.startsWith("@@") -> {
+                    cur?.let { hunks += it }
+                    cur = Hunk(header.find(l)?.groupValues?.getOrNull(3)?.toIntOrNull() ?: 1)
+                }
                 cur == null || l.startsWith("+++") || l.startsWith("---") || l.startsWith("\\") -> {}
-                l.startsWith("+") -> cur!!.first += l.substring(1)
-                l.startsWith("-") -> cur!!.second += l.substring(1)
-                else -> { val t = if (l.startsWith(" ")) l.substring(1) else l; cur!!.first += t; cur!!.second += t }
+                l.startsWith("+") -> cur!!.now += l.substring(1)
+                l.startsWith("-") -> cur!!.was += l.substring(1)
+                else -> { val t = if (l.startsWith(" ")) l.substring(1) else l; cur!!.now += t; cur!!.was += t }
             }
         }
         cur?.let { hunks += it }
         // from the end, so line numbers above don't shift
-        for ((now, was) in hunks.reversed()) {
-            val at = find(lines, now) ?: error("The file changed since, can't undo safely")
-            lines = (lines.subList(0, at) + was + lines.subList(at + now.size, lines.size)).toMutableList()
+        for (h in hunks.reversed()) {
+            val at = locate(lines, h)
+            lines = (lines.subList(0, at) + h.was + lines.subList(at + h.now.size, lines.size)).toMutableList()
         }
         return lines.joinToString("\n")
     }
 
-    private fun find(lines: List<String>, block: List<String>): Int? {
-        if (block.isEmpty()) return null
-        for (i in lines.size - block.size downTo 0) if (lines.subList(i, i + block.size) == block) return i
-        return null
+    private fun locate(lines: List<String>, h: Hunk): Int {
+        val max = (lines.size - h.now.size).coerceAtLeast(0)
+        val at = (h.newStart - 1).coerceIn(0, max)
+        if (lines.subList(at, at + h.now.size) == h.now) return at
+        // the hunk moved: only a single match anywhere is safe to undo
+        val found = (0..max).filter { lines.subList(it, it + h.now.size) == h.now }
+        if (found.size == 1) return found[0]
+        error("The file changed since, can't undo safely")
     }
 }

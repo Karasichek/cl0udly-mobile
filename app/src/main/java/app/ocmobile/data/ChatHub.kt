@@ -41,6 +41,10 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     val toasts = MutableSharedFlow<String>(extraBufferCapacity = 8)
 
     private val chats = HashMap<String, Chat>()
+    /** An "idle" that arrives while REST snapshots are in flight must not come back as busy from them. */
+    private var fetching = false
+    private val idleDuringFetch = HashSet<String>()
+    private val answeredDuringFetch = HashSet<String>()
 
     companion object {
         const val CONTINUE_PROMPT = "The server was stopped in the middle of your last task. Check what is already done and continue from where you stopped."
@@ -93,7 +97,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 permissions.value = emptyList(); questions.value = emptyList(); retries.value = emptyMap(); loaded.value = false
             }
         }
-        Graph.scope.launch { events.events.collect(::handle) }
+        Graph.scope.launch { events.events.collect { e -> runCatching { handle(e) } } }
         Graph.scope.launch {
             events.generation.collect { g ->
                 if (g > 0) {
@@ -130,6 +134,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             publish()
             loaded.value = true
             // fetch what's waiting for an answer in every project that has sessions
+            idleDuringFetch.clear()
+            answeredDuringFetch.clear()
+            fetching = true
             val dirs = list.map { it.directory }.distinct().take(12)
             val perms = ArrayList<PermissionReq>()
             val qs = ArrayList<QuestionReq>()
@@ -139,14 +146,17 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 runCatching { qs += api.questions(d) }
                 runCatching { api.statuses(d).forEach { (k, v) -> v.str("type")?.takeIf { it != "idle" }?.let { t -> st[k] = t } } }
             }
+            fetching = false
             val (auto, manual) = perms.partition { autoAllows(it.permission) }
-            permissions.value = manual
+            // the REST snapshots are older than events that arrived while we waited: keep those, merge the rest by id
+            permissions.update { cur -> (cur + manual.filterNot { it.id in answeredDuringFetch }).distinctBy { it.id } }
             auto.forEach { r -> Graph.scope.launch { runCatching { api.replyPermission(r.id, session(r.sessionID)?.directory, "once") } } }
-            questions.value = qs
-            findInterrupted(st.keys)
-            statuses.value = st
+            questions.update { cur -> (cur + qs.filterNot { it.id in answeredDuringFetch }).distinctBy { it.id } }
+            val nowBusy = st - idleDuringFetch
+            findInterrupted(nowBusy.keys)
+            statuses.update { cur -> nowBusy + cur.filterKeys { it !in st } }
             saveBusy()
-        } catch (_: Exception) { }
+        } catch (_: Exception) { fetching = false }
     }
 
     fun incognitoSet(): Set<String> = prefs.incognitoIds.split(',').filter { it.isNotBlank() }.toSet()
@@ -212,6 +222,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             "session.status" -> {
                 val id = p.str("sessionID") ?: return
                 val t = p.obj("status")?.str("type") ?: return
+                if (t == "idle" && fetching) idleDuringFetch += id
                 val was = statuses.value[id]
                 statuses.update { if (t == "idle") it - id else it + (id to t) }
                 saveBusy()
@@ -227,7 +238,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                         fallToFree(id, FreeModels.COPILOT_ID, "Copilot")
                 } else retries.update { it - id }
             }
-            "session.idle" -> p.str("sessionID")?.let { id -> val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id) }
+            "session.idle" -> p.str("sessionID")?.let { id -> if (fetching) idleDuringFetch += id; val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id) }
             "permission.asked" -> {
                 val r = parsePermission(p)
                 // the mode already allows this: answer ourselves, don't bother the user (old sessions, agent rules)
@@ -236,12 +247,12 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                     Graph.scope.launch { runCatching { api.replyPermission(r.id, dir, "once") }.onFailure { permissions.update { l -> l.filterNot { it.id == r.id } + r } } }
                 } else permissions.update { l -> l.filterNot { it.id == r.id } + r }
             }
-            "permission.replied" -> p.str("requestID")?.let { rid -> permissions.update { l -> l.filterNot { it.id == rid } } }
+            "permission.replied" -> p.str("requestID")?.let { rid -> if (fetching) answeredDuringFetch += rid; permissions.update { l -> l.filterNot { it.id == rid } } }
             "question.asked" -> {
                 val q = parseQuestion(p)
                 questions.update { l -> l.filterNot { it.id == q.id } + q }
             }
-            "question.replied", "question.rejected" -> p.str("requestID")?.let { rid -> questions.update { l -> l.filterNot { it.id == rid } } }
+            "question.replied", "question.rejected" -> p.str("requestID")?.let { rid -> if (fetching) answeredDuringFetch += rid; questions.update { l -> l.filterNot { it.id == rid } } }
             "session.error" -> {
                 val msg = p.obj("error")?.obj("data")?.str("message") ?: p.obj("error")?.str("name")
                 if (msg != null) toasts.tryEmit(msg)
@@ -321,8 +332,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
 
     /** [internal]: a message the app sends itself during a Mega search (a hint from a card, "write the report"). */
     suspend fun send(ctx: Context, sessionId: String, text: String, atts: List<Attachment>, keepParts: List<JsonObject> = emptyList(), internal: Boolean = false) {
-        // a new message makes an undo final (OpenCode drops the reverted messages then)
-        Rewind.undone.remove(sessionId)
+        // keep "Restore" until the new message really goes through: a failed send leaves the server reverted
+        val wasUndone = Rewind.undone[sessionId] == true
         // a Mega search: the risk notice on the first one, its instructions and web rules on every message
         val mega = MegaSearch.prepare(sessionId, text, internal)
         Sounds.play(Sounds.S.Send)
@@ -363,8 +374,11 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 sessionId, dir, parts, mega?.provider ?: prefs.providerId, mega?.model ?: prefs.modelId, prefs.agent, if (mega?.model != null) "" else prefs.variant,
                 listOfNotNull(Persona.instruction(), team, anon, memory, mega?.system, Plot.INSTRUCTION).joinToString("\n\n").ifBlank { null },
             )
+            // a new message makes an undo final (OpenCode drops the reverted messages then)
+            Rewind.undone.remove(sessionId)
         } catch (e: Exception) {
             localId?.let { chat(sessionId).dropLocal(it) }
+            if (wasUndone) Rewind.undone[sessionId] = true
             throw e
         }
     }

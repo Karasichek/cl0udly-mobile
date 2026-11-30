@@ -305,17 +305,32 @@ fun ProfileScreen(nav: Nav) {
     var name by remember { mutableStateOf(prefs.userName) }
     var rules by remember { mutableStateOf(app.ocmobile.data.Memory.userRules()) }
     var saved by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) runCatching {
-            val bytes = ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
-            val bmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-            val side = minOf(bmp.width, bmp.height)
-            val sq = android.graphics.Bitmap.createBitmap(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side)
-            val out = android.graphics.Bitmap.createScaledBitmap(sq, 512.coerceAtMost(side), 512.coerceAtMost(side), true)
-            val f = File(ctx.filesDir, "avatar-${System.currentTimeMillis()}.jpg")
-            f.outputStream().use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
-            prefs.avatarPath.takeIf { it.isNotBlank() }?.let { File(it).delete() }
-            prefs.avatarPath = f.path
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            kotlinx.coroutines.withContext(Dispatchers.IO) {
+                runCatching {
+                    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+                    val full = minOf(bounds.outWidth, bounds.outHeight)
+                    require(full > 0) { "Empty image" }
+                    val target = 512.coerceAtMost(full)
+                    var sample = 1
+                    while (full / sample / 2 >= target) sample *= 2
+                    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+                    val bmp = ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) } ?: error("Could not read the photo")
+                    val side = minOf(bmp.width, bmp.height)
+                    val sq = android.graphics.Bitmap.createBitmap(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side)
+                    val out = android.graphics.Bitmap.createScaledBitmap(sq, target, target, true)
+                    val f = File(ctx.filesDir, "avatar-${System.currentTimeMillis()}.jpg")
+                    f.outputStream().use { out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+                    f.path
+                }
+            }.onSuccess { path ->
+                prefs.avatarPath.takeIf { it.isNotBlank() }?.let { File(it).delete() }
+                prefs.avatarPath = path
+            }
         }
     }
     Column(Modifier.fillMaxSize().screenBackdrop("MoreScreens4")) {
@@ -356,7 +371,7 @@ fun AboutScreen(nav: Nav) {
             SettingsGroup {
                 SettingsRow("OpenCode mobile", subtitle = "v${BuildConfig.VERSION_NAME}", icon = Ic.Info)
                 SettingsRow("cl0udly", subtitle = Graph.prefs.petCount.let { "Petted $it ${if (it == "1") "time" else "times"}" }, icon = Ic.Cloud, chevron = true, onClick = { nav.push(app.ocmobile.ui.Route.MascotSettings) })
-                SettingsRow("Source on GitHub", subtitle = "mistqkw/cl0udly-mobile", icon = Ic.GitHub, onClick = { open("https://github.com/mistqkw/cl0udly-mobile") })
+                SettingsRow("Source on GitHub", subtitle = "Karasichek/cl0udly-mobile", icon = Ic.GitHub, onClick = { open("https://github.com/Karasichek/cl0udly-mobile") })
                 SettingsRow("OpenCode (in container)", subtitle = Graph.prefs.opencodeVersion.ifBlank { "not installed" }, icon = Ic.Terminal)
                 SettingsRow("OpenCode documentation", icon = Ic.External, onClick = { open("https://opencode.ai/docs") })
                 SettingsRow("OpenCode Go console", icon = Ic.External, onClick = { open("https://opencode.ai/console") })

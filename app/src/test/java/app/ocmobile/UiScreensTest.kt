@@ -9,7 +9,9 @@ import app.ocmobile.ui.screens.assistantText
 import app.ocmobile.ui.screens.changedFiles
 import app.ocmobile.ui.screens.messagePlain
 import app.ocmobile.ui.screens.messageText
+import app.ocmobile.ui.screens.nextTipIndex
 import app.ocmobile.ui.screens.stepsSummary
+import app.ocmobile.ui.screens.tipList
 import app.ocmobile.ui.screens.toolSummary
 import app.ocmobile.ui.screens.troubleOf
 import app.ocmobile.ui.screens.userText
@@ -102,5 +104,20 @@ class UiScreensTest {
         assertFalse(troubleOf(null, "network timeout").model)
         assertTrue(troubleOf("APIError", "who knows").retry)
         assertEquals("Continue the work, or pick another model.", troubleOf("APIError", "who knows").hint)
+    }
+
+    @Test fun tipRotationStaysInsideItsOwnList() {
+        for (code in listOf(false, true)) {
+            val list = tipList(code)
+            assertTrue(list.isNotEmpty())
+            var i = 0
+            repeat(list.size * 3 + 1) {
+                i = nextTipIndex(i, list.size)
+                assertTrue(i in list.indices)
+                assertTrue(list[i].isNotBlank())
+            }
+        }
+        assertEquals(0, nextTipIndex(3, 4))
+        assertEquals(0, nextTipIndex(0, 0))
     }
 }

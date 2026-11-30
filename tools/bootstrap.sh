@@ -15,7 +15,7 @@
 # Pass KEEP_APT_LISTS=1 to keep the indexes; `cleanup-env` does the same later.
 #
 #   sh tools/bootstrap.sh
-#   curl -fsSL https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/tools/bootstrap.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/Karasichek/cl0udly-mobile/main/tools/bootstrap.sh | sh
 #   TZ=Asia/Yekaterinburg sh tools/bootstrap.sh
 #   PKGS="git lua5.4" sh tools/bootstrap.sh      # override the whole list
 set -eu

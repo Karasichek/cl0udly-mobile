@@ -76,10 +76,17 @@ class Chat(val id: String, private val api: OpenCodeApi) {
             val list = api.messages(id, directory, 400)
             val fresh = list.map { m -> ChatMessage(m.info.id, m.info).also { it.parts.addAll(m.parts) } }
             val locals = messages.filter { it.id.startsWith("zzzz-local-") }
+            // don't drop messages SSE delivered while the REST list was in flight: merge by id, newer local wins
+            val merged = LinkedHashMap<String, ChatMessage>()
+            messages.forEach { merged[it.id] = it }
+            fresh.forEach { m ->
+                val cur = merged[m.id]
+                if (cur == null || m.info.time.updated >= cur.info.time.updated) merged[m.id] = m
+            }
             messages.clear()
-            messages.addAll(fresh)
-            // a message we showed right away and the server hasn't returned yet must not blink and vanish
-            locals.forEach { l -> if (fresh.none { it.info.isUser && it.parts.firstOrNull()?.text == l.parts.firstOrNull()?.text && it.id > "" && (it.info.time.created >= l.info.time.created - 5000) }) messages.add(l) }
+            merged.values.forEach { messages.add(it) }
+            // a draft stays until the server's copy of it arrives, then it is replaced by that copy
+            locals.forEach { l -> if (fresh.any { it.info.isUser && it.parts.firstOrNull()?.text == l.parts.firstOrNull()?.text && it.id > "" && (it.info.time.created >= l.info.time.created - 5000) }) messages.remove(l) }
             initialIds.clear(); initialIds.addAll(fresh.map { it.id })
             live = true
             loadError = null

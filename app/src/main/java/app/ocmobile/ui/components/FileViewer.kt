@@ -347,7 +347,8 @@ internal fun parseCsv(s: String, sep: Char): List<List<String>> {
         val ch = s[i]
         when {
             quoted && ch == '"' && s.getOrNull(i + 1) == '"' -> { cell.append('"'); i++ }
-            ch == '"' -> quoted = !quoted
+            quoted && ch == '"' -> quoted = false
+            !quoted && ch == '"' && cell.isEmpty() -> quoted = true
             !quoted && ch == sep -> { row.add(cell.toString()); cell.clear() }
             !quoted && (ch == '\n' || ch == '\r') -> {
                 if (ch == '\r' && s.getOrNull(i + 1) == '\n') i++

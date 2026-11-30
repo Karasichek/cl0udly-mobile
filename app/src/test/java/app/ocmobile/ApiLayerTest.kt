@@ -1,20 +1,23 @@
 package app.ocmobile
 
+import app.ocmobile.api.ApiException
 import app.ocmobile.api.MessageInfo
 import app.ocmobile.api.ModelRef
 import app.ocmobile.api.Part
 import app.ocmobile.api.Session
 import app.ocmobile.api.Tokens
 import app.ocmobile.api.arr
-import app.ocmobile.api.asObjOrNull
 import app.ocmobile.api.bool
 import app.ocmobile.api.dbl
 import app.ocmobile.api.long
+import app.ocmobile.api.mcpActionUrl
 import app.ocmobile.api.obj
 import app.ocmobile.api.parsePermission
+import app.ocmobile.api.parseApiResponse
 import app.ocmobile.api.parseQuestion
 import app.ocmobile.api.str
 import app.ocmobile.data.CHAT_DIR
+import app.ocmobile.data.Devices
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -22,6 +25,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -47,8 +51,6 @@ class ApiLayerTest {
         assertNull(o.str("nil"))
         assertEquals("y", o.obj("child")?.str("x"))
         assertNull(o.arr("s"))
-        assertNull(JsonPrimitive("x").asObjOrNull())
-        assertTrue(o.asObjOrNull() != null)
     }
 
     @Test fun permissionDefaultsAndNestedCallId() {
@@ -120,5 +122,47 @@ class ApiLayerTest {
         assertEquals("text", p.type)
         assertEquals("new", p.withText("new").text)
         assertEquals("old", p.text)
+    }
+
+    @Test fun malformedQuestionsAreSkipped() {
+        val q = parseQuestion(jsonObject(
+            "id" to JsonPrimitive("q-2"),
+            "questions" to JsonArray(listOf(
+                JsonNull,
+                JsonPrimitive("not an object"),
+                jsonObject(
+                    "question" to JsonPrimitive("Keep?"),
+                    "options" to JsonArray(listOf(JsonNull, JsonPrimitive("nope"), jsonObject("label" to JsonPrimitive("Yes")))),
+                ),
+            )),
+        ))
+        assertEquals("q-2", q.id)
+        assertEquals(1, q.questions.size)
+        assertEquals("Keep?", q.questions[0].question)
+        assertEquals(1, q.questions[0].options.size)
+        assertEquals("Yes", q.questions[0].options[0].label)
+    }
+
+    @Test fun malformedSuccessBodyThrows() {
+        val e = runCatching { parseApiResponse("<html><body>502 Bad Gateway</body></html>", 200) }.exceptionOrNull()
+        assertTrue(e is ApiException)
+        assertEquals(200, (e as ApiException).code)
+        assertTrue(e.message!!.contains("<html>"))
+        assertNull(parseApiResponse("", 200))
+        assertEquals("ok", (parseApiResponse("{\"a\":\"ok\"}", 200) as JsonObject).str("a"))
+    }
+
+    @Test fun mcpNamesAreEncodedInPath() {
+        val u = mcpActionUrl("http://127.0.0.1:4096", "my tool/x?y", "connect")
+        assertEquals(listOf("mcp", "my tool/x?y", "connect"), u.toHttpUrl().pathSegments)
+        assertFalse(u.contains('?'))
+        assertEquals("http://host:4096/mcp/a/disconnect", mcpActionUrl("http://host:4096/", "a", "disconnect"))
+    }
+
+    @Test fun remoteAddressDefaultsToHttps() {
+        assertEquals("https://192.168.0.5:4096", Devices.normalize("192.168.0.5"))
+        assertEquals("http://127.0.0.1:4096", Devices.normalize("127.0.0.1:4096"))
+        assertEquals("http://localhost:4096", Devices.normalize("localhost"))
+        assertEquals("http://192.168.0.5:4096", Devices.normalize("http://192.168.0.5:4096"))
     }
 }

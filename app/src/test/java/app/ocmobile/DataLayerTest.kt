@@ -12,6 +12,7 @@ import app.ocmobile.data.Devices
 import app.ocmobile.data.Git
 import app.ocmobile.data.Limits
 import app.ocmobile.data.MegaGeo
+import app.ocmobile.data.MemoryIO
 import app.ocmobile.data.Rewind
 import app.ocmobile.data.Review
 import app.ocmobile.data.Skills
@@ -29,7 +30,11 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.Locale
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 /** Layer 2: the rules that decide what a chat is, what an error means and what is safe to undo. */
 class DataLayerTest {
@@ -153,6 +158,47 @@ class DataLayerTest {
         val after = "one\nchanged\nthree"
         val patch = "@@ -1,3 +1,3 @@\n one\n-old\n+changed\n three"
         assertEquals("one\nold\nthree", Review.reverse(after, patch))
+    }
+
+    @Test fun reverseDiffUsesHunkLineWhenBlockIsDuplicated() {
+        val after = "ctx\nnew\nend\nctx\nold2\nend"
+        val patch = "@@ -1,3 +1,3 @@\n ctx\n-old\n+new\n end\n@@ -4,3 +4,3 @@\n ctx\n-new\n+old2\n end"
+        assertEquals("ctx\nold\nend\nctx\nnew\nend", Review.reverse(after, patch))
+        assertEquals("prefix\nctx\nold\nend", Review.reverse("prefix\nctx\nnew\nend", "@@ -1,3 +1,3 @@\n ctx\n-old\n+new\n end"))
+    }
+
+    @Test fun memoryImportMergesProseAndKeepsUnicodeNames() {
+        val root = File(System.getProperty("java.io.tmpdir"), "oc-import-${System.nanoTime()}")
+        val src = File(root, "src").apply { mkdirs() }
+        val dest = File(root, "dest").apply { mkdirs() }
+        try {
+            File(dest, "about-me.md").writeText("# About me\n\nLives in Berlin\n- likes tea\n")
+            File(src, "about-me.md").writeText("# About me\n\nLives in Berlin\n- likes tea\nSpeaks German\n- drinks coffee\n")
+            File(src, "Друзья.md").writeText("# Friends\n- Anna\n")
+            assertEquals(2, MemoryIO.import(src, dest))
+            val merged = File(dest, "about-me.md").readText()
+            assertTrue(merged.contains("Speaks German"))
+            assertTrue(merged.contains("- drinks coffee"))
+            assertEquals(1, merged.lines().count { it == "- likes tea" })
+            assertTrue(File(dest, "друзья.md").isFile)
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun unzipRejectsParentPathEntries() {
+        val root = File(System.getProperty("java.io.tmpdir"), "oc-zip-${System.nanoTime()}")
+        val target = File(root, "to").apply { mkdirs() }
+        try {
+            val bytes = ByteArrayOutputStream().use { bos ->
+                ZipOutputStream(bos).use { z ->
+                    z.putNextEntry(ZipEntry("../escape.md")); z.write("bad".toByteArray()); z.closeEntry()
+                    z.putNextEntry(ZipEntry("ok.md")); z.write("good".toByteArray()); z.closeEntry()
+                }
+                bos.toByteArray()
+            }
+            MemoryIO.unzip(bytes.inputStream(), target)
+            assertFalse(File(root, "escape.md").exists())
+            assertTrue(File(target, "ok.md").isFile)
+        } finally { root.deleteRecursively() }
     }
 
     @Test fun timelineDurationsArePlain() {

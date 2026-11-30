@@ -5,7 +5,10 @@ import android.app.Application
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import app.ocmobile.api.OpenCodeApi
+import app.ocmobile.api.bool
+import app.ocmobile.api.str
 import app.ocmobile.data.Prefs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -13,7 +16,12 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+import okhttp3.Credentials
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.File
+import java.io.IOException
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
@@ -80,7 +88,8 @@ class RuntimeController(
 
             // the tools the agent needs from the first message: part of the setup, not a button
             step("Installing tools", null)
-            val tools = runCatching { installBootstrap { logLine(it) } }.getOrElse { logLine("tools: ${it.message}"); -1 }
+            val tools = installBootstrap { logLine(it) }
+            if (tools != 0) error("Installing tools failed (exit $tools)")
             logLine("tools: exit $tools")
             tidy(force = true)
 
@@ -177,6 +186,25 @@ class RuntimeController(
 
     // ---------- run ----------
 
+    /** Readiness and watchdog must probe the phone's own server, never a paired computer. */
+    private val healthHttp by lazy {
+        OkHttpClient.Builder().connectTimeout(2, TimeUnit.SECONDS).callTimeout(5, TimeUnit.SECONDS).build()
+    }
+
+    /** null when the local server is not healthy yet or reports healthy:false. */
+    private suspend fun localHealthVersion(): String? = withContext(Dispatchers.IO) {
+        val req = Request.Builder()
+            .url("http://127.0.0.1:${prefs.serverPort}/global/health")
+            .header("Authorization", Credentials.basic("opencode", prefs.serverPassword))
+            .build()
+        healthHttp.newCall(req).execute().use { r ->
+            if (!r.isSuccessful) throw IOException("health ${r.code}")
+            val text = r.body?.string().orEmpty()
+            val o = if (text.isBlank()) null else runCatching { app.ocmobile.api.OcJson.parseToJsonElement(text) as? JsonObject }.getOrNull()
+            o?.takeIf { it.bool("healthy") == true }?.str("version")
+        }
+    }
+
     suspend fun supervise() = withContext(Sandbox.dispatcher) {
         tidy()
         stopRequested = false
@@ -206,7 +234,7 @@ class RuntimeController(
                 val deadline = System.currentTimeMillis() + 120_000
                 while (isActive && p.isAlive && System.currentTimeMillis() < deadline && version == null) {
                     val t0 = System.currentTimeMillis()
-                    version = try { api.healthVersionOrThrow() } catch (e: Exception) { android.util.Log.d("ocm-health", "err ${e.javaClass.simpleName} ${e.message}"); logLine("health: ${e.javaClass.simpleName} ${e.message}"); null }
+                    version = try { localHealthVersion() } catch (e: Exception) { android.util.Log.d("ocm-health", "err ${e.javaClass.simpleName} ${e.message}"); logLine("health: ${e.javaClass.simpleName} ${e.message}"); null }
                     android.util.Log.d("ocm-health", "version=$version in ${System.currentTimeMillis() - t0}ms")
                     if (version == null) delay(250)
                 }
@@ -220,7 +248,7 @@ class RuntimeController(
                     var bad = 0
                     while (isActive && p.isAlive) {
                         delay(15_000)
-                        val ok = runCatching { kotlinx.coroutines.withTimeout(10_000) { api.healthVersionOrThrow() } }.isSuccess
+                        val ok = runCatching { kotlinx.coroutines.withTimeout(10_000) { localHealthVersion() != null } }.getOrDefault(false)
                         bad = if (ok) 0 else bad + 1
                         if (bad >= 3) { logLine("Server stopped answering — restarting"); p.destroy(); break }
                     }
@@ -247,7 +275,9 @@ class RuntimeController(
     }
 
     /** The user stopped the server: then we don't start it when they come back to the app. */
-    @Volatile var userStopped = false
+    var userStopped: Boolean
+        get() = prefs.serverStoppedByUser
+        set(value) { prefs.serverStoppedByUser = value }
 
     /** The server process is still alive (after stopServer it doesn't exit right away). */
     val serverAlive get() = process != null

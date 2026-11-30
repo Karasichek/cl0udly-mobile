@@ -25,4 +25,15 @@ class RuntimePaths(ctx: Context) {
     val rootfsReady get() = File(rootfs, "etc/os-release").exists() && File(rootfs, ".oc-configured").exists()
 
     fun host(guestPath: String) = File(rootfs, guestPath.trimStart('/'))
+
+    /** Guest path → host file, only when it stays inside [rootfs] even after resolving symlinks. */
+    fun safeHost(guestPath: String) = resolveGuestPath(rootfs, guestPath)
+}
+
+/** Pure resolver so it can be used (and tested) without an Android context. */
+fun resolveGuestPath(root: File, guestPath: String): File? {
+    if (!guestPath.startsWith("/") || guestPath.split('/').any { it == ".." }) return null
+    val base = root.canonicalFile
+    val f = File(base, guestPath.trimStart('/')).canonicalFile
+    return f.takeIf { it.path.startsWith(base.path + File.separator) }
 }

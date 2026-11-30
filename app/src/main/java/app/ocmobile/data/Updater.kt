@@ -30,14 +30,14 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
- * Updates from GitHub releases: every few hours it checks mistqkw/cl0udly-mobile,
+ * Updates from GitHub releases: every few hours it checks Karasichek/cl0udly-mobile,
  * compares the version with the installed one, downloads the APK on "Install" and hands it to the system installer.
  */
 object Updater {
-    const val REPO = "mistqkw/cl0udly-mobile"
+    const val REPO = "Karasichek/cl0udly-mobile"
     private const val EVERY_MS = 6 * 60 * 60 * 1000L
 
-    data class Release(val tag: String, val name: String, val notes: String, val apkUrl: String, val size: Long, val page: String)
+    data class Release(val tag: String, val name: String, val notes: String, val apkUrl: String, val size: Long, val page: String, val sha256: String? = null)
 
     sealed interface State {
         data object Idle : State
@@ -86,6 +86,7 @@ object Updater {
         return Json.parseToJsonElement(body).jsonArray.mapNotNull { e ->
             val o = e.jsonObject
             if (o["draft"]?.jsonPrimitive?.boolean == true) return@mapNotNull null
+            if (o["prerelease"]?.jsonPrimitive?.boolean == true && !preReleaseChannel(current)) return@mapNotNull null
             // the main APK only: never a "-armv7" one. 32-bit phones update by hand (their build is zipped in releases)
             if (android.os.Build.SUPPORTED_64_BIT_ABIS.isEmpty()) return@mapNotNull null
             val apk = (o["assets"] as? JsonArray)?.map { it.jsonObject }
@@ -93,9 +94,12 @@ object Updater {
             Release(
                 tag = o.str("tag_name"), name = o.str("name").ifBlank { o.str("tag_name") }, notes = o.str("body"),
                 apkUrl = apk.str("browser_download_url"), size = apk["size"]?.jsonPrimitive?.long ?: 0, page = o.str("html_url"),
+                sha256 = apk.str("digest").removePrefix("sha256:").ifBlank { null },
             )
         }.maxWithOrNull { a, b -> compare(a.tag, b.tag) }
     }
+
+    private fun preReleaseChannel(v: String) = Regex("alpha|beta|rc", RegexOption.IGNORE_CASE).containsMatchIn(v)
 
     private fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.content.orEmpty()
 
@@ -128,7 +132,7 @@ object Updater {
                 val apk = File(app.cacheDir, "updates/${r.tag}.apk")
                 withContext(Dispatchers.IO) {
                     File(app.cacheDir, "updates").listFiles()?.filter { it.name != apk.name && it.name != apk.name + ".part" }?.forEach { it.delete() }
-                    Downloader.fetch(r.apkUrl, apk, null) { done, total ->
+                    Downloader.fetch(r.apkUrl, apk, r.sha256) { done, total ->
                         state.value = State.Downloading(r, if (total > 0) done.toFloat() / total else 0f)
                     }
                     if (r.size > 0 && apk.length() != r.size) { apk.delete(); error("The download was cut short, try again") }

@@ -53,10 +53,13 @@ class Devices(private val prefs: Prefs) {
     companion object {
         fun normalize(raw: String): String {
             var u = raw.trim().trimEnd('/')
-            if (!u.startsWith("http://") && !u.startsWith("https://")) u = "http://$u"
+            if (!u.startsWith("http://") && !u.startsWith("https://")) {
+                val h = host(u)
+                u = (if (h == "localhost" || h == "127.0.0.1" || h == "::1") "http://" else "https://") + u
+            }
             // address without a port: the default opencode serve port
             val hostPart = u.substringAfter("://").substringBefore('/')
-            if (!hostPart.contains(':') && u.startsWith("http://")) u = u.replaceFirst(hostPart, "$hostPart:4096")
+            if (!hostPart.contains(':')) u = u.replaceFirst(hostPart, "$hostPart:4096")
             return u
         }
         fun host(url: String) = url.substringAfter("://").substringBefore('/').substringBefore(':')

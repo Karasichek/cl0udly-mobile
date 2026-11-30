@@ -62,10 +62,13 @@ jobs:
 
       - name: Build
         run: |
-          ./gradlew --no-daemon :app:assembleRelease
+          VER="${TAG#v}"
+          test -n "$VER" || { echo "TAG is empty"; exit 1; }
+          ARGS="-PversionName=$VER -PversionCode=$GITHUB_RUN_NUMBER"
+          ./gradlew --no-daemon :app:assembleRelease $ARGS
           cp app/build/outputs/apk/release/app-release.apk main.apk
           # 32-bit phones: no proot (OpenCode is arm64 only), the app only connects to a computer
-          ./gradlew --no-daemon :app:assembleRelease -Pabi=armeabi-v7a
+          ./gradlew --no-daemon :app:assembleRelease $ARGS -Pabi=armeabi-v7a
           cp app/build/outputs/apk/release/app-release.apk armv7.apk
 
       - name: Publish

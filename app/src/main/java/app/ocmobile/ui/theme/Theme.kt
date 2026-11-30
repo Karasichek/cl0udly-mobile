@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import app.ocmobile.R
 import androidx.compose.ui.unit.Density
 import app.ocmobile.Graph
+import app.ocmobile.data.I18n
 
 @Immutable
 class OcColors(
@@ -123,6 +124,15 @@ private fun gsf(w: Int) = Font(
 )
 val GoogleSansFlex = FontFamily(gsf(400), gsf(500), gsf(600), gsf(700))
 
+private fun onest(w: Int) = Font(
+    R.font.onest, FontWeight(w),
+    variationSettings = FontVariation.Settings(FontVariation.weight(w)),
+)
+val Onest = FontFamily(onest(400), onest(500), onest(600), onest(700))
+
+internal fun cyrillic(base: FontFamily): FontFamily =
+    if (I18n.ru && (base === GoogleSansFlex || base === FontFamily.Default)) Onest else base
+
 /** Serif for replies and headings in the Claude edition: Source Serif 4 (OFL), the closest to Claude's font. */
 val SerifFamily = FontFamily(
     Font(R.font.source_serif_regular, FontWeight.Normal),
@@ -148,24 +158,24 @@ object Oc {
     val claudeLike: Boolean @Composable @ReadOnlyComposable get() = Looks.of(Graph.prefs.edition).frame == "claude"
 
     val heading: FontFamily
-        @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
+        @Composable @ReadOnlyComposable get() = cyrillic(when (Graph.prefs.edition) {
             "terminal" -> FontFamily.Monospace
             "desktop", "chatgpt", "kimi", "cloud", "cards", "messenger" -> GoogleSansFlex
             "hairline" -> UnboundedFamily
             "notebook" -> SerifDisplay
             else -> if (Graph.prefs.fontStyle == "default") SerifDisplay else FontFamily.Default
-        }
+        })
     val body: FontFamily
-        @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
+        @Composable @ReadOnlyComposable get() = cyrillic(when (Graph.prefs.edition) {
             "terminal" -> FontFamily.Monospace
             "notebook" -> SerifFamily
             "messenger" -> FontFamily.Default
             else -> if (Graph.prefs.fontStyle == "default" || Graph.prefs.edition != "claude") GoogleSansFlex else FontFamily.Default
-        }
+        })
     /** Reply font: the one picked in settings, else serif in Claude and Notebook. */
     val reply: FontFamily
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.replyFont) {
-            "sans" -> GoogleSansFlex
+            "sans" -> cyrillic(GoogleSansFlex)
             "serif" -> SerifFamily
             "mono" -> JetBrainsMono
             else -> lookReply
@@ -173,11 +183,11 @@ object Oc {
     /** Line spacing of replies from settings, as a factor. */
     val lineK: Float get() = when (Graph.prefs.lineSpacing) { "tight" -> 0.88f; "loose" -> 1.18f; else -> 1f }
     private val lookReply: FontFamily
-        @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
+        @Composable @ReadOnlyComposable get() = cyrillic(when (Graph.prefs.edition) {
             "claude" -> if (Graph.prefs.fontStyle == "default") SerifFamily else FontFamily.Default
             "notebook" -> SerifFamily
             else -> body
-        }
+        })
     /** Small labels: mono in Hairline. */
     val label: FontFamily
         @Composable @ReadOnlyComposable get() = if (Graph.prefs.edition == "hairline") JetBrainsMono else body

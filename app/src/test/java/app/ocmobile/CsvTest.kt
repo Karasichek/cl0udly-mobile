@@ -19,4 +19,14 @@ class CsvTest {
     @Test fun tabsAndEmptyCells() {
         assertEquals(listOf(listOf("x", "", "z")), parseCsv("x\t\tz", '\t'))
     }
+
+    @Test fun quoteInsideAnUnquotedCellStaysLiteral() {
+        assertEquals(listOf(listOf("5\" pipe", " blue"), listOf("next", "row")), parseCsv("5\" pipe, blue\nnext,row", ','))
+        assertEquals(listOf(listOf("a\"b", "c\"d")), parseCsv("a\"b,c\"d", ','))
+    }
+
+    @Test fun unclosedQuotedCellKeepsTheRestAsOneCell() {
+        assertEquals(listOf(listOf("unfinished,then\nnext,row")), parseCsv("\"unfinished,then\nnext,row", ','))
+        assertEquals(listOf(listOf("ok", "open")), parseCsv("ok,\"open", ','))
+    }
 }

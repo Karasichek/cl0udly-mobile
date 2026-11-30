@@ -10,7 +10,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 
 val OcJson = Json {
@@ -19,6 +18,8 @@ val OcJson = Json {
     isLenient = true
     encodeDefaults = false
 }
+
+private val DEFAULT_TITLE_REGEX = Regex("^(New session|Child session) - \\d{4}-")
 
 @Serializable
 data class CacheTokens(val read: Long = 0, val write: Long = 0)
@@ -68,7 +69,7 @@ data class Session(
 ) {
     val displayTitle get() =
         if (isDefaultTitle) (if (directory == app.ocmobile.data.CHAT_DIR) "New chat" else "New session") else title
-    val isDefaultTitle get() = title.isBlank() || Regex("^(New session|Child session) - \\d{4}-").containsMatchIn(title)
+    val isDefaultTitle get() = title.isBlank() || DEFAULT_TITLE_REGEX.containsMatchIn(title)
 }
 
 @Serializable
@@ -207,8 +208,6 @@ fun JsonObject.long(k: String): Long? = (this[k] as? JsonPrimitive)?.longOrNull
 fun JsonObject.dbl(k: String): Double? = (this[k] as? JsonPrimitive)?.doubleOrNull
 fun JsonObject.bool(k: String): Boolean? = (this[k] as? JsonPrimitive)?.booleanOrNull
 
-fun JsonElement.asObjOrNull(): JsonObject? = this as? JsonObject
-
 fun parsePermission(o: JsonObject) = PermissionReq(
     id = o.str("id") ?: "",
     sessionID = o.str("sessionID") ?: "",
@@ -221,13 +220,13 @@ fun parsePermission(o: JsonObject) = PermissionReq(
 fun parseQuestion(o: JsonObject) = QuestionReq(
     id = o.str("id") ?: "",
     sessionID = o.str("sessionID") ?: "",
-    questions = o.arr("questions")?.map { q ->
-        val qo = q.jsonObject
+    questions = o.arr("questions")?.mapNotNull { q ->
+        val qo = q as? JsonObject ?: return@mapNotNull null
         QuestionItem(
             question = qo.str("question") ?: "",
             header = qo.str("header") ?: "",
-            options = qo.arr("options")?.map { opt ->
-                val oo = opt.jsonObject
+            options = qo.arr("options")?.mapNotNull { opt ->
+                val oo = opt as? JsonObject ?: return@mapNotNull null
                 QuestionOption(oo.str("label") ?: "", oo.str("description") ?: "")
             }.orEmpty(),
             multiple = qo.bool("multiple") ?: false,

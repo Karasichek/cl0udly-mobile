@@ -31,21 +31,30 @@ object MemoryIO {
         return ""
     }
 
-    /** Every .md under [src] lands in [dest] as a shelf (folders flattened); facts merge into shelves that exist. */
+    private fun safeName(name: String): String =
+        name.lowercase().replace(Regex("[^\\p{L}\\p{N}._-]+"), "-").trim('-', '.').ifBlank { "note.md" }
+
+    /** Every .md under [src] lands in [dest] as a shelf (folders flattened); new lines merge into shelves that exist. */
     fun import(src: File, dest: File): Int {
         dest.mkdirs()
         var n = 0
         val added = ArrayList<File>()
+        val used = HashSet<String>()
         src.walkTopDown().filter { it.isFile && it.extension == "md" && it.name != "MEMORY.md" }.forEach { f ->
-            val to = File(dest, f.name.lowercase().replace(Regex("[^a-z0-9а-яё._-]+"), "-"))
+            var name = safeName(f.name)
+            var dup = 1
+            while (!used.add(name.lowercase())) { name = "imported-$dup-" + safeName(f.name); dup++ }
+            val to = File(dest, name)
             val text = runCatching { f.readText() }.getOrNull() ?: return@forEach
-            if (!to.exists()) { to.writeText(text); added += to }
+            if (!to.exists()) { to.writeText(text); added += to; n++ }
             else {
-                val have = to.readLines().map { it.trim() }.toSet()
-                val add = text.lines().filter { it.trim().startsWith("- ") && it.trim() !in have }
-                if (add.isNotEmpty()) to.appendText((if (to.readText().endsWith("\n")) "" else "\n") + add.joinToString("\n") + "\n")
+                val have = to.readLines().map { it.trim() }.toHashSet()
+                val add = text.lines().filter { it.trim().isNotEmpty() && it.trim() !in have }
+                if (add.isNotEmpty()) {
+                    to.appendText((if (to.readText().endsWith("\n")) "" else "\n") + add.joinToString("\n") + "\n")
+                    n++
+                }
             }
-            n++
         }
         addToIndex(dest, added)
         return n
@@ -55,7 +64,7 @@ object MemoryIO {
     fun replaceWith(src: File, dest: File) {
         dest.mkdirs()
         val incoming = src.walkTopDown().filter { it.isFile && it.extension == "md" }
-            .associateBy { if (it.name == "MEMORY.md") it.name else it.name.lowercase().replace(Regex("[^a-z0-9а-яё._-]+"), "-") }
+            .associateBy { if (it.name == "MEMORY.md") it.name else safeName(it.name) }
         if (incoming.isEmpty()) return
         dest.listFiles { f -> f.isFile && f.extension == "md" && f.name !in incoming }?.forEach { it.delete() }
         incoming.forEach { (n, f) -> val to = File(dest, n); val t = f.readText(); if (!to.exists() || to.readText() != t) to.writeText(t) }
@@ -81,10 +90,15 @@ object MemoryIO {
 
     fun unzip(input: InputStream, to: File) {
         ZipInputStream(input).use { z ->
+            val root = to.canonicalPath
             var e = z.nextEntry
             while (e != null) {
-                val f = File(to, e.name)
-                if (!e.isDirectory && f.canonicalPath.startsWith(to.canonicalPath)) { f.parentFile?.mkdirs(); f.outputStream().use { z.copyTo(it) } }
+                val name = e.name
+                val f = File(to, name)
+                val path = f.canonicalPath
+                val inside = !name.contains("..") && !name.startsWith("/") && !name.startsWith("\\") &&
+                    (path == root || path.startsWith(root + File.separator))
+                if (!e.isDirectory && inside) { f.parentFile?.mkdirs(); f.outputStream().use { z.copyTo(it) } }
                 e = z.nextEntry
             }
         }

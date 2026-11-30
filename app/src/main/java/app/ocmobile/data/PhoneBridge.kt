@@ -79,7 +79,21 @@ object PhoneBridge {
             b.joinToString("") { "%02x".format(it) }.also { Graph.prefs.phoneToken = it }
         }
 
-    fun previewUrl(guestPath: String) = "http://127.0.0.1:$PORT/preview/$token/" + guestPath.trimStart('/')
+    /** A page that can see this token in its URL must not be able to call /mcp with it. */
+    val previewToken: String
+        get() {
+            var p = Graph.prefs.previewToken
+            if (p.isBlank() || p == token) {
+                do {
+                    val b = ByteArray(18).also { SecureRandom().nextBytes(it) }
+                    p = b.joinToString("") { "%02x".format(it) }
+                } while (p == token)
+                Graph.prefs.previewToken = p
+            }
+            return p
+        }
+
+    fun previewUrl(guestPath: String) = "http://127.0.0.1:$PORT/preview/$previewToken/" + guestPath.trimStart('/')
 
     fun start() {
         if (server != null) return
@@ -130,9 +144,10 @@ object PhoneBridge {
         val body = ByteArray(len).also { var off = 0; while (off < len) { val n = inp.read(it, off, len - off); if (n < 0) break; off += n } }
         val out = sock.getOutputStream()
         val path = rawPath.substringBefore('?')
+        val pt = previewToken
         when {
             path == "/mcp" && method == "POST" -> {
-                if (headers["authorization"] != "Bearer $token") return respond(out, 401, "text/plain", "unauthorized".toByteArray())
+                if (pt == token || headers["authorization"] != "Bearer $token") return respond(out, 401, "text/plain", "unauthorized".toByteArray())
                 val reply = runCatching { handleRpc(String(body)) }.getOrElse { rpcError(JsonNull, -32700, it.message ?: "parse error") }
                 if (reply == null) respond(out, 202, "text/plain", ByteArray(0))
                 else respond(out, 200, "application/json", reply.toString().toByteArray())
@@ -142,7 +157,7 @@ object PhoneBridge {
                 val rest = rawPath.removePrefix("/llm/$token/")
                 ToolCallFix.forward(out, method, rest.substringBefore('/'), "/" + rest.substringAfter('/', ""), headers, body)
             }
-            path.startsWith("/preview/$token/") && method == "GET" -> servePreview(out, Uri.decode(path.removePrefix("/preview/$token")))
+            path.startsWith("/preview/$pt/") && method == "GET" -> servePreview(out, Uri.decode(path.removePrefix("/preview/$pt")))
             else -> respond(out, 404, "text/plain", "not found".toByteArray())
         }
     }
@@ -173,12 +188,14 @@ object PhoneBridge {
     )
 
     private fun servePreview(out: OutputStream, guest: String) {
-        val root = Graph.paths.host("/").canonicalFile
-        var f = Graph.paths.host(guest).canonicalFile
-        if (!f.path.startsWith(root.path)) return respond(out, 404, "text/plain", ByteArray(0))
-        if (f.isDirectory) f = File(f, "index.html")
-        if (!f.isFile) return respond(out, 404, "text/plain", "not found".toByteArray())
-        respond(out, 200, mime[f.extension.lowercase()] ?: "application/octet-stream", f.readBytes())
+        val full = "/" + guest.trimStart('/')
+        val roots = listOf(Graph.prefs.currentDir, CHAT_DIR).mapNotNull { Graph.paths.safeHost(it)?.canonicalFile }
+        val f = Graph.paths.safeHost(full)?.canonicalFile ?: return respond(out, 404, "text/plain", ByteArray(0))
+        if (roots.none { f.path.startsWith(it.path + File.separator) }) return respond(out, 404, "text/plain", ByteArray(0))
+        var file = f
+        if (file.isDirectory) file = File(file, "index.html")
+        if (!file.isFile) return respond(out, 404, "text/plain", "not found".toByteArray())
+        respond(out, 200, mime[file.extension.lowercase()] ?: "application/octet-stream", file.readBytes())
     }
 
     // ---------- MCP ----------
@@ -364,13 +381,15 @@ object PhoneBridge {
         withContext(Dispatchers.Main) { ctx.startActivity(Intent(ctx, PhotoActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         val shot = withTimeoutOrNull(180_000) { d.await() } ?: error("No photo was taken.")
         val name = "photo-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".jpg"
-        val dest = File(Graph.paths.host(dir), name).apply { parentFile?.mkdirs() }
+        val parent = Graph.paths.safeHost(dir) ?: error("Path is outside the sandbox: $dir")
+        parent.mkdirs()
+        val dest = File(parent, name)
         shot.copyTo(dest, overwrite = true); shot.delete()
         return "Saved ${dir.trimEnd('/')}/$name"
     }
 
     private fun saveToDownloads(guest: String): String {
-        val f = Graph.paths.host(guest)
+        val f = Graph.paths.safeHost(guest) ?: error("Path is outside the sandbox: $guest")
         if (!f.isFile) error("No such file: $guest")
         val mt = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase()) ?: "application/octet-stream"
         if (Build.VERSION.SDK_INT >= 29) {

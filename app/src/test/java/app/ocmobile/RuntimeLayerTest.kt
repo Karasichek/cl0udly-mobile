@@ -1,9 +1,12 @@
 package app.ocmobile
 
+import app.ocmobile.data.redactLogLine
 import app.ocmobile.runtime.Downloader
 import app.ocmobile.runtime.Storage
 import app.ocmobile.runtime.StorageUse
+import app.ocmobile.runtime.resolveGuestPath
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -42,5 +45,32 @@ class RuntimeLayerTest {
         } finally {
             dir.deleteRecursively()
         }
+    }
+
+    @Test fun guestPathsCannotEscapeTheirRoot() {
+        val dir = Files.createTempDirectory("oc-guest").toFile()
+        try {
+            val inside = File(dir, "work/index.html").apply { parentFile?.mkdirs(); writeText("ok") }
+            assertEquals(inside.canonicalPath, resolveGuestPath(dir, "/work/index.html")?.canonicalPath)
+            assertNull(resolveGuestPath(dir, "/work/../../secret"))
+            assertNull(resolveGuestPath(dir, "/../secret"))
+            assertNull(resolveGuestPath(dir, "work/index.html"))
+            val outside = Files.createTempFile("oc-outside", ".txt").toFile()
+            Files.createSymbolicLink(File(dir, "link").toPath(), outside.toPath())
+            assertNull(resolveGuestPath(dir, "/link"))
+            outside.delete()
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun redactionLeavesNoTokenBehind() {
+        val line = "GET /mcp Authorization: Bearer eyJhbGciOi.aaaa.bbbb from 127.0.0.1"
+        val s = redactLogLine(line, "srvpass123")
+        assertTrue(s.contains("***"))
+        assertTrue(!s.contains("eyJhbGciOi") && !s.contains("Bearer") && !s.contains("srvpass123"))
+        val basic = redactLogLine("Authorization: Basic dXNlcjpwYXNz", "")
+        assertTrue(!basic.contains("dXNlcjpwYXNz"))
+        assertTrue(!redactLogLine("api_key=sk-abcdefgh123456", "").contains("sk-abcdefgh123456"))
     }
 }

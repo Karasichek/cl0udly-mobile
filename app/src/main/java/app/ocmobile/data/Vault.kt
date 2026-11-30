@@ -24,6 +24,9 @@ object Vault {
         to.setLastModified(from.lastModified())
     }
 
+    private fun memoryFiles(base: File): List<Pair<File, String>> =
+        base.walkTopDown().filter { it.isFile }.map { it to "$MEMORY/${it.relativeTo(base).path}" }.toList()
+
     /** From the rootfs to the vault. An empty or broken auth.json doesn't overwrite a good copy. */
     fun save() {
         runCatching {
@@ -32,17 +35,17 @@ object Vault {
             if (auth.isFile && auth.length() > 2 && runCatching { JSONObject(auth.readText()).length() > 0 }.getOrDefault(false)) copyIfNewer(auth, File(root, AUTH))
             copyIfNewer(File(rf, RULES), File(root, RULES))
             copyIfNewer(File(rf, CONFIG), File(root, CONFIG))
-            File(rf, MEMORY).listFiles()?.forEach { copyIfNewer(it, File(root, "$MEMORY/${it.name}")) }
+            memoryFiles(File(rf, MEMORY)).forEach { (f, rel) -> copyIfNewer(f, File(root, rel)) }
         }
     }
 
-    /** From the vault to the rootfs: only what's missing there (after reinstalling the environment). */
+    /** From the vault to the rootfs: what is missing or older there (after reinstalling the environment). */
     fun restore() {
         runCatching {
             val rf = Graph.paths.rootfs
-            fun back(rel: String) { val v = File(root, rel); val t = File(rf, rel); if (v.isFile && !t.isFile) { t.parentFile?.mkdirs(); v.copyTo(t) } }
+            fun back(rel: String) { copyIfNewer(File(root, rel), File(rf, rel)) }
             back(AUTH); back(RULES); back(CONFIG)
-            File(root, MEMORY).listFiles()?.forEach { back("$MEMORY/${it.name}") }
+            memoryFiles(File(root, MEMORY)).forEach { (v, rel) -> back(rel) }
         }
     }
 

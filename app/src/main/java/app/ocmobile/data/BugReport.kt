@@ -13,7 +13,7 @@ import app.ocmobile.Graph
  * The server password and tokens are cut out of the log.
  */
 object BugReport {
-    private const val REPO = "mistqkw/cl0udly-mobile"
+    private const val REPO = "Karasichek/cl0udly-mobile"
     // GitHub cuts links that are too long; the log is shortened so everything fits
     private const val MAX_URL = 7000
 
@@ -38,13 +38,7 @@ object BugReport {
     /** Removes the server password and anything that looks like keys and tokens from log lines. */
     private fun clean(lines: List<String>): List<String> {
         val pass = runCatching { Graph.prefs.serverPassword }.getOrDefault("")
-        val secret = Regex("""(?i)(password|token|secret|api[_-]?key|authorization)(["'\s:=]+)\S+""")
-        val keyLike = Regex("""\b(sk|ghp|gho|ghu|github_pat|xox[abp])[-_][A-Za-z0-9_\-]{8,}""")
-        return lines.map { l ->
-            var s = if (pass.isNotEmpty()) l.replace(pass, "***") else l
-            s = secret.replace(s) { it.groupValues[1] + it.groupValues[2] + "***" }
-            keyLike.replace(s, "***")
-        }
+        return lines.map { redactLogLine(it, pass) }
     }
 
     fun open(ctx: Context, title: String, what: String, withLog: Boolean) {
@@ -70,4 +64,16 @@ object BugReport {
         is app.ocmobile.runtime.RuntimeState.Running -> "running ${s.version}"
         is app.ocmobile.runtime.RuntimeState.Crashed -> "crashed: ${s.message}"
     }
+}
+
+private val authScheme = Regex("""(?i)\b(bearer|basic)[ \t]+\S+""")
+private val secretLike = Regex("""(?i)(password|passwd|token|secret|api[_-]?key|authorization)(["'\s:=]+)(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\r\n]*)""")
+private val keyLike = Regex("""\b(sk|ghp|gho|ghu|github_pat|xox[abp])[-_][A-Za-z0-9_\-]{8,}""")
+
+/** Removes passwords, tokens and key-like values from one log line. */
+fun redactLogLine(line: String, password: String = ""): String {
+    var s = if (password.isNotEmpty()) line.replace(password, "***") else line
+    s = authScheme.replace(s) { it.groupValues[1] + " ***" }
+    s = secretLike.replace(s) { it.groupValues[1] + it.groupValues[2] + "***" }
+    return keyLike.replace(s, "***")
 }

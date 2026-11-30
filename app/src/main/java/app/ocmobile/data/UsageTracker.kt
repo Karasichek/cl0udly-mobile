@@ -12,6 +12,8 @@ import app.ocmobile.api.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -64,6 +66,8 @@ class UsageTracker(
     private val file = File(ctx.filesDir, "usage.json")
     private val recs = LinkedHashMap<String, Rec>()
     private val backfilled = HashMap<String, Long>()
+    private val diskLock = Mutex()
+    private data class SaveData(val recs: Map<String, Rec>, val backfilled: Map<String, Long>)
     /** OpenCode Go's own numbers ("5h", "week", "month" to percent and reset time); null until read or without a Go key. */
     @Volatile private var official: Map<String, Pair<Double, Long?>>? = null
     @Volatile private var officialRead: Long? = null
@@ -213,21 +217,21 @@ class UsageTracker(
     }
 
     private fun save() {
+        val cutoff = System.currentTimeMillis() - 35 * DAY
+        recs.entries.removeAll { it.value.t < cutoff }
+        val data = SaveData(HashMap(recs), HashMap(backfilled))
         Graph.scope.launch(Dispatchers.IO) {
-            runCatching {
-                val cutoff = System.currentTimeMillis() - 35 * DAY
-                recs.entries.removeAll { it.value.t < cutoff }
+            diskLock.withLock {
                 val o = buildJsonObject {
                     put("recs", buildJsonObject {
-                        recs.forEach { (id, r) ->
+                        data.recs.forEach { (id, r) ->
                             put(id, buildJsonObject { put("t", r.t); put("p", r.provider); put("m", r.model); put("c", r.cost); put("k", r.tokens) })
                         }
                     })
-                    put("bf", buildJsonObject { backfilled.forEach { (id, t) -> put(id, t.toString()) } })
+                    put("bf", buildJsonObject { data.backfilled.forEach { (id, t) -> put(id, t.toString()) } })
                 }
                 val tmp = File(file.path + ".tmp")
-                tmp.writeText(o.toString())
-                tmp.renameTo(file)
+                runCatching { tmp.writeText(o.toString()); tmp.renameTo(file) }
             }
         }
     }

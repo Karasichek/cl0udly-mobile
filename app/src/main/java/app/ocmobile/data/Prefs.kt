@@ -143,6 +143,8 @@ class Prefs(ctx: Context) {
     var updateAuto by bool("update_auto", true)          // check GitHub releases on launch
     var phoneTools by bool("phone_tools", true)          // "phone" MCP: the agent can act on this phone
     var phoneToken by str("phone_token", "")
+    /** Separate token for preview URLs: a page that sees it must not be able to call /mcp. */
+    var previewToken by str("preview_token", "")
     var phoneToolsOff by str("phone_tools_off", "")      // disabled tools, comma-separated
     var liveNotify by bool("live_notify", true)          // notification with work progress and permission buttons
     var costHint by bool("cost_hint", true)              // price hint under the input
@@ -197,6 +199,8 @@ class Prefs(ctx: Context) {
     var serverPort by str("server_port", if (app.ocmobile.BuildConfig.DEBUG) "4196" else "4096")
     var keepAwake by bool("keep_awake", true)
     var autoStartServer by bool("auto_start", true)
+    /** The user pressed Stop: don't start it again on the next launch. */
+    var serverStoppedByUser by bool("server_stopped_by_user", false)
     var noSeccomp by bool("no_seccomp", false)
     var runtimeReady by bool("runtime_ready", false)
     var opencodeVersion by str("opencode_version", "")

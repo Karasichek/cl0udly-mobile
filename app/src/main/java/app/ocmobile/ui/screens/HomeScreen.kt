@@ -267,12 +267,16 @@ private val codeTips = listOf(
     "Artifacts collects the files OpenCode wrote for you.",
 )
 
+internal fun tipList(code: Boolean): List<String> = if (code) codeTips else tips
+
+internal fun nextTipIndex(i: Int, size: Int): Int = if (size <= 0) 0 else (i + 1) % size
+
 @Composable
 private fun TipLine(code: Boolean) {
     val c = Oc.c
-    var i by remember { mutableStateOf(0) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(6000); i = (i + 1) % tips.size } }
-    val tips = if (code) codeTips else tips
+    val list = tipList(code)
+    var i by remember(code) { mutableStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(list) { while (true) { kotlinx.coroutines.delay(6000); i = nextTipIndex(i, list.size) } }
     Row(Modifier.padding(horizontal = 36.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         Box(Modifier.width(8.dp).height(8.dp).clip(CircleShape).background(c.warn))
         Spacer(Modifier.width(10.dp))
@@ -281,7 +285,7 @@ private fun TipLine(code: Boolean) {
         androidx.compose.animation.AnimatedContent(
             i, label = "tip",
             transitionSpec = { (fadeIn(androidx.compose.animation.core.tween(350)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(350)) { it / 3 }) togetherWith fadeOut(androidx.compose.animation.core.tween(200)) },
-        ) { k -> Txt(tips[k], size = 15.sp, color = c.textDim, family = Oc.mono, maxLines = 2, lineHeight = 21.sp) }
+        ) { k -> Txt(list[k], size = 15.sp, color = c.textDim, family = Oc.mono, maxLines = 2, lineHeight = 21.sp) }
     }
 }
 

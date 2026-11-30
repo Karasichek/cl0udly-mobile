@@ -156,10 +156,26 @@ The user talks to you from a phone app. It cannot see your terminal or your disk
 
     /** How to use memory and what's in it: sent as the system part of every request in a chat with memory on. */
     fun systemBlock(): String {
-        // too big to send every time: the map (from the graph) instead, the agent opens what it needs
-        val size = shelves().sumOf { it.length() }
-        return prompt() + "\n\n" + if (size > MAP_LIMIT) MemoryIO.map(dir(), MEMORY_DIR) else snapshot()
+        // building the map reads every shelf and walks the graph: only do it when a memory file changed
+        val rev = revision()
+        val body = if (rev == cachedRevision) cachedBody else {
+            val text = if (shelves().sumOf { it.length() } > MAP_LIMIT) MemoryIO.map(dir(), MEMORY_DIR) else snapshot()
+            cachedRevision = rev
+            cachedBody = text
+            text
+        }
+        return prompt() + "\n\n" + body
     }
+
+    @Volatile private var cachedRevision = ""
+    @Volatile private var cachedBody = ""
+
+    private fun revision(): String = buildString {
+        (listOf(File(dir(), "MEMORY.md")) + shelves() + projectNotes()).forEach {
+            append(it.name).append(':').append(it.lastModified()).append(':').append(it.length()).append(';')
+        }
+    }
+
     /** Above this, chats get the map of memory instead of all of it. */
     const val MAP_LIMIT = 12_000
 

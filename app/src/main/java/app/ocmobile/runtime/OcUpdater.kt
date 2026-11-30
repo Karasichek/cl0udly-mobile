@@ -194,14 +194,15 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
         stopAndWait()
         val ok = withContext(Sandbox.dispatcher) { swapIn(file) }
         if (!ok) { rt.startServer(); return "could not move files" }
-        prefs.opencodeVersion = v; prefs.ocPrevVersion = was; prefs.ocSwitched = System.currentTimeMillis()
+        prefs.opencodeVersion = v; prefs.ocPrevVersion = was
         rt.startServer()
         val up = withTimeoutOrNull(120_000) { rt.state.first { it is RuntimeState.Running } } != null
-        if (up) return null
+        if (up) { prefs.ocSwitched = System.currentTimeMillis(); return null }
         val why = (rt.state.value as? RuntimeState.Crashed)?.message ?: "it did not start"
         stopAndWait()
-        withContext(Sandbox.dispatcher) { swapIn(prev) }
+        if (!withContext(Sandbox.dispatcher) { swapIn(prev) }) return "$why; could not restore the previous binary"
         prefs.opencodeVersion = was; prefs.ocPrevVersion = v
+        prefs.ocSwitched = System.currentTimeMillis()
         rt.startServer()
         return why
     }
@@ -219,7 +220,12 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
         if (!bin.renameTo(tmp)) return false
         if (!file.renameTo(bin)) { tmp.renameTo(bin); return false }
         prev.delete()
-        return tmp.renameTo(prev)
+        if (!tmp.renameTo(prev)) {
+            bin.renameTo(file)
+            tmp.renameTo(bin)
+            return false
+        }
+        return true
     }
 
     private fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.content
