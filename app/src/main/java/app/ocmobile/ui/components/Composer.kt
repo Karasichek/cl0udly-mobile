@@ -141,6 +141,10 @@ fun ComposerHost(
     val prefs = Graph.prefs
     val catalog = Graph.catalog
     val providers by catalog.providers.collectAsState()
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    var plusAfterIme by remember { mutableStateOf(false) }
 
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { uris ->
         uris.forEach { state.attachments.add(Attachments.describe(ctx, it)) }
@@ -163,7 +167,11 @@ fun ComposerHost(
     }
 
     val terminal = Oc.terminal
-    fun openPlus() { if (prefs.plusStyle == "popover" && !terminal) state.showPlus = true else state.showAdd = true }
+    fun openPlus() {
+        keyboard?.hide()
+        focusManager.clearFocus(force = true)
+        plusAfterIme = true
+    }
     fun openCamera() {
         val f = File(ctx.cacheDir, "camera").apply { mkdirs() }.let { File(it, "cam-${System.currentTimeMillis()}.jpg") }
         val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
@@ -187,9 +195,12 @@ fun ComposerHost(
     var focused by remember { mutableStateOf(false) }
     // cl0udly: a hairline that darkens a little while you type, no glow
     // cl0udly: the keyboard going away (back, swipe) ends typing, so a short draft folds back into one line
+    androidx.compose.runtime.LaunchedEffect(imeUp, plusAfterIme) {
+        if (!plusAfterIme || imeUp) return@LaunchedEffect
+        plusAfterIme = false
+        if (prefs.plusStyle == "popover" && !terminal) state.showPlus = true else state.showAdd = true
+    }
     if (look == "cloud") {
-        val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-        val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
         var imeSeen by remember { mutableStateOf(false) }
         androidx.compose.runtime.LaunchedEffect(imeUp) {
             if (imeUp) imeSeen = true
