@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import app.ocmobile.api.OpenCodeApi
+import app.ocmobile.api.OcJson
 import app.ocmobile.api.bool
 import app.ocmobile.api.str
 import app.ocmobile.data.Prefs
@@ -200,7 +201,7 @@ class RuntimeController(
         healthHttp.newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw IOException("health ${r.code}")
             val text = r.body?.string().orEmpty()
-            val o = if (text.isBlank()) null else runCatching { app.ocmobile.api.OcJson.parseToJsonElement(text) as? JsonObject }.getOrNull()
+            val o = if (text.isBlank()) null else runCatching { OcJson.parseToJsonElement(text) as? JsonObject }.getOrNull()
             o?.takeIf { it.bool("healthy") == true }?.str("version")
         }
     }
