@@ -63,7 +63,6 @@ Blue	Синий
 Boop.	Буп.
 Bow	Бантик
 Brainstorm	Мозговой штурм
-Brainstorm ideas for 	Придумай идеи для 
 Brewing a storm	Завариваю бурю
 Brief, and checks every step	Кратко и с проверкой каждого шага
 Browser	Браузер
@@ -181,8 +180,6 @@ Hello, world.	Привет, мир.
 Help	Помощь
 Helpers	Помощники
 Helpers at once	Помощников за раз
-Help me plan a new feature for this project: 	Помоги спланировать новую функцию для этого проекта: 
-Help me write 	Помоги написать 
 Hey, friend.	Привет, друг.
 Hey, listen!	Эй, послушай!
 Hey! Stop it!	Эй! Хватит!
@@ -215,7 +212,6 @@ Insert coin	Вставьте монетку
 Interface	Интерфейс
 Interface language	Язык интерфейса
 Interrupted	Прервано
-Interrupted: 	Прервано: 
 I promise I'm not a ghost.	Честно, я не привидение.
 I see dead code.	Я вижу мёртвый код.
 It's a-me, cl0udly.	Это я, cl0udly.
@@ -421,7 +417,6 @@ Searching	Ищет
 Search models	Искать модели
 Search settings	Искать в настройках
 Search shortcuts	Искать сочетания
-Search the web for 	Найди в интернете 
 Select all	Выделить всё
 Select model	Выбор модели
 Select text	Выделить текст
@@ -473,7 +468,6 @@ Stop the reply	Остановить ответ
 Storage	Хранилище
 Sub-agents	Субагенты
 Sub-agents in the model picker and in +: switch each one on or off, give it a name, a role and a model	Субагенты в выборе модели и в «+»: включайте и выключайте каждого, давайте имя, роль и модель
-Subtask: 	Подзадача: 
 Summarize the session to free up context	Сжать сессию, чтобы освободить контекст
 Summarize to free up the context	Сжать, чтобы освободить контекст
 Switch the model right from the composer.	Меняйте модель прямо из поля ввода.
@@ -494,7 +488,6 @@ Tests: let's find out.	Тесты: сейчас узнаем.
 Text size	Размер текста
 That's nice.	Приятно.
 That tickles!	Щекотно!
-The agent runs in a Linux container (Ubuntu via proot) right on your device — no computer needed. 	Агент работает в Linux-контейнере (Ubuntu через proot) прямо на устройстве — компьютер не нужен. 
 The assistant is cl0udly	Ассистент — cl0udly
 The cloud is fine.	С облачком всё в порядке.
 The cloud is just someone else's phone.	Облако — это просто чужой телефон.
@@ -583,7 +576,6 @@ Working	Работает
 Working style	Стиль работы
 Works on my cloud.	На моём облаке работает.
 Write	Написать
-Write a small script that 	Напиши небольшой скрипт, который 
 Writing	Пишет
 Yes, delete all notes	Да, удалить все заметки
 You	Вы
@@ -851,7 +843,6 @@ New replies	Новые ответы
 Other	Остальные
 Archived	Архив
 Search chats, projects and memory	Искать в чатах, проектах и памяти
-Camera	Камера
 Photos	Фото
 Files in this chat	Файлы в этом чате
 Nothing changed yet.	Пока ничего не изменено.
@@ -878,7 +869,6 @@ OpenCode Go, from opencode.ai	OpenCode Go, данные opencode.ai
 OpenCode Go, estimated	OpenCode Go, примерно
 Your limits, estimated	Ваши лимиты, примерно
 How this is counted	Как это считается
-With an OpenCode Go key, the three limits are read from opencode.ai: the same percents and reset times as opencode.ai/console, including usage from other devices. Without a key the app adds up the list price of every reply that passed through this server over rolling windows of 5 hours, 7 days and 30 days and compares it with the limits you set ($12 / $30 / $60 by default); usage elsewhere is not seen then. Per-model and per-day costs are always that estimate.	Если в OpenCode есть ключ Go, все три лимита берутся с opencode.ai: те же проценты и время сброса, что в opencode.ai/console, вместе с расходом с других устройств. Без ключа приложение складывает цену по прайсу каждого ответа через этот сервер за скользящие 5 часов, 7 и 30 дней и сравнивает с вашими лимитами (по умолчанию $12 / $30 / $60); расход в других местах тогда не виден. Расходы по моделям и по дням всегда посчитаны так, примерно.
 Space used	Занято места
 Counting…	Считаю…
 git, ripgrep, curl, python3, about 120 MB	git, ripgrep, curl, python3, около 120 МБ
@@ -896,3 +886,326 @@ Your message goes to the top with room below for the reply, like in Claude	Тв�
 Space used in Local server: see where it went and free it up	«Занято места» в локальном сервере: куда ушло место и как его освободить
 The agent knows your time zone	Агент знает твой часовой пояс
 New look: Alternative Claude	Новый вид: Alternative Claude
+Want more models?	Хотите больше моделей?
+Billing	Оплата
+Connect	Подключить
+Signed in with GitHub	Вход через GitHub
+Signed in with Google	Вход через Google
+Signed in with email	Вход по почте
+Using an API key	Используется API-ключ
+Not signed in	Вход не выполнен
+Free	Бесплатно
+Sign in for more	Войдите, чтобы получить больше
+Sign in	Войти
+Free models share a limit per internet connection. Sign in with GitHub or Google for a free allowance of your own.	У бесплатных моделей общий лимит на интернет-подключение. Войдите через GitHub или Google, чтобы получить свой бесплатный лимит.
+Connect OpenCode Go, Zen or any other provider to unlock stronger models.	Подключите OpenCode Go, Zen или другого провайдера, чтобы открыть более сильные модели.
+No AI co-authors	Без ИИ в соавторах
+Commits and pull requests are yours alone	Коммиты и пул-реквесты только ваши
+What OpenCode can do	Что умеет OpenCode
+Clone, commit, push, open pull requests, issues and releases with gh	Клонировать, коммитить, пушить, открывать пул-реквесты, issues и релизы через gh
+Just ask in a chat: "clone my repo …", "fix the bug and push", "open a PR".	Просто попросите в чате: «клонируй мой репозиторий…», «исправь баг и запушь», «открой PR».
+Notification	Уведомление
+Reminders	Напоминания
+Alarm clock	Будильник
+Read clipboard	Прочитать буфер обмена
+Copy to clipboard	Скопировать в буфер обмена
+Location	Геолокация
+Downloads	Загрузки
+Links	Ссылки
+System prompt	Системный промпт
+System tools	Системные инструменты
+MCP tools	Инструменты MCP
+Memory files	Файлы памяти
+Messages	Сообщения
+Free space	Свободное место
+Autocompact buffer	Буфер автосжатия
+This chat	Этот чат
+Spent	Потрачено
+Tokens in	Токенов на входе
+Tokens out	Токенов на выходе
+Search providers	Поиск провайдеров
+Add provider	Добавить провайдера
+Disconnect	Отключить
+Free limit is used up. Open Settings → Providers and switch to another model.	Бесплатный лимит исчерпан. Откройте Настройки → Провайдеры и выберите другую модель.
+Active	Активно
+Add device	Добавить устройство
+Add to memory	В память
+Agent	Агент
+All shelves are deleted. This cannot be undone.	Все полки удалены. Это нельзя отменить.
+Allow installs	Разрешить установку
+Allow location	Разрешить геолокацию
+Allow once	Разрешить один раз
+Allowed	Разрешено
+Also save as a file	Также сохранить как файл
+Android asks once to let OpenCode install updates.	Android один раз спросит разрешение на установку обновлений.
+Animation	Анимация
+Applied to every session you start. Auto-edit lets the agent change files but asks before shell commands and web access.	Применяется ко всем новым сессиям. Автоправка позволяет агенту менять файлы, но спрашивает перед командами оболочки и доступом в интернет.
+Ask before short links	Спрашивать перед короткими ссылками
+Attach server log	Прикрепить лог сервера
+Before the first Mega search	Перед первым мега-поиском
+Best ping-pong rally	Лучший розыгрыш в пинг-понг
+Built in	Встроено
+Call	Позвонить
+Camera	Камера
+Change limits	Изменить лимиты
+Change model	Сменить модель
+Check automatically	Проверять автоматически
+Check for updates	Проверить обновления
+Code font	Шрифт кода
+Code.	Код.
+Commands	Команды
+Compact chat	Компактный чат
+Compact context	Компактный контекст
+Compact rows	Компактные строки
+Compatibility mode	Режим совместимости
+Complete sign-in	Завершить вход
+Config (opencode.json)	Конфиг (opencode.json)
+Config	Конфиг
+Connect GitHub	Подключить GitHub
+Connect OpenCode	Подключить OpenCode
+Connect provider	Подключить провайдера
+Disconnected	Не подключено
+Context window	Окно контекста
+Copy all	Копировать всё
+Copy and open GitHub	Копировать и открыть GitHub
+Cost before sending	Стоимость перед отправкой
+Delete shelf	Удалить полку
+Deny	Запретить
+Devices	Устройства
+Directions at once	Направлений сразу
+Display size	Размер интерфейса
+Don't kill the server in background	Не убивать сервер в фоне
+Edit as text	Редактировать как текст
+Edit limits	Изменить лимиты
+Enter this code on GitHub	Введите этот код на GitHub
+Estimated until the first reply comes in.	Оценка до первого ответа.
+Font	Шрифт
+Format	Формат
+Free access depends on your Copilot plan; GitHub has a free one.	Бесплатный доступ зависит от плана Copilot; у GitHub есть бесплатный.
+Get a key at opencode.ai/console (Go and Zen use the same console).	Получите ключ на opencode.ai/console (Go и Zen используют одну консоль).
+GitHub opened in your browser. Paste or type the code there and approve. This screen continues by itself.	GitHub открыт в браузере. Вставьте или введите код и подтвердите. Экран продолжит сам.
+GitHub sign-in is for the server on this phone. On a computer, sign in there with gh auth login.	Вход в GitHub — для сервера на этом телефоне. На компьютере войдите там через gh auth login.
+Global rules (opencode.json)	Глобальные правила (opencode.json)
+Google doesn't allow signing in inside apps, so this one takes a short detour.	Google не разрешает вход внутри приложений, поэтому придётся сделать небольшой обход.
+Got a computer?	Есть компьютер?
+Haptic feedback	Тактильная отдача
+Hi! I'm cl0udly.	Привет! Я cl0udly.
+Higher effort means more thorough responses, but takes longer and uses your limits faster.	Более высокое усилие — подробнее ответы, но дольше и быстрее расходует лимиты.
+I already have an API key	У меня уже есть API-ключ
+I don't work alone.	Я не работаю один.
+I understand	Понятно
+Icon by chat kind	Иконка по типу чата
+Icon on your home screen	Иконка на главном экране
+In memory	В памяти
+In messages	В сообщениях
+Install dev tools	Установить инструменты разработчика
+Installs git and the GitHub CLI in Ubuntu, about 30 MB.	Устанавливает git и GitHub CLI в Ubuntu, около 30 МБ.
+Its key or sign-in is removed from the phone, and its models leave the model list. Chats stay.	Его ключ или вход удаляются с телефона, а модели исчезают из списка. Чаты остаются.
+Just ask.	Просто спроси.
+Keep CPU awake while running	Не давать процессору засыпать во время работы
+Keep it private: it holds your sign-ins.	Держите в тайне: там ваши входы.
+Kept	Сохранено
+Last lines, passwords and keys removed	Последние строки, пароли и ключи удалены
+Let OpenCode use this phone	Разрешить OpenCode использовать этот телефон
+Let's be friends.	Давай дружить.
+Log out	Выйти
+Memory in this chat	Память в этом чате
+Model that searches	Модель для поиска
+Models & small model	Модели и малая модель
+New project	Новый проект
+New session	Новый чат
+New sessions	Новые чаты
+No connected providers yet.	Пока нет подключённых провайдеров.
+No facts on this shelf yet.	На этой полке пока нет фактов.
+No file changes in this session yet.	В этой сессии пока нет изменений файлов.
+No internet. Replies go on when it's back.	Нет интернета. Ответы продолжатся, когда он вернётся.
+No paid usage yet	Платного расхода пока нет
+No sessions yet	Чатов пока нет
+No skills yet. Make one above, or import the ones you use in Claude or ChatGPT.	Навыков пока нет. Создайте выше или импортируйте из Claude или ChatGPT.
+None yet. They live in ~/.config/opencode/integrations inside the environment.	Пока нет. Они лежат в ~/.config/opencode/integrations внутри окружения.
+Notify when it's done	Уведомить по завершении
+Offline	Не в сети
+On	Вкл.
+Once the agent answers, each model's cost shows up here.	Как только агент ответит, здесь появится стоимость каждой модели.
+One file with everything: chats, sign-ins, memory, skills, projects, GitHub and your settings. Restore it on another phone or after reinstalling.	Один файл со всем: чаты, входы, память, навыки, проекты, GitHub и настройки. Восстановите на другом телефоне или после переустановки.
+Open a chat to see what fills its context.	Откройте чат, чтобы увидеть, что занимает его контекст.
+Open console	Открыть консоль
+Open in another app	Открыть в другом приложении
+Open the console	Открыть консоль
+OpenCode (in container)	OpenCode (в контейнере)
+OpenCode Go console	Консоль OpenCode Go
+OpenCode account	Аккаунт OpenCode
+OpenCode documentation	Документация OpenCode
+OpenCode mobile	OpenCode mobile
+OpenCode on it will work from this phone: chats, code and files.	OpenCode на нём будет работать с этого телефона: чаты, код и файлы.
+OpenCode runs on this phone, so it can also act on it: remind you, set an alarm, read or fill the clipboard, take a photo, find where you are, put files into Downloads and show the sites it builds.	OpenCode работает на этом телефоне, поэтому может и действовать на нём: напоминать, ставить будильник, читать или заполнять буфер обмена, делать фото, определять местоположение, сохранять файлы в Загрузки и показывать собранные сайты.
+Other providers	Другие провайдеры
+Paste your key	Вставьте ключ
+Paused	На паузе
+Permission needed	Нужно разрешение
+Permission	Разрешение
+Pick a card or just type below.	Выберите карточку или просто напишите ниже.
+Pinned on top	Закреплённые сверху
+Plan mode	Режим плана
+Progress on lock screen	Прогресс на экране блокировки
+Providers counted (comma separated, empty = all)	Провайдеры (через запятую, пусто = все)
+Publish	Опубликовать
+Question	Вопрос
+Reading only is the safest: pages can contain text written to trick the model.	Только чтение — безопаснее: на страницах может быть текст, который обманывает модель.
+Reading voice	Голос чтения
+Recent chats	Недавние чаты
+Recents	Недавние
+Reminders, alarms, clipboard, camera, Downloads	Напоминания, будильники, буфер обмена, камера, Загрузки
+Report a bug	Сообщить об ошибке
+Report	Сообщить
+Reset environment	Сбросить окружение
+Reset	Сбросить
+Restart	Перезапустить
+Retry setup	Повторить настройку
+Save skill	Сохранить навык
+Save the key facts to memory	Сохранить ключевые факты в память
+Save to Downloads	Сохранить в Загрузки
+Scan QR code	Сканировать QR-код
+Search at the bottom	Поиск внизу
+Search skills	Поиск навыков
+Sections	Разделы
+Send a message or tap a greeting below.	Отправьте сообщение или нажмите приветствие ниже.
+Server keeps stopping?	Сервер постоянно останавливается?
+Sessions	Сессии
+Settings stay reachable from the cloud button on top even with the section hidden.	Настройки доступны по кнопке облака сверху, даже если раздел скрыт.
+Show the risk notice again	Показать предупреждение о риске снова
+Sign in with GitHub	Войти через GitHub
+Sites per search	Сайтов на поиск
+Sites	Сайты
+Skills teach OpenCode how to do a job your way. It loads one when the task fits, or when you type /name in the chat.	Навыки учат OpenCode делать работу по-вашему. Он загружает нужный, когда задача подходит, или когда вы вводите /name в чате.
+Skip this version	Пропустить эту версию
+Something else	Другое
+Source on GitHub	Исходники на GitHub
+Start chatting right away	Начать общение сразу
+Start search	Начать поиск
+Start with Model: the rest can wait.	Начните с модели: остальное подождёт.
+Start with the app	Начать с приложения
+Sub-agent count	Количество субагентов
+Sync at home	Синхронизировать дома
+Sync now	Синхронизировать сейчас
+TEXFI / OPENCODE	TEXFI / OPENCODE
+Tap a voice to hear it.	Нажмите на голос, чтобы услышать.
+Task	Задача
+Tell it something	Скажите что-нибудь
+That doesn't look like an OpenCode key.	Это не похоже на ключ OpenCode.
+The app can't show this kind of file.	Приложение не может показать такой файл.
+The built-in free models are capped by OpenCode's server. The reset is not always applied, so waiting may not help. Switch to another free model below.	Встроенные бесплатные модели ограничены сервером OpenCode. Сброс не всегда применяется, поэтому ожидание может не помочь. Переключитесь на другую бесплатную модель ниже.
+The file goes back to how it was before the agent changed it in this chat. The agent won't know unless you tell it.	Файл вернётся к состоянию до изменения агентом в этом чате. Агент не узнает, если вы не скажете.
+The server stopped while OpenCode was working, so it didn't finish. Continue from where it stopped?	Сервер остановился во время работы OpenCode, и он не закончил. Продолжить с места остановки?
+The skill folder and its files will be removed.	Папка навыка и его файлы будут удалены.
+Theme	Тема
+This helper is gone.	Этот помощник исчез.
+This is a test build: the release app installs next to it.	Это тестовая сборка: релизное приложение установится рядом.
+This model doesn't report its window size.	Эта модель не сообщает размер окна.
+This phone	Этот телефон
+Token budget	Бюджет токенов
+Tools	Инструменты
+Try in chat	Попробовать в чате
+Ubuntu, OpenCode and all projects under /root will be deleted. Sessions history is lost too.	Ubuntu, OpenCode и все проекты в /root будут удалены. История сессий тоже потеряется.
+Unofficial client. Bundles proot and libtalloc from the Termux packages (GPL-2.0 / LGPL-3.0) and downloads Ubuntu Base 24.04 and OpenCode (MIT) on first run.	Неофициальный клиент. Содержит proot и libtalloc из пакетов Termux (GPL-2.0 / LGPL-3.0) и скачивает Ubuntu Base 24.04 и OpenCode (MIT) при первом запуске.
+Update profile	Обновить профиль
+Usage limits for Go show up in the circle at the top of a chat.	Лимиты Go видны в кружке вверху чата.
+Voice	Голос
+What OpenCode sees	Что видит OpenCode
+What did you do, and what went wrong?	Что вы делали и что пошло не так?
+What it does	Что делает
+What it may do	Что может делать
+What personal preferences should OpenCode consider in responses?	Какие личные предпочтения учитывать в ответах?
+What should it call you?	Как к вам обращаться?
+What should we call you?	Как вас называть?
+When to use it	Когда использовать
+With no limit it runs until you stop it. Keep an eye on it.	Без лимита работает, пока вы не остановите. Следите за ним.
+Without a key Pollinations now takes only short prompts, shorter than OpenCode's own. With a key from enter.pollinations.ai it works again; requests are paid from your Pollinations balance.	Без ключа Pollinations принимает только короткие промпты, короче, чем у OpenCode. С ключом с enter.pollinations.ai всё снова работает; запросы оплачиваются с баланса Pollinations.
+Working and done marks	Отметки работы и готовности
+You'll see everything on GitHub before you send it. Needs a GitHub account.	Вы увидите всё на GitHub до отправки. Нужен аккаунт GitHub.
+You're connected	Вы подключены
+Your OpenCode key is saved on this phone.	Ваш ключ OpenCode сохранён на этом телефоне.
+Your name on top	Ваше имя сверху
+Your rules	Ваши правила
+Your skills	Ваши навыки
+beta	бета
+or paste the key here	или вставьте ключ сюда
+A long web search: the model opens site after site until it has an answer or reaches your limits. The chat shows the planet and a card for each page, and you can steer it while it works. Beta.	Долгий веб-поиск: модель открывает сайт за сайтом, пока не найдёт ответ или не упрётся в лимиты. В чате видно планету и карточку каждой страницы, и вы можете направлять её во время работы. Бета.
+Android 12+ may kill background child processes. If the server dies when the screen is off, run once from a computer:\n	Android 12+ может убивать фоновые дочерние процессы. Если сервер умирает при выключенном экране, запустите один раз с компьютера:\n
+Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cl0udly to "make a Telegram bot integration" and it appears here.	Боты и мосты: Telegram- или Discord-бот, который отвечает вашим агентом, вебхук — что угодно. Их чаты появляются в списке с историей. Попросите cl0udly «сделай интеграцию с Telegram-ботом», и она появится здесь.
+Chats, memory, skills and settings from the file replace the ones here. The app restarts when it is done.	Чаты, память, навыки и настройки из файла заменят здешние. Когда всё закончится, приложение перезапустится.
+Everything OpenCode supports in opencode.json: models, agents, MCP, permissions, formatters, instructions, keybinds. Changes are merged and applied at once.	Всё, что OpenCode поддерживает в opencode.json: модели, агенты, MCP, разрешения, форматтеры, инструкции, горячие клавиши. Изменения объединяются и применяются сразу.
+Finish in your browser	Завершите в браузере
+Full plays the solar system once per app start, then only the flight to Earth. Off shows the list alone.	Полная анимация показывает Солнечную систему один раз за запуск, потом только полёт к Земле. Выключенная оставляет только список.
+Goes to the inbox; OpenCode files it onto the right shelf in your next chat.	Попадёт во входящие; OpenCode разложит по нужным полкам в следующем чате.
+Or enter it by hand:	Или введите вручную:
+"Mode" follows the chat's permission mode.	«Режим» следует режиму разрешений чата.
+Phone status	Статус телефона
+Show a notification on the phone right now.	Показать уведомление на телефоне прямо сейчас.
+Remind the user later with a notification. Give either in_minutes or at (24h local time HH:MM, today or tomorrow if it has passed).	Напомнить позже уведомлением. Укажите in_minutes или at (местное время ЧЧ:ММ, сегодня или завтра, если время прошло).
+Set an alarm in the phone's Clock app.	Поставить будильник в приложении «Часы».
+Read the text currently on the phone's clipboard.	Прочитать текст из буфера обмена телефона.
+Put text on the phone's clipboard so the user can paste it anywhere.	Положить текст в буфер обмена, чтобы пользователь вставил его куда угодно.
+Get the phone's current location (latitude, longitude, accuracy and, when available, the address).	Получить текущее местоположение телефона (широта, долгота, точность и, если доступно, адрес).
+Open the camera so the user takes a photo; returns the path of the saved JPEG, which you can then read.	Открыть камеру, чтобы пользователь сделал фото; вернуть путь к сохранённому JPEG, который можно прочитать.
+Copy a file from this environment into the phone's Downloads folder so the user can open or share it.	Скопировать файл из окружения в папку «Загрузки» телефона, чтобы пользователь открыл или отправил его.
+Open a link on the phone (browser or the app that handles it).	Открыть ссылку на телефоне (в браузере или подходящем приложении).
+Show a web page you built in the app's preview with live reload: give a local dev server URL (http://localhost:5173) or the absolute path of an .html file.	Показать собранную страницу в предпросмотре приложения с живым обновлением: укажите локальный URL сервера (http://localhost:5173) или абсолютный путь к .html.
+Open Android's share sheet with text so the user can send it to any app (Telegram, mail…).	Открыть системное меню «Поделиться» с текстом, чтобы пользователь отправил его в любое приложение (Telegram, почту…).
+Battery, charging, network, local time and free storage of the phone.	Батарея, зарядка, сеть, местное время и свободное место на телефоне.
+Starts with the server	Запускается вместе с сервером
+Needed for the location tool	Нужно для инструмента геолокации
+This Device	Это устройство
+This device	Это устройство
+Needs input	Нужен ввод
+Live · reloads when OpenCode edits files	Вживую · обновляется, когда OpenCode правит файлы
+Is the dev server still running? Ask OpenCode to start it again.	Дев-сервер ещё работает? Попросите OpenCode запустить его снова.
+Extra large	Очень крупный
+With an OpenCode Go key, the three limits are read from opencode.ai: the same percents and reset times as opencode.ai/console, including usage from other devices. Without a key the app adds up the list price of every reply that passed through this server over rolling windows of 5 hours, 7 days and 30 days and compares it with the limits you set ($12 / $30 / $60 by default); usage elsewhere is not seen then. Per-model and per-day costs are always that estimate.	Если в OpenCode есть ключ Go, все три лимита берутся с opencode.ai: те же проценты и время сброса, что в opencode.ai/console, вместе с расходом с других устройств. Без ключа приложение складывает цену по прайсу каждого ответа через этот сервер за скользящие 5 часов, 7 и 30 дней и сравнивает с вашими лимитами (по умолчанию $12 / $30 / $60); расход в других местах тогда не виден. Расходы по моделям и по дням всегда посчитаны так, примерно.
+View & interface	Вид и интерфейс
+Themes	Темы
+Fonts	Шрифты
+Scale	Масштаб
+Environment	Окружение
+Data	Данные
+Backup	Резервное копирование
+Assistant	Ассистент
+proot	proot
+MCPs	MCP
+Plugins	Плагины
+Clear cache	Очистить кэш
+Installed packages	Установленные пакеты
+Traffic	Расход трафика
+API	API
+OpenCode	OpenCode
+Gemini	Gemini
+Copilot	Copilot
+GitHub	GitHub
+Font, text size, code and replies	Шрифт, размер текста, код и ответы
+Google's models	Модели Google
+GitHub Copilot	GitHub Copilot
+Keys, custom servers and all providers	Ключи, свои серверы и все провайдеры
+Ubuntu 24.04, local OpenCode	Ubuntu 24.04, локальный OpenCode
+Projects and folders in Ubuntu	Проекты и папки в Ubuntu
+Tools inside Ubuntu	Инструменты внутри Ubuntu
+Android data usage	Расход интернета на телефоне
+Tokens and cost	Токены и стоимость
+Version and updates	Версия и обновления
+Already clean	Уже чисто
+Downloaded packages	Скачанные пакеты
+Ubuntu and tools	Ubuntu и инструменты
+Clearing…	Очищаю…
+Clearing removes downloaded packages and the previous OpenCode. Chats, projects and settings stay.	Очистка удаляет скачанные пакеты и прошлый OpenCode. Чаты, проекты и настройки остаются.
+Data usage settings aren't available on this phone	Настройки расхода трафика недоступны на этом телефоне
+Everything in one file	Всё в одном файле
+OpenCode can act on this phone	OpenCode может работать с этим телефоном
+Let OpenCode work with your repos	Пусть OpenCode работает с вашими репозиториями
+Connectors · extra tools	Коннекторы · дополнительные инструменты
+Beta · in the model menu	Бета · в меню моделей
+Beta · off	Бета · выкл.
+Keys and variables for OpenCode and commands	Ключи и переменные для OpenCode и команд
+One KEY=value per line. Lines starting with # are comments; quotes are optional. These variables go to OpenCode and to every command in Ubuntu.	По одной строке KEY=value. Строки, начинающиеся с #, — комментарии; кавычки необязательны. Эти переменные получают OpenCode и все команды в Ubuntu.
+Saved. Restart the local server to pass the variables to OpenCode.	Сохранено. Перезапустите локальный сервер, чтобы OpenCode получил переменные.
+The file is /root/.env inside Ubuntu. Commands started by the app see changes right away; the running OpenCode server reads it on its next start.	Файл лежит в Ubuntu по пути /root/.env. Команды, которые запускает приложение, видят изменения сразу; работающий сервер OpenCode прочитает их при следующем запуске.
+Restart the local server	Перезапустить локальный сервер
+Restarting…	Перезапускаю…

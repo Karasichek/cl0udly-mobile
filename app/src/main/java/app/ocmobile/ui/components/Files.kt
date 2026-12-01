@@ -391,14 +391,26 @@ object RemoteFiles {
     private val cache = object : LinkedHashMap<String, kotlinx.serialization.json.JsonObject>(16, 0.75f, true) {
         override fun removeEldestEntry(e: MutableMap.MutableEntry<String, kotlinx.serialization.json.JsonObject>) = size > 12
     }
-    private val missing = HashSet<String>()
+    private val errors = object : LinkedHashMap<String, String>(16, 0.75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, String>) = size > 12
+    }
+
+    fun errorFor(path: String, directory: String?): String? = synchronized(errors) { errors["$directory|$path"] }
 
     suspend fun get(path: String, directory: String?): kotlinx.serialization.json.JsonObject? {
         val k = "$directory|$path"
-        synchronized(cache) { cache[k]?.let { return it }; if (k in missing) return null }
-        val o = runCatching { Graph.api.fileContent(path, directory) }.getOrNull()
-        synchronized(cache) { if (o != null && (o["content"]?.toString()?.length ?: 0) < 8_000_000) cache[k] = o else if (o == null) missing.add(k) }
-        return o
+        synchronized(cache) { cache[k]?.let { return it } }
+        return try {
+            val o = Graph.api.fileContent(path, directory)
+            synchronized(errors) { errors.remove(k) }
+            synchronized(cache) { if (o != null && (o["content"]?.toString()?.length ?: 0) < 8_000_000) cache[k] = o }
+            o
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            synchronized(errors) { errors[k] = e.message ?: "The computer sent nothing for ${path.substringAfterLast('/')}" }
+            null
+        }
     }
 }
 

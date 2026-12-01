@@ -31,26 +31,55 @@ object Attachments {
      * A prompt part for an attachment. Models only take what they can (images, sometimes PDF);
      * the rest (audio, video, archives, any files) goes onto the environment's disk and the agent is told where.
      */
-    fun toPart(ctx: Context, a: Attachment): JsonObject {
+    fun toParts(ctx: Context, a: Attachment): List<JsonObject> {
         val m = app.ocmobile.Graph.catalog.model(app.ocmobile.Graph.prefs.providerId, app.ocmobile.Graph.prefs.modelId)
         val inline = (a.isImage && m?.supportsImages != false) || (a.mime == "application/pdf" && m?.capabilities?.input?.pdf == true)
-        if (inline) return toFilePart(ctx, a)
+        if (inline) {
+            val (bytes, mime, name) = prepared(ctx, a)
+            val part = buildJsonObject {
+                put("type", "file")
+                put("mime", mime)
+                put("filename", name)
+                put("url", "data:$mime;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP))
+            }
+            saveUpload(name, bytes)
+            return listOf(part)
+        }
         val bytes = ctx.contentResolver.openInputStream(a.uri)!!.use { it.readBytes() }
         if (app.ocmobile.Graph.devices.isRemote) {
             // a file can't be put on someone else's computer: send the text right in the message
             if (!isTextLike(a.mime, a.name) || bytes.size > 256_000) throw java.io.IOException("Only images and text files can be sent to a remote device")
-            return synthetic("<attached-file name=\"${a.name}\" mime=\"${a.mime}\" size=\"${bytes.size}\"/>\nContents of ${a.name}:\n```\n${String(bytes)}\n```")
+            return listOf(synthetic("<attached-file name=\"${a.name}\" mime=\"${a.mime}\" size=\"${bytes.size}\"/>\nContents of ${a.name}:\n```\n${String(bytes)}\n```"))
         }
+        val guest = saveUpload(a.name, bytes) ?: return emptyList()
+        return listOf(uploaded(guest, a.name, a.mime, bytes.size))
+    }
+
+    private fun uploaded(guest: String, name: String, mime: String, size: Int) = synthetic(
+        "<attached-file path=\"$guest\" name=\"$name\" mime=\"$mime\" size=\"$size\"/>\n" +
+            "The user attached the file $name ($mime, ${human(size.toLong())}). It is saved at $guest — open it with your tools when needed.",
+    )
+
+    private fun saveUpload(name: String, bytes: ByteArray): String? {
+        if (app.ocmobile.Graph.devices.isRemote) return null
         val dir = app.ocmobile.Graph.paths.host(UPLOADS).apply { mkdirs() }
-        var f = java.io.File(dir, safeName(a.name))
+        var f = java.io.File(dir, safeName(name))
         var i = 2
-        while (f.exists()) { f = java.io.File(dir, safeName(a.name).let { n -> n.substringBeforeLast('.', n) + "-$i" + (if ('.' in n) "." + n.substringAfterLast('.') else "") }); i++ }
+        while (f.exists()) { f = java.io.File(dir, safeName(name).let { n -> n.substringBeforeLast('.', n) + "-$i" + (if ('.' in n) "." + n.substringAfterLast('.') else "") }); i++ }
         f.writeBytes(bytes)
-        val guest = "$UPLOADS/${f.name}"
-        return synthetic(
-            "<attached-file path=\"$guest\" name=\"${a.name}\" mime=\"${a.mime}\" size=\"${bytes.size}\"/>\n" +
-                "The user attached the file ${a.name} (${a.mime}, ${human(bytes.size.toLong())}). It is saved at $guest — open it with your tools when needed.",
-        )
+        return "$UPLOADS/${f.name}"
+    }
+
+    private fun prepared(ctx: Context, a: Attachment): Triple<ByteArray, String, String> {
+        var bytes = ctx.contentResolver.openInputStream(a.uri)!!.use { it.readBytes() }
+        var mime = a.mime
+        var name = a.name
+        if (a.isImage && mime != "image/gif" && (bytes.size > RECOMPRESS_ABOVE || largeEdge(bytes) > MAX_EDGE)) {
+            bytes = recompress(bytes)
+            mime = "image/jpeg"
+            name = name.substringBeforeLast('.') + ".jpg"
+        }
+        return Triple(bytes, mime, name)
     }
 
     const val UPLOADS = "/root/uploads"
@@ -70,24 +99,6 @@ object Attachments {
         val head = text.substringBefore("/>")
         fun attr(k: String) = Regex("$k=\"([^\"]*)\"").find(head)?.groupValues?.get(1)
         return (attr("name") ?: "file") to attr("path")
-    }
-
-    fun toFilePart(ctx: Context, a: Attachment): JsonObject {
-        var bytes = ctx.contentResolver.openInputStream(a.uri)!!.use { it.readBytes() }
-        var mime = a.mime
-        var name = a.name
-        if (a.isImage && mime != "image/gif" && (bytes.size > RECOMPRESS_ABOVE || largeEdge(bytes) > MAX_EDGE)) {
-            bytes = recompress(bytes)
-            mime = "image/jpeg"
-            name = name.substringBeforeLast('.') + ".jpg"
-        }
-        val url = "data:$mime;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
-        return buildJsonObject {
-            put("type", "file")
-            put("mime", mime)
-            put("filename", name)
-            put("url", url)
-        }
     }
 
     private fun largeEdge(b: ByteArray): Int {

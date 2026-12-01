@@ -120,7 +120,7 @@ private fun AnnotatedString.Builder.inline(s: String, c: OcColors, mono: FontFam
                 if (end > i) {
                     flush()
                     // drawn as a blue word in a rounded frame by MdText; thin spaces give the frame room
-                    withStyle(SpanStyle(fontFamily = mono, color = codeBlue(c), fontSize = 0.9f.em())) {
+                    withStyle(SpanStyle(fontFamily = mono, color = c.accent, fontSize = 0.9f.em())) {
                         pushStringAnnotation(CODE, ""); append("\u2009" + s.substring(i + 1, end) + "\u2009"); pop()
                     }
                     i = end + 1; continue
@@ -177,8 +177,6 @@ private fun Float.em() = androidx.compose.ui.unit.TextUnit(this, androidx.compos
 private const val CODE = "md-code"
 
 /** Inline code is blue, like in Claude's app: a light blue on dark, a deeper one on light. */
-private fun codeBlue(c: OcColors) = if (c.isDark) androidx.compose.ui.graphics.Color(0xFF7FA8F5) else androidx.compose.ui.graphics.Color(0xFF2F64CC)
-
 /**
  * Text with `inline code` drawn as Claude draws it: a rounded frame with a faint fill behind the
  * blue word, line by line when it wraps. The frames come from the text layout, so they follow the font.

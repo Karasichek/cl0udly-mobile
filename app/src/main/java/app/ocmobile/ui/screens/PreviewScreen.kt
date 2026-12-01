@@ -8,7 +8,6 @@ import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,10 +17,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -34,9 +36,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import app.ocmobile.ui.components.Dialog
+import androidx.compose.ui.window.DialogProperties
 import app.ocmobile.Graph
 import app.ocmobile.api.obj
 import app.ocmobile.api.str
@@ -44,7 +50,6 @@ import app.ocmobile.data.PhoneBridge
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.components.IconBtn
 import app.ocmobile.ui.components.Pill
-import app.ocmobile.ui.components.TopBar
 import app.ocmobile.ui.components.Txt
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
@@ -87,14 +92,26 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
             } == true)
         }.debounce(700).collect { web?.reload(); reloads++ }
     }
-    BackHandler(canBack) { web?.goBack() }
     DisposableEffect(Unit) { onDispose { web?.destroy() } }
 
-    Column(Modifier.fillMaxSize().screenBackdrop("PreviewScreen1")) {
-        TopBar(title, left = { IconBtn(if (browsing) Ic.Close else Ic.Back, { nav.pop() }) }, right = {
-            IconBtn(Ic.Refresh, { failed = null; web?.reload() })
-            IconBtn(Ic.External, { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(web?.url ?: url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })
-        })
+    Dialog(
+        // The dialog owns the system back press; go through the WebView history first.
+        onDismissRequest = { if (web?.canGoBack() == true) web?.goBack() else nav.pop() },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Column(Modifier.fillMaxSize().padding(12.dp).clip(RoundedCornerShape(28.dp)).screenBackdrop("PreviewScreen1")) {
+            Row(
+                Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 64.dp).padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconBtn(if (browsing) Ic.Close else Ic.Back, { nav.pop() })
+                Txt(
+                    title, Modifier.weight(1f).padding(horizontal = 8.dp), size = 18.sp,
+                    weight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+                IconBtn(Ic.Refresh, { failed = null; web?.reload() })
+                IconBtn(Ic.External, { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(web?.url ?: url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })
+            }
         // a thin line that fills as the page loads, then becomes the usual divider
         Box(Modifier.fillMaxWidth().height(2.dp).background(c.border)) {
             if (loading) Box(Modifier.fillMaxWidth((progress.coerceIn(8, 100)) / 100f).height(2.dp).background(c.accent))
@@ -178,6 +195,7 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
                 scope.launch { runCatching { Graph.chats.send(ctx, sessionId, "Publish this site to GitHub Pages (create the repo if needed) and send me the link.", emptyList()) } }
                 nav.pop()
             })
+        }
         }
     }
 }

@@ -74,7 +74,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.ocmobile.Graph
 import app.ocmobile.api.str
@@ -163,7 +162,7 @@ private suspend fun load(ctx: Context, s: ViewSrc): Loaded = withContext(Dispatc
             Loaded(f, mime, kindOf(f, mime))
         }
         is ViewSrc.Remote -> {
-            val o = RemoteFiles.get(s.path, s.directory) ?: throw java.io.IOException("The computer sent nothing for ${s.name}")
+            val o = RemoteFiles.get(s.path, s.directory) ?: throw java.io.IOException(RemoteFiles.errorFor(s.path, s.directory) ?: "The computer sent nothing for ${s.name}")
             val content = o.str("content").orEmpty()
             val bytes = if (o.str("type") == "binary" || o.str("encoding") == "base64") Base64.decode(content, Base64.DEFAULT) else content.toByteArray()
             val f = cached(s.name, bytes)

@@ -51,7 +51,10 @@ class ProotCommand(private val paths: RuntimePaths, private val prefs: Prefs) {
             "NODE_EXTRA_CA_CERTS" to "/etc/ssl/certs/ca-certificates.crt",
             "DEBIAN_FRONTEND" to "noninteractive",
             "TZ" to timeZone(),
-        ).apply { putAll(extraEnv) }
+        ).apply {
+            putAll(DotEnv.read(paths))
+            putAll(extraEnv)
+        }
         cmd += "/usr/bin/env"
         cmd += "-i"
         guestEnv.forEach { (k, v) -> cmd += "$k=$v" }

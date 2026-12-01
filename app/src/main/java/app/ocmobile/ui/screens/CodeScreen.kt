@@ -181,7 +181,7 @@ private fun DeviceChip(name: String, online: Boolean, active: Boolean, icon: and
         Txt(name, size = 18.sp, maxLines = 1)
         if (busy) { Spacer(Modifier.width(10.dp)); app.ocmobile.ui.components.Spinner(14.dp, stroke = 2.dp) }
         else if (active) {
-            Spacer(Modifier.width(10.dp)); Box(Modifier.size(8.dp).clip(CircleShape).background(if (online) c.ok else c.danger))
+            Spacer(Modifier.width(10.dp)); Box(Modifier.size(8.dp).clip(CircleShape).background(if (online) c.accent else c.danger))
             if (!online) { Spacer(Modifier.width(6.dp)); Txt("Offline", size = 14.sp, color = c.danger) }
         }
     }
@@ -211,8 +211,8 @@ private fun SessionCard(s: Session, status: String?, needInput: Set<String>, que
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (remote != null) {
-                        Ico(Ic.Laptop, tint = if (connected) c.ok else c.textDim, size = 20.dp); Spacer(Modifier.width(8.dp))
-                        Txt(if (connected) "Connected" else "Disconnected", size = 16.sp, color = if (connected) c.ok else c.textDim)
+                        Ico(Ic.Laptop, tint = if (connected) c.accent else c.textDim, size = 20.dp); Spacer(Modifier.width(8.dp))
+                        Txt(if (connected) "Connected" else "Disconnected", size = 16.sp, color = if (connected) c.accent else c.textDim)
                         Txt("  •  Remote control", size = 16.sp, color = c.textDim)
                     } else {
                         Ico(Ic.Folder, tint = c.textDim, size = 20.dp); Spacer(Modifier.width(8.dp))

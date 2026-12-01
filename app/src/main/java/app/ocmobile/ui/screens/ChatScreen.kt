@@ -727,7 +727,7 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
     val dens = androidx.compose.ui.platform.LocalDensity.current
     val shown = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
     val shape = RoundedCornerShape(28.dp)
-    androidx.compose.ui.window.Popup(
+    app.ocmobile.ui.components.Popup(
         alignment = Alignment.TopEnd,
         offset = with(dens) { androidx.compose.ui.unit.IntOffset(0, 56.dp.roundToPx()) },
         onDismissRequest = onDismiss,

@@ -223,7 +223,7 @@ fun ComposerHost(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             .then(if (look == "cloud") Modifier else Modifier.animateContentSize(OcMotion.spatial()))
             .clip(if (compact) RoundedCornerShape(fieldRadius) else Oc.round(fieldRadius))
-            .background(when { compact -> if (look == "claude") c.surface else c.surfaceHigh; look == "hairline" || look == "notebook" -> c.bg; else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
+            .background(when { compact -> if (look == "claude") c.surface else c.surfaceHigh; look == "hairline" || look == "notebook" -> c.bg; else -> c.surface })
             .then(
                 when {
                     dashed -> Modifier.dashedBorder(c.textDim, fieldRadius)

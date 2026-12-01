@@ -113,7 +113,7 @@ private fun CodeMore(code: String, lang: String, file: String?) {
         Box(Modifier.size(40.dp).clip(Oc.pill).tap(scale = 0.9f) { open = true }, contentAlignment = Alignment.Center) {
             Ico(Ic.More, tint = c.textDim, size = 18.dp, contentDescription = "More")
         }
-        if (open) androidx.compose.ui.window.Popup(alignment = Alignment.TopEnd, offset = androidx.compose.ui.unit.IntOffset(0, 110), onDismissRequest = { open = false },
+        if (open) Popup(alignment = Alignment.TopEnd, offset = androidx.compose.ui.unit.IntOffset(0, 110), onDismissRequest = { open = false },
             properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
             val shape = RoundedCornerShape(16.dp)
             Column(Modifier.width(220.dp).clip(shape).background(c.surface.copy(alpha = 0.94f)).border(1.dp, c.border, shape).padding(vertical = 6.dp)) {

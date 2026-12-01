@@ -29,9 +29,11 @@ sealed interface Route {
     data class SkillEdit(val name: String) : Route
     data object Server : Route
     data object ConfigEditor : Route
+    data object EnvEditor : Route
     data object About : Route
     data object Capabilities : Route
     data object OcSettings : Route
+    data object Themes : Route
     data object Appearance : Route
     data object SideMenu : Route
     data object PhoneTools : Route
@@ -101,9 +103,11 @@ object NavMemory {
         Route.Skills,
         Route.Server,
         Route.ConfigEditor,
+        Route.EnvEditor,
         Route.About,
         Route.Capabilities,
         Route.OcSettings,
+        Route.Themes,
         Route.Appearance,
         Route.SideMenu,
         Route.PhoneTools,

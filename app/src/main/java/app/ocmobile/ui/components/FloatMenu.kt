@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import app.ocmobile.ui.theme.Oc
@@ -180,7 +179,7 @@ fun FloatSheet(
         scope.launch { open.animateTo(0f, if (motion) tween(110) else tween(0)); onDismiss(); after() }
     }
     androidx.compose.runtime.LaunchedEffect(Unit) { open.animateTo(1f, if (motion) tween(150, easing = androidx.compose.animation.core.FastOutSlowInEasing) else tween(0)) }
-    androidx.compose.ui.window.Dialog(
+    Dialog(
         onDismissRequest = {},
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnBackPress = false),
     ) {

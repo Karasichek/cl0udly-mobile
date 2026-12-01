@@ -75,6 +75,7 @@ import app.ocmobile.ui.screens.AgentsScreen
 import app.ocmobile.ui.screens.EditionScreen
 import app.ocmobile.ui.screens.ChatScreen
 import app.ocmobile.ui.screens.ConfigEditorScreen
+import app.ocmobile.ui.screens.EnvEditorScreen
 import app.ocmobile.ui.screens.ArtifactsScreen
 import app.ocmobile.ui.screens.ConnectScreen
 import app.ocmobile.ui.screens.MemoryScreen
@@ -93,6 +94,7 @@ import app.ocmobile.ui.screens.ProvidersScreen
 import app.ocmobile.ui.screens.RecentsScreen
 import app.ocmobile.ui.screens.ServerScreen
 import app.ocmobile.ui.screens.SettingsScreen
+import app.ocmobile.ui.screens.ThemesScreen
 import app.ocmobile.ui.screens.SetupScreen
 import app.ocmobile.ui.screens.SkillsScreen
 import app.ocmobile.ui.screens.UsageScreen
@@ -189,7 +191,7 @@ private fun Shell(rt: RuntimeState) {
     // The server starts by itself when the app opens.
     var autostarted by remember { mutableStateOf(false) }
     LaunchedEffect(rt) {
-        if (!autostarted && rt is RuntimeState.Stopped && Graph.prefs.autoStartServer) { autostarted = true; Graph.runtime.startServer() }
+        if (!autostarted && rt is RuntimeState.Stopped && Graph.prefs.autoStartServer && !Graph.runtime.userStopped) { autostarted = true; Graph.runtime.startServer() }
     }
     LaunchedEffect(rt is RuntimeState.Running) {
         if (rt is RuntimeState.Running) { Graph.catalog.refresh(); Graph.chats.refreshSessions() }
@@ -358,9 +360,11 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         is Route.SkillEdit -> app.ocmobile.ui.screens.SkillEditScreen(r.name, nav)
         Route.Server -> ServerScreen(nav)
         Route.ConfigEditor -> ConfigEditorScreen(nav)
+        Route.EnvEditor -> EnvEditorScreen(nav)
         Route.About -> AboutScreen(nav)
         Route.Capabilities -> CapabilitiesScreen(nav)
         Route.OcSettings -> OcSettingsScreen(nav)
+        Route.Themes -> ThemesScreen(nav)
         Route.Appearance -> AppearanceScreen(nav)
         Route.SideMenu -> app.ocmobile.ui.screens.SideMenuScreen(nav)
         Route.PhoneTools -> app.ocmobile.ui.screens.PhoneToolsScreen(nav)

@@ -229,7 +229,15 @@ class RuntimeController(
                 return@withContext
             }
             process = p
-            val reader = launch { runCatching { p.inputStream.bufferedReader().forEachLine { logLine(it) } } }
+            val runLog = java.util.Collections.synchronizedList(mutableListOf<String>())
+            val reader = launch {
+                runCatching {
+                    p.inputStream.bufferedReader().forEachLine {
+                        logLine(it)
+                        synchronized(runLog) { runLog.add(it); if (runLog.size > 200) runLog.removeAt(0) }
+                    }
+                }
+            }
             try {
                 var version: String? = null
                 val deadline = System.currentTimeMillis() + 120_000
@@ -260,6 +268,8 @@ class RuntimeController(
                 p.destroy()
                 if (p.isAlive) { runCatching { p.waitFor(3, TimeUnit.SECONDS) }; if (p.isAlive) p.destroyForcibly() }
                 process = null
+                // Let the reader drain the final lines before cancelling, so limit detection sees the real tail.
+                runCatching { kotlinx.coroutines.withTimeoutOrNull(2_000) { reader.join() } }
                 reader.cancel()
             }
             if (stopRequested) break
@@ -268,9 +278,17 @@ class RuntimeController(
             val now = System.currentTimeMillis()
             if (now - windowStart > 120_000) { failures = 0; windowStart = now }
             failures++
-            state.value = RuntimeState.Crashed("Server stopped (code $code). Restarting…")
-            // don't give up: restart with a growing pause (up to 30 s) until the user stops the server
-            delay((1500L * failures).coerceAtMost(30_000))
+            val tail = synchronized(runLog) { runLog.takeLast(60).joinToString("\n") }
+            if (app.ocmobile.data.Limits.isLimit(null, tail)) {
+                val msg = "Free limit is used up. Open Settings → Providers and switch to another model."
+                state.value = RuntimeState.Crashed(msg)
+                runCatching { app.ocmobile.Graph.chats.toasts.tryEmit(msg) }
+                delay(60_000)
+            } else {
+                state.value = RuntimeState.Crashed("Server stopped (code $code). Restarting…")
+                // don't give up: restart with a growing pause (up to 30 s) until the user stops the server
+                delay((1500L * failures).coerceAtMost(30_000))
+            }
         }
         state.value = RuntimeState.Stopped
     }

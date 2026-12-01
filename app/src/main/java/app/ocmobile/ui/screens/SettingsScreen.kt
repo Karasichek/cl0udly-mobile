@@ -21,7 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import app.ocmobile.ui.components.Dialog
 import app.ocmobile.Graph
 import app.ocmobile.runtime.RuntimeState
 import app.ocmobile.ui.Nav
@@ -77,7 +80,9 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     val providers by Graph.catalog.providers.collectAsState()
     var dialog by remember { mutableStateOf<String?>(null) }
     var modelSheet by remember { mutableStateOf(false) }
-    var iconSheet by remember { mutableStateOf(false) }
+    var space by remember { mutableStateOf<app.ocmobile.runtime.StorageUse?>(null) }
+    var cleaning by remember { mutableStateOf(false) }
+    var cacheDialog by remember { mutableStateOf(false) }
     val hasGo = providers.any { it.id == "opencode-go" }
     val modelLabel = Graph.catalog.selectedLabel()
     val serverText = when (rt) {
@@ -86,6 +91,9 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
         is RuntimeState.Crashed -> "Crashed"
         else -> "Stopped"
     }
+    fun mbs(n: Long) = if (n >= 1_000_000_000) String.format(java.util.Locale.getDefault(), "%.1f GB", n / 1e9) else "${n / 1_000_000} MB"
+    fun measure() = scope.launch { space = withContext(Dispatchers.IO) { app.ocmobile.runtime.Storage.measure(Graph.runtime.paths) } }
+    LaunchedEffect(Unit) { measure() }
 
     Column(Modifier.fillMaxSize().screenBackdrop("SettingsScreen1")) {
         TopBar("Settings", left = { app.ocmobile.ui.components.MenuBtn(onMenu) }, right = { IconBtn(Ic.Info, { nav.push(Route.About) }) }, serif = true)
@@ -112,7 +120,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     )
                 }
                 Box(Modifier.clip(Oc.pill).background(c.text).padding(horizontal = 14.dp, vertical = 6.dp)) {
-                    Txt(if (hasGo) "Go" else "Free", size = 14.sp, color = c.bg)
+                    Txt(if (hasGo) "Go" else "Free", size = 14.sp, color = c.bg, raw = hasGo)
                 }
                 Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp)
             }
@@ -130,43 +138,12 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 }
             } else Spacer(Modifier.height(16.dp))
 
-            // Like in Claude: four short groups, the rest on nested screens.
+            SectionLabel("View & interface")
             SettingsGroup {
-                SettingsRow("Profile", icon = Ic.User, onClick = { nav.push(Route.Profile) })
-                SettingsRow("Billing", icon = Ic.Dollar, onClick = { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://opencode.ai/console")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) })
-                SettingsRow("Usage", icon = Ic.Chart, onClick = { nav.push(Route.Usage) })
-            }
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup {
-                SettingsRow("Capabilities", subtitle = listOfNotNull("Memory".takeIf { prefs.memoryEnabled }, modelLabel.takeIf { it.isNotBlank() }).joinToString(" · "), icon = Ic.Sliders, onClick = { nav.push(Route.Capabilities) })
-                SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
-                SettingsRow("Connectors", subtitle = "MCP servers", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
-                SettingsRow("GitHub", subtitle = if (app.ocmobile.data.GitHub.signedIn) "@" + prefs.githubLogin else "Let OpenCode work with your repos", icon = Ic.GitHub, onClick = { nav.push(Route.GitHub) })
-                SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
-                SettingsRow("Permissions", subtitle = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")[prefs.permissionMode], icon = Ic.Shield, onClick = { nav.push(Route.PermissionsCfg) })
-            }
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup {
-                SettingsRow("Interface", subtitle = app.ocmobile.ui.theme.Looks.of(prefs.edition).title, icon = Ic.Palette, onClick = { nav.push(Route.Edition) })
-                // the mascot tab: only in the cl0udly look
-                SettingsRow("cl0udly", subtitle = "Mascot, outfits and games", icon = Ic.Cloud, onClick = { nav.push(Route.MascotSettings) })
-                ColorModeCards()
-                if (prefs.colorMode != "light") SettingsRow("AMOLED black", subtitle = "Pure black in the dark theme", icon = Ic.Moon, trailing = { OcSwitch(prefs.amoled) { prefs.amoled = it } })
-                SettingsRow(
-                    "Accent color", subtitle = app.ocmobile.ui.theme.ACCENTS.firstOrNull { it.first == prefs.accentColor }?.second ?: "Default",
-                    icon = Ic.Palette, onClick = { dialog = "accent" },
-                    trailing = { androidx.compose.foundation.layout.Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.accent)) },
-                )
-                SettingsRow("Look and feel", subtitle = "Fonts, spacing, chat background, quick replies", icon = Ic.FontSize, onClick = { nav.push(Route.Appearance) })
-                SettingsRow("Layout", subtitle = "Tabs, chat groups, the + menu, files under replies", icon = Ic.Expand, onClick = { nav.push(Route.Layout) })
-                SettingsRow("Side menu", subtitle = "Sections and chats it shows", icon = Ic.Menu, onClick = { nav.push(Route.SideMenu) })
-                SettingsRow("Voice", subtitle = app.ocmobile.data.Speech.label(), icon = Ic.Waveform, onClick = { dialog = "voice" })
-                SettingsRow("Reading voice", subtitle = if (prefs.ttsVoice.isBlank()) "The most natural one" else "Picked by you", icon = Ic.Volume, onClick = { dialog = "ttsVoice" })
-            }
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup {
+                SettingsRow("Themes", subtitle = app.ocmobile.ui.theme.Looks.of(prefs.edition).title, icon = Ic.Palette, onClick = { nav.push(Route.Themes) })
+                SettingsRow("Fonts", subtitle = "Font, text size, code and replies", icon = Ic.FontSize, onClick = { nav.push(Route.Appearance) })
+                SettingsRow("Scale", subtitle = when (prefs.uiScale) { "90" -> "Compact"; "110" -> "Large"; "120" -> "Extra large"; else -> "Default" }, icon = Ic.Expand, onClick = { dialog = "scale" })
                 SettingsRow("Haptic feedback", icon = Ic.Vibrate, trailing = { OcSwitch(prefs.haptics) { prefs.haptics = it } })
-                // the language opens in its own small window: three choices, the current one ticked
                 var lang by remember { mutableStateOf(prefs.language) }
                 var langOpen by remember { mutableStateOf(false) }
                 val langName = mapOf("system" to "System", "ru" to "Русский", "en" to "English")
@@ -184,45 +161,134 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 SettingsRow("Notifications", icon = Ic.Bell, onClick = {
                     ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                 })
-                SettingsRow("App icon", subtitle = AppIcons.all.firstOrNull { it.id == prefs.appIcon }?.label, icon = Ic.Image, onClick = { iconSheet = true })
             }
-            Spacer(Modifier.height(16.dp))
+            SectionLabel("Providers")
             SettingsGroup {
-                SettingsRow("Report a bug", subtitle = "Opens an issue on GitHub with the details filled in", icon = Ic.Warning, onClick = { dialog = "bug" })
+                SettingsRow("Model", subtitle = modelLabel, icon = Ic.Cpu, onClick = { modelSheet = true })
+                SettingsRow("Models & small model", icon = Ic.Sparkle, onClick = { nav.push(Route.Models) })
+                SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
+                SettingsRow("Gemini", subtitle = if (providers.any { it.id == "google" }) "Connected" else "Google's models", icon = Ic.Sparkle, onClick = { nav.push(Route.Connect("google")) })
+                SettingsRow("Copilot", subtitle = if (providers.any { it.id == "github-copilot" }) "Connected" else "GitHub Copilot", icon = Ic.GitHub, onClick = { nav.push(Route.Connect("github-copilot")) })
+                SettingsRow("API", subtitle = "Keys, custom servers and all providers", icon = Ic.Key, onClick = { nav.push(Route.Providers) })
             }
-            if (prefs.signedIn.isNotBlank()) {
-                Spacer(Modifier.height(16.dp))
-                SettingsGroup {
-                    SettingsRow("Log out", icon = Ic.External, titleColor = c.danger, onClick = {
-                        scope.launch {
-                            for (pid in listOf("opencode", "opencode-go", "github-copilot", "google", "groq", "openrouter")) runCatching { Graph.api.removeAuth(pid) }
-                            runCatching { Graph.api.disposeAll() }
-                            app.ocmobile.data.Vault.forgetAccount()
-                            prefs.signedIn = ""; runCatching { Graph.catalog.refresh() }
-                        }
-                    })
-                }
+            SectionLabel("Environment")
+            SettingsGroup {
+                SettingsRow("proot", subtitle = "Ubuntu 24.04, local OpenCode", icon = Ic.Server, onClick = { nav.push(Route.Server) })
+                SettingsRow(".env", subtitle = "Keys and variables for OpenCode and commands", icon = Ic.Key, onClick = { nav.push(Route.EnvEditor) })
+                SettingsRow("Files", subtitle = "Projects and folders in Ubuntu", icon = Ic.Folder, onClick = { nav.push(Route.Projects) })
+                SettingsRow("Permissions", subtitle = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")[prefs.permissionMode], icon = Ic.Shield, onClick = { nav.push(Route.PermissionsCfg) })
+                SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
+            }
+            SectionLabel("Integrations")
+            SettingsGroup {
+                SettingsRow("Skills", subtitle = "${app.ocmobile.data.Skills.local().size} skills · type / in a chat", icon = Ic.Scroll, onClick = { nav.push(Route.Skills) })
+                SettingsRow("Plugins", subtitle = "Telegram, Discord and other bots", icon = Ic.Bot, onClick = { nav.push(Route.Integrations) })
+                SettingsRow("MCPs", subtitle = "Connectors · extra tools", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
+                SettingsRow("GitHub", subtitle = if (app.ocmobile.data.GitHub.signedIn) "@" + prefs.githubLogin else "Let OpenCode work with your repos", icon = Ic.GitHub, onClick = { nav.push(Route.GitHub) })
+                SettingsRow("Mega search", subtitle = if (prefs.megaEnabled) "Beta · in the model menu" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
+            }
+            SectionLabel("Assistant")
+            SettingsGroup {
+                SettingsRow("Memory", subtitle = if (prefs.memoryEnabled) "${app.ocmobile.data.Memory.shelves().size} shelves" else "Off", icon = Ic.Scroll, onClick = { nav.push(Route.Memory) })
+                SettingsRow("Agents", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, onClick = { nav.push(Route.Agents) })
+                SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team · ${app.ocmobile.data.Team.members.size} helpers"; "auto" -> "Automatic · up to ${app.ocmobile.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })
+                SettingsRow("Capabilities", subtitle = listOfNotNull("Memory".takeIf { prefs.memoryEnabled }, modelLabel.takeIf { it.isNotBlank() }).joinToString(" · "), icon = Ic.Sliders, onClick = { nav.push(Route.Capabilities) })
+            }
+            SectionLabel("Data")
+            SettingsGroup {
+                SettingsRow("Clear cache", subtitle = space?.let { u -> if (u.freeable > 20_000_000) "Free ${mbs(u.freeable)}" else "Already clean" } ?: "Counting…", icon = Ic.Trash, onClick = { measure(); cacheDialog = true })
+                SettingsRow("Installed packages", subtitle = "Tools inside Ubuntu", icon = Ic.Terminal, onClick = { nav.push(Route.Server) })
+                SettingsRow("Traffic", subtitle = "Android data usage", icon = Ic.Chart, onClick = {
+                    runCatching { ctx.startActivity(android.content.Intent("android.settings.DATA_USAGE_SETTINGS").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        .onFailure { Graph.chats.toasts.tryEmit("Data usage settings aren't available on this phone") }
+                })
+                SettingsRow("Usage", subtitle = "Tokens and cost", icon = Ic.Dollar, onClick = { nav.push(Route.Usage) })
+            }
+            SectionLabel("Backup")
+            SettingsGroup {
+                SettingsRow("Backup & move", subtitle = "Everything in one file", icon = Ic.Archive, onClick = { nav.push(Route.Backup) })
+            }
+            SectionLabel("About")
+            SettingsGroup {
+                SettingsRow("About", subtitle = "Version and updates", icon = Ic.Info, onClick = { nav.push(Route.About) })
+                SettingsRow("Report a bug", subtitle = "Opens an issue on GitHub with the details filled in", icon = Ic.Warning, onClick = { dialog = "bug" })
+                if (prefs.signedIn.isNotBlank()) SettingsRow("Log out", icon = Ic.External, titleColor = c.danger, onClick = {
+                    scope.launch {
+                        for (pid in listOf("opencode", "opencode-go", "github-copilot", "google", "groq", "openrouter")) runCatching { Graph.api.removeAuth(pid) }
+                        runCatching { Graph.api.disposeAll() }
+                        app.ocmobile.data.Vault.forgetAccount()
+                        prefs.signedIn = ""; runCatching { Graph.catalog.refresh() }
+                    }
+                })
             }
         }
     }
 
     if (dialog == "bug") BugDialog { dialog = null }
+    if (dialog == "scale") ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
+    if (modelSheet) ModelSheet { modelSheet = false }
+    if (cacheDialog) space?.let { u ->
+        OcDialog("Clear cache", { cacheDialog = false }, if (cleaning) "Clearing…" else "Free ${mbs(u.freeable)}", if (u.freeable <= 0 || cleaning) null else ({
+            cleaning = true
+            scope.launch {
+                kotlinx.coroutines.withContext(Dispatchers.IO) { app.ocmobile.runtime.Storage.clean(Graph.runtime.paths) }
+                prefs.ocPrevVersion = ""
+                measure().join(); cleaning = false; cacheDialog = false
+            }
+        }), dismissText = "Close") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    "Previous OpenCode" to u.previous, "Downloaded packages" to u.aptCache,
+                    "Your chats and projects" to u.home, "Ubuntu and tools" to u.system,
+                ).filter { it.second > 0 }.forEach { (name, n) ->
+                    Row(Modifier.fillMaxWidth()) {
+                        Txt(name, size = 15.sp, modifier = Modifier.weight(1f))
+                        Txt(mbs(n), size = 15.sp, color = c.textDim)
+                    }
+                }
+                Txt("Clearing removes downloaded packages and the previous OpenCode. Chats, projects and settings stay.", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
+            }
+        }
+    }
+}
+
+/** All the look settings in one place: interface, colors, accent, fonts, layout and sound. */
+@Composable
+fun ThemesScreen(nav: Nav) {
+    val c = Oc.c
+    val prefs = Graph.prefs
+    var dialog by remember { mutableStateOf<String?>(null) }
+    var iconSheet by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().screenBackdrop("Themes")) {
+        TopBar("Themes", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
+            SettingsGroup {
+                SettingsRow("Interface", subtitle = app.ocmobile.ui.theme.Looks.of(prefs.edition).title, icon = Ic.Palette, onClick = { nav.push(Route.Edition) })
+                ColorModeCards()
+                if (prefs.colorMode != "light") SettingsRow("AMOLED black", subtitle = "Pure black in the dark theme", icon = Ic.Moon, trailing = { OcSwitch(prefs.amoled) { prefs.amoled = it } })
+                SettingsRow(
+                    "Accent color", subtitle = app.ocmobile.ui.theme.ACCENTS.firstOrNull { it.first == prefs.accentColor }?.second ?: "Default",
+                    icon = Ic.Palette, onClick = { dialog = "accent" },
+                    trailing = { androidx.compose.foundation.layout.Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.accent)) },
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            SettingsGroup {
+                SettingsRow("Fonts", subtitle = "Font, text size, code and replies", icon = Ic.FontSize, onClick = { nav.push(Route.Appearance) })
+                SettingsRow("Layout", subtitle = "Tabs, chat groups, the + menu, files under replies", icon = Ic.Expand, onClick = { nav.push(Route.Layout) })
+                SettingsRow("Side menu", subtitle = "Sections and chats it shows", icon = Ic.Menu, onClick = { nav.push(Route.SideMenu) })
+                SettingsRow("Voice", subtitle = app.ocmobile.data.Speech.label(), icon = Ic.Waveform, onClick = { dialog = "voice" })
+                SettingsRow("Reading voice", subtitle = if (prefs.ttsVoice.isBlank()) "The most natural one" else "Picked by you", icon = Ic.Volume, onClick = { dialog = "ttsVoice" })
+                SettingsRow("App icon", subtitle = AppIcons.all.firstOrNull { it.id == prefs.appIcon }?.label, icon = Ic.Image, onClick = { iconSheet = true })
+                SettingsRow("cl0udly", subtitle = "Mascot, outfits and games", icon = Ic.Cloud, onClick = { nav.push(Route.MascotSettings) })
+            }
+        }
+    }
     if (dialog == "ttsVoice") VoicePickerDialog { dialog = null }
     when (dialog) {
         "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = null }
         "accent" -> ChoiceDialog("Accent color", app.ocmobile.ui.theme.ACCENTS.map { (hex, name) -> Triple(hex, name, null) }, prefs.accentColor, { prefs.accentColor = it }) { dialog = null }
-        "color" -> ChoiceDialog("Color mode", listOf(Triple("system", "System", Ic.Phone), Triple("light", "Light", Ic.Sun), Triple("dark", "Dark", Ic.Moon)), prefs.colorMode, { prefs.colorMode = it }) { dialog = null }
-        "font" -> ChoiceDialog("Font style", listOf(Triple("default", "Default (serif headings)", null), Triple("system", "System", Ic.Phone)), prefs.fontStyle, { prefs.fontStyle = it }) { dialog = null }
-        "size" -> ChoiceDialog("Text size", listOf(Triple("small", "Small", null), Triple("medium", "Medium", null), Triple("large", "Large", null)), prefs.textSize, { prefs.textSize = it }) { dialog = null }
-        "scale" -> ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
-        "replyFont" -> ChoiceDialog("Reply font", listOf(Triple("", "The look's own", null), Triple("sans", "Sans", null), Triple("serif", "Serif", null), Triple("mono", "Monospace", null)), prefs.replyFont, { prefs.replyFont = it }) { dialog = null }
-        "lines" -> ChoiceDialog("Line spacing", listOf(Triple("tight", "Tight", null), Triple("", "Normal", null), Triple("loose", "Loose", null)), prefs.lineSpacing, { prefs.lineSpacing = it }) { dialog = null }
-        "density" -> ChoiceDialog("Space between messages", listOf(Triple("compact", "Compact", null), Triple("", "Normal", null), Triple("roomy", "Roomy", null)), prefs.chatDensity, { prefs.chatDensity = it }) { dialog = null }
-        "dim" -> ChoiceDialog("How much it's covered", listOf("40", "55", "70", "85").map { Triple(it, "$it%", null) }, prefs.chatBgDim, { prefs.chatBgDim = it }) { dialog = null }
-        "code" -> ChoiceDialog("Code font", listOf(Triple("mono", "Monospace", null), Triple("system", "System", null)), prefs.codeFont, { prefs.codeFont = it }) { dialog = null }
-        "codeSize" -> ChoiceDialog("Code text size", CODE_SIZES.map { Triple(it.first, it.second, null) }, prefs.codeSize, { prefs.codeSize = it }) { dialog = null }
     }
-    if (modelSheet) ModelSheet { modelSheet = false }
     if (iconSheet) IconPickerSheet { iconSheet = false }
 }
 
@@ -423,7 +489,7 @@ private fun VoicePickerDialog(onDismiss: () -> Unit) {
 
 /** Color mode as three small pictures of the app: light, dark and half of each for "system". */
 @Composable
-private fun ColorModeCards() {
+internal fun ColorModeCards() {
     val c = Oc.c
     val prefs = Graph.prefs
     androidx.compose.foundation.layout.Row(
