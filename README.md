@@ -69,7 +69,7 @@ Updates arrive inside the app. This is a release candidate — please report bug
 ./gradlew :app:assembleDebug
 ```
 
-JDK 21 is required. GitHub Actions builds and publishes release APKs when a `v*` tag is pushed. Architecture, runtime internals, API notes and release details are in [docs/DEVELOPERS.md](docs/DEVELOPERS.md).
+JDK 21 is required. GitHub Actions builds and publishes release APKs when a `v*` tag is pushed. Architecture, runtime internals, API notes and release details are in [docs/DEVELOPERS.md](docs/DEVELOPERS.md); tags and prerelease rules are in [docs/VERSIONING.md](docs/VERSIONING.md).
 
 ## License
 

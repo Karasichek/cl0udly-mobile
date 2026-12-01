@@ -1,5 +1,7 @@
 package app.ocmobile.runtime
 
+import app.ocmobile.Graph
+import app.ocmobile.data.Limits
 import app.ocmobile.data.Vault
 import android.app.Application
 import android.content.Intent
@@ -279,10 +281,10 @@ class RuntimeController(
             if (now - windowStart > 120_000) { failures = 0; windowStart = now }
             failures++
             val tail = synchronized(runLog) { runLog.takeLast(60).joinToString("\n") }
-            if (app.ocmobile.data.Limits.isLimit(null, tail)) {
+            if (Limits.isLimit(null, tail)) {
                 val msg = "Free limit is used up. Open Settings → Providers and switch to another model."
                 state.value = RuntimeState.Crashed(msg)
-                runCatching { app.ocmobile.Graph.chats.toasts.tryEmit(msg) }
+                runCatching { Graph.chats.toasts.tryEmit(msg) }
                 delay(60_000)
             } else {
                 state.value = RuntimeState.Crashed("Server stopped (code $code). Restarting…")

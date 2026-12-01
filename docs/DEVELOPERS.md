@@ -258,6 +258,7 @@ CI:
 - `versionName` is the tag without `v`; `versionCode` is the GitHub run number.
 - `*-rc-*` tags are published as prereleases. Betas are normal releases.
 - Release assets: `cl0udly-mobile-<tag>.apk` and `cl0udly-mobile-<tag>-armv7.apk.zip`.
+- Tags, stages and the one-direction rule are in [VERSIONING.md](VERSIONING.md).
 
 Always run the unit tests and `git diff --check` before proposing a release. A release can only be verified end-to-end in GitHub Actions if no Android SDK is available locally.
 

@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -107,7 +106,7 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
                 IconBtn(if (browsing) Ic.Close else Ic.Back, { nav.pop() })
                 Txt(
                     title, Modifier.weight(1f).padding(horizontal = 8.dp), size = 18.sp,
-                    weight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    weight = FontWeight.SemiBold, maxLines = 2,
                 )
                 IconBtn(Ic.Refresh, { failed = null; web?.reload() })
                 IconBtn(Ic.External, { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(web?.url ?: url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })
