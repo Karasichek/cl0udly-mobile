@@ -106,7 +106,7 @@ fun KimiModelPill(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (prefs.megaEnabled && prefs.megaArmed) {
-            Txt("Mega search", size = 17.sp, maxLines = 1)
+            Txt("Deep research", size = 17.sp, maxLines = 1)
             Spacer(Modifier.width(7.dp))
             Txt("beta", size = 15.sp, color = c.textDim, maxLines = 1)
         } else {
@@ -306,7 +306,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                 }
                                 if (prefs.megaEnabled) {
                                     KimiDivider()
-                                    KimiPanelRow("Mega search  beta", "Searches the web for a long time, up to your limits", prefs.megaArmed) { prefs.megaArmed = true; onDismiss() }
+                                    KimiPanelRow("Deep research  beta", "Searches the web for a long time, up to your limits", prefs.megaArmed) { prefs.megaArmed = true; onDismiss() }
                                 }
                                 KimiDivider()
                                 KimiNavRow("More models", null) { page = "all" }

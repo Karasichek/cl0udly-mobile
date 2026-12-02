@@ -31,7 +31,6 @@ sealed interface Route {
     data object ConfigEditor : Route
     data object EnvEditor : Route
     data object About : Route
-    data object Capabilities : Route
     data object OcSettings : Route
     data object Themes : Route
     data object Appearance : Route
@@ -105,7 +104,6 @@ object NavMemory {
         Route.ConfigEditor,
         Route.EnvEditor,
         Route.About,
-        Route.Capabilities,
         Route.OcSettings,
         Route.Themes,
         Route.Appearance,

@@ -44,10 +44,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.Alignment
@@ -574,12 +576,12 @@ fun OcDialog(
         title = { Txt(title, size = 20.sp, weight = FontWeight.Medium) },
         text = content,
         confirmButton = {
-            if (onConfirm != null) Box(Modifier.clip(Oc.pill).clickable(onClick = onConfirm).padding(horizontal = 14.dp, vertical = 10.dp)) {
+            if (onConfirm != null) Box(Modifier.clip(Oc.pill).minimumInteractiveComponentSize().clickable(role = Role.Button, onClick = onConfirm).padding(horizontal = 14.dp, vertical = 10.dp)) {
                 Txt(confirmText, size = 16.sp, color = if (danger) c.danger else c.link, weight = FontWeight.Medium)
             }
         },
         dismissButton = {
-            Box(Modifier.clip(Oc.pill).clickable(onClick = onDismiss).padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Box(Modifier.clip(Oc.pill).minimumInteractiveComponentSize().clickable(role = Role.Button, onClick = onDismiss).padding(horizontal = 14.dp, vertical = 10.dp)) {
                 Txt(if (onConfirm == null) "OK" else dismissText, size = 16.sp, color = c.textDim)
             }
         },
@@ -592,7 +594,7 @@ fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, icon: Image
     val c = Oc.c
     val col = if (selected) c.link else c.text
     Row(
-        Modifier.fillMaxWidth().tap(scale = 1f, onClick = onClick).padding(horizontal = 24.dp, vertical = 15.dp),
+        Modifier.fillMaxWidth().minimumInteractiveComponentSize().selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 24.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) { Ico(icon, tint = col, size = 26.dp); Spacer(Modifier.width(20.dp)) }
@@ -615,7 +617,7 @@ fun Segmented(options: List<Pair<String, String>>, selected: String, onSelect: (
             val sel = key == selected
             Box(
                 Modifier.weight(1f).clip(Oc.pill).then(if (sel) Modifier.background(c.bg) else Modifier)
-                    .clickable { onSelect(key) }.padding(vertical = 8.dp),
+                    .minimumInteractiveComponentSize().selectable(selected = sel, role = Role.RadioButton) { onSelect(key) }.padding(vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) { Txt(label, size = 14.sp, color = if (sel) c.text else c.textDim, weight = if (sel) FontWeight.Medium else null) }
         }

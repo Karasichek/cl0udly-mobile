@@ -232,10 +232,6 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 if (t == "retry" && st != null) {
                     val a = st.obj("action")
                     retries.update { it + (id to RetryInfo(st.str("message") ?: "Retrying…", a?.str("label"), a?.str("link"), a?.str("title"), st.str("next")?.toLongOrNull())) }
-                    if (st.str("message")?.contains("Free usage", ignoreCase = true) == true) fallToFree(id, prefs.providerId, "Zen")
-                    // a 429 from Copilot is retried by OpenCode rather than failed
-                    if (st.str("message")?.contains(ToolCallFix.COPILOT_CAPPED) == true && prefs.providerId == FreeModels.COPILOT_ID)
-                        fallToFree(id, FreeModels.COPILOT_ID, "Copilot")
                 } else retries.update { it - id }
             }
             "session.idle" -> p.str("sessionID")?.let { id -> if (fetching) idleDuringFetch += id; val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id) }
@@ -255,11 +251,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             "question.replied", "question.rejected" -> p.str("requestID")?.let { rid -> if (fetching) answeredDuringFetch += rid; questions.update { l -> l.filterNot { it.id == rid } } }
             "session.error" -> {
                 val msg = p.obj("error")?.obj("data")?.str("message") ?: p.obj("error")?.str("name")
-                if (msg != null) toasts.tryEmit(msg)
-                // Copilot's month is used up: carry on with the model that needs no account
-                val sid = p.str("sessionID")
-                if (sid != null && msg?.contains(ToolCallFix.COPILOT_CAPPED) == true && prefs.providerId == FreeModels.COPILOT_ID)
-                    fallToFree(sid, FreeModels.COPILOT_ID, "Copilot")
+                // a Bun/fiber cancellation is a benign interruption, not a toast-worthy error
+                if (msg != null && !msg.contains("All fibers interrupted", ignoreCase = true)) toasts.tryEmit(msg)
                 if (foreground) {
                     Sounds.play(Sounds.S.Error)
                     // a double knock for a failed reply, unlike the single tick of a finished one
@@ -488,33 +481,6 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                     .setStyle(android.app.Notification.BigTextStyle().bigText(text.take(600)))
                     .setContentIntent(open).setAutoCancel(true).build())
             }
-        }
-    }
-
-    private var switching = false
-
-    /**
-     * Zen or Copilot answered with a limit: go on with a free model of another provider (Copilot when signed in)
-     * and resend the last message. With none, the retry card stays and offers the free options.
-     */
-    private fun fallToFree(id: String, capped: String, name: String) {
-        if (switching) return
-        switching = true
-        Graph.scope.launch {
-            try {
-                val last = chats[id]?.messages?.lastOrNull { it.info.isUser } ?: return@launch
-                val text = last.parts.filter { it.type == "text" && it.raw.str("synthetic") != "true" }.joinToString("\n") { it.text }
-                if (text.isBlank()) return@launch
-                val next = app.ocmobile.data.Limits.nextFree(avoid = capped)
-                when {
-                    next != null -> { prefs.providerId = next.first; prefs.modelId = next.second; prefs.variant = ""; toasts.tryEmit("$name's free limit is used up — switched to ${next.third}") }
-                    capped != FreeModels.COPILOT_ID && FreeModels.copilotAvailable() && FreeModels.enableCopilot() -> toasts.tryEmit("$name's free limit is used up — switched to GitHub Copilot")
-                    else -> return@launch
-                }
-                edit(Graph.app, id, last, text, emptyList())
-            } catch (e: Exception) {
-                toasts.tryEmit(e.message ?: "Could not switch the model")
-            } finally { switching = false }
         }
     }
 

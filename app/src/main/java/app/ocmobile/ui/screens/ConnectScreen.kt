@@ -88,6 +88,7 @@ fun ConnectScreen(providerId: String, nav: Nav) {
     var state by remember { mutableStateOf("wait") }            // wait | saving | done | error
     var error by remember { mutableStateOf<String?>(null) }
     var code by remember { mutableStateOf<String?>(null) }       // GitHub device code
+    var deviceUrl by remember { mutableStateOf("https://github.com/login/device") }
     var manual by remember { mutableStateOf("") }
     var handled by remember { mutableStateOf(false) }
     val device = fp.keyRegex == null
@@ -121,8 +122,7 @@ fun ConnectScreen(providerId: String, nav: Nav) {
                 val r = Graph.api.oauthAuthorize(providerId, 0, mapOf("deploymentType" to "github.com"))
                 val instr = r.str("instructions").orEmpty()
                 code = Regex("[A-Z0-9]{4}-[A-Z0-9]{4}").find(instr)?.value ?: instr
-                val url = r.str("url") ?: "https://github.com/login/device"
-                open(url)
+                deviceUrl = r.str("url") ?: "https://github.com/login/device"
                 Graph.api.oauthCallback(providerId, 0, null)           // waiting for confirmation in the browser
                 runCatching { app.ocmobile.data.FreeModels.enableCopilot(select = false) }
                 done("github")
@@ -161,7 +161,9 @@ fun ConnectScreen(providerId: String, nav: Nav) {
                             Txt(code!!, size = 36.sp, family = Oc.mono, weight = FontWeight.Medium)
                         }
                         Spacer(Modifier.height(18.dp))
-                        Txt("GitHub opened in your browser. Paste or type the code there and approve. This screen continues by itself.", size = 16.sp, color = c.textDim, align = TextAlign.Center, lineHeight = 23.sp)
+                        Txt("Tap Open GitHub, paste or type the code there and approve. This screen continues by itself.", size = 16.sp, color = c.textDim, align = TextAlign.Center, lineHeight = 23.sp)
+                        Spacer(Modifier.height(18.dp))
+                        Box(Modifier.clip(CircleShape).border(1.dp, c.border, CircleShape).tap { open(deviceUrl) }.padding(horizontal = 22.dp, vertical = 14.dp)) { Txt("Open GitHub", size = 16.sp) }
                         Spacer(Modifier.height(20.dp)); Spinner(28.dp)
                         Spacer(Modifier.height(20.dp))
                         Txt("Free access depends on your Copilot plan; GitHub has a free one.", size = 14.sp, color = c.textDim, align = TextAlign.Center)

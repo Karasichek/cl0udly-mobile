@@ -345,6 +345,8 @@ internal fun troubleOf(name: String?, message: String): Trouble {
     return when {
         name == "MessageAbortedError" || m.contains("aborted") ->
             Trouble("You stopped this reply", "Send it again whenever you like.", model = false, quiet = true)
+        m.contains("all fibers interrupted") || m.contains("fibers interrupted") ->
+            Trouble("The reply was interrupted", "Continue the work, or send it again.", quiet = true)
         name == "ProviderAuthError" || m.contains("unauthorized") || m.contains("api key") || m.contains("didn't accept the sign-in") || m.contains("401") ->
             Trouble("The model's service didn't accept the sign-in", "Sign in again, or pick a model that needs no account.", retry = false, signIn = true)
         m.contains("context") && (m.contains("length") || m.contains("too long") || m.contains("maximum") || m.contains("window")) ->

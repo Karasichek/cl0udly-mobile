@@ -700,7 +700,8 @@ Attach as context	Приложить к ответу
 Pin as chapter	Отметить главу
 Remove chapter	Убрать главу
 Chapters	Главы
-Mega search	Мега-поиск
+Deep research	Глубокое исследование
+Deep research  beta	Глубокое исследование · бета
 Add a hint while it searches	Подсказка, пока ищет
 Free options	Бесплатные варианты
 Edit an earlier message?	Изменить прошлое сообщение?
@@ -942,7 +943,7 @@ Animation	Анимация
 Applied to every session you start. Auto-edit lets the agent change files but asks before shell commands and web access.	Применяется ко всем новым сессиям. Автоправка позволяет агенту менять файлы, но спрашивает перед командами оболочки и доступом в интернет.
 Ask before short links	Спрашивать перед короткими ссылками
 Attach server log	Прикрепить лог сервера
-Before the first Mega search	Перед первым мега-поиском
+Before the first Deep research	Перед первым глубоким исследованием
 Best ping-pong rally	Лучший розыгрыш в пинг-понг
 Built in	Встроено
 Call	Позвонить
@@ -1176,7 +1177,7 @@ Plugins	Плагины
 Clear cache	Очистить кэш
 Installed packages	Установленные пакеты
 Traffic	Расход трафика
-API	API
+All providers	Все провайдеры
 OpenCode	OpenCode
 Gemini	Gemini
 Copilot	Copilot

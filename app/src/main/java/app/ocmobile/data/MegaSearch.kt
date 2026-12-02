@@ -80,7 +80,7 @@ object MegaSearch {
     // ---------- what goes with a message ----------
 
     class Prep(val text: String, val system: String, val rules: List<JsonObject>, val provider: String?, val model: String?)
-    class Cancelled : Exception("Mega search cancelled")
+    class Cancelled : Exception("Deep research cancelled")
 
     /**
      * Called by ChatHub.send for every message. A new search (picked in the menu) asks for the risk

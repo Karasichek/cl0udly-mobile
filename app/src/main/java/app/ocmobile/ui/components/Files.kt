@@ -210,13 +210,13 @@ fun MediaTile(f: File) {
         contentAlignment = Alignment.Center,
     ) {
         when {
-            m.startsWith("image/") -> AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            m.startsWith("image/") -> AsyncImage(f, "Open ${f.name}", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             m.startsWith("video/") -> {
                 val frame by produceState<Bitmap?>(null, f.path) {
                     value = withContext(Dispatchers.IO) { retriever(f.path) { r -> if (Build.VERSION.SDK_INT >= 27) r.getScaledFrameAtTime(500_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 320, 320) else r.getFrameAtTime(500_000) } }
                 }
                 Box(Modifier.fillMaxSize().background(Color.Black))
-                frame?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                frame?.let { Image(it.asImageBitmap(), "Play ${f.name}", Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
                 Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xAA000000)), contentAlignment = Alignment.Center) { Ico(Ic.Play, tint = Color.White, size = 18.dp) }
             }
             else -> {
@@ -370,7 +370,7 @@ private fun ImageCard(f: File) {
     val ctx = LocalContext.current
     CardFrame {
         Column {
-            AsyncImage(f, null, Modifier.fillMaxWidth().heightInImage().tap(onClick = { FileView.open(ViewSrc.Local(f)) }), contentScale = ContentScale.Crop)
+            AsyncImage(f, "Open image ${f.name}", Modifier.fillMaxWidth().heightInImage().tap(onClick = { FileView.open(ViewSrc.Local(f)) }), contentScale = ContentScale.Crop)
             Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 TitleBlock(f, "Image · " + OutFiles.human(f.length()), Modifier.weight(1f))
                 Actions(f)

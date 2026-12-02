@@ -45,7 +45,6 @@ import app.ocmobile.ui.components.ChoiceRow
 import app.ocmobile.ui.components.Chip
 import app.ocmobile.ui.components.Ico
 import app.ocmobile.ui.components.IconBtn
-import app.ocmobile.ui.components.ModelSheet
 import app.ocmobile.ui.components.OcSwitch
 import app.ocmobile.ui.components.OcTextField
 import app.ocmobile.ui.components.OcDialog
@@ -79,10 +78,11 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     val rt by Graph.runtime.state.collectAsState()
     val providers by Graph.catalog.providers.collectAsState()
     var dialog by remember { mutableStateOf<String?>(null) }
-    var modelSheet by remember { mutableStateOf(false) }
     var space by remember { mutableStateOf<app.ocmobile.runtime.StorageUse?>(null) }
     var cleaning by remember { mutableStateOf(false) }
     var cacheDialog by remember { mutableStateOf(false) }
+    var traffic by remember { mutableStateOf<app.ocmobile.data.Traffic.Report?>(null) }
+    var trafficDialog by remember { mutableStateOf(false) }
     val hasGo = providers.any { it.id == "opencode-go" }
     val modelLabel = Graph.catalog.selectedLabel()
     val serverText = when (rt) {
@@ -92,8 +92,22 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
         else -> "Stopped"
     }
     fun mbs(n: Long) = if (n >= 1_000_000_000) String.format(java.util.Locale.getDefault(), "%.1f GB", n / 1e9) else "${n / 1_000_000} MB"
+    fun bytes(n: Long) = when {
+        n >= 1_000_000_000 -> String.format(java.util.Locale.getDefault(), "%.1f GB", n / 1e9)
+        n >= 1_000_000 -> "${n / 1_000_000} MB"
+        n >= 1_000 -> "${n / 1_000} KB"
+        else -> "$n B"
+    }
+    fun trafficLabel(r: app.ocmobile.data.Traffic.Report?): String = when {
+        r == null -> "Android data usage"
+        !r.access -> "Allow usage access"
+        !r.available -> "Not available on this phone"
+        r.today.total == 0L -> "No data today"
+        else -> "${bytes(r.today.total)} today"
+    }
     fun measure() = scope.launch { space = withContext(Dispatchers.IO) { app.ocmobile.runtime.Storage.measure(Graph.runtime.paths) } }
-    LaunchedEffect(Unit) { measure() }
+    fun loadTraffic() = scope.launch { traffic = withContext(Dispatchers.IO) { runCatching { app.ocmobile.data.Traffic.measure(ctx) }.getOrNull() } }
+    LaunchedEffect(Unit) { measure(); loadTraffic() }
 
     Column(Modifier.fillMaxSize().screenBackdrop("SettingsScreen1")) {
         TopBar("Settings", left = { app.ocmobile.ui.components.MenuBtn(onMenu) }, right = { IconBtn(Ic.Info, { nav.push(Route.About) }) }, serif = true)
@@ -130,7 +144,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     Txt("Free models share a limit per internet connection. Sign in with GitHub or Google for a free allowance of your own.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
                     Pill("Sign in", { nav.push(Route.Login) })
                 }
-            } else if (!hasGo) {
+            } else if (!hasGo && providers.size <= 1) {
                 Column(Modifier.padding(16.dp).fillMaxWidth().clip(Oc.round(22.dp)).border(1.dp, c.border, Oc.round(22.dp)).padding(24.dp)) {
                     Txt("Want more models?", size = 21.sp)
                     Txt("Connect OpenCode Go, Zen or any other provider to unlock stronger models.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
@@ -141,7 +155,6 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
             SectionLabel("View & interface")
             SettingsGroup {
                 SettingsRow("Themes", subtitle = app.ocmobile.ui.theme.Looks.of(prefs.edition).title, icon = Ic.Palette, onClick = { nav.push(Route.Themes) })
-                SettingsRow("Fonts", subtitle = "Font, text size, code and replies", icon = Ic.FontSize, onClick = { nav.push(Route.Appearance) })
                 SettingsRow("Scale", subtitle = when (prefs.uiScale) { "90" -> "Compact"; "110" -> "Large"; "120" -> "Extra large"; else -> "Default" }, icon = Ic.Expand, onClick = { dialog = "scale" })
                 SettingsRow("Haptic feedback", icon = Ic.Vibrate, trailing = { OcSwitch(prefs.haptics) { prefs.haptics = it } })
                 var lang by remember { mutableStateOf(prefs.language) }
@@ -164,17 +177,15 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
             }
             SectionLabel("Providers")
             SettingsGroup {
-                SettingsRow("Model", subtitle = modelLabel, icon = Ic.Cpu, onClick = { modelSheet = true })
-                SettingsRow("Models & small model", icon = Ic.Sparkle, onClick = { nav.push(Route.Models) })
+                SettingsRow("Model", subtitle = modelLabel, icon = Ic.Cpu, onClick = { nav.push(Route.Models) })
                 SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
                 SettingsRow("Gemini", subtitle = if (providers.any { it.id == "google" }) "Connected" else "Google's models", icon = Ic.Sparkle, onClick = { nav.push(Route.Connect("google")) })
                 SettingsRow("Copilot", subtitle = if (providers.any { it.id == "github-copilot" }) "Connected" else "GitHub Copilot", icon = Ic.GitHub, onClick = { nav.push(Route.Connect("github-copilot")) })
-                SettingsRow("API", subtitle = "Keys, custom servers and all providers", icon = Ic.Key, onClick = { nav.push(Route.Providers) })
+                SettingsRow("All providers", subtitle = "Keys, custom servers and all providers", icon = Ic.Key, onClick = { nav.push(Route.Providers) })
             }
             SectionLabel("Environment")
             SettingsGroup {
-                SettingsRow("proot", subtitle = "Ubuntu 24.04, local OpenCode", icon = Ic.Server, onClick = { nav.push(Route.Server) })
-                SettingsRow(".env", subtitle = "Keys and variables for OpenCode and commands", icon = Ic.Key, onClick = { nav.push(Route.EnvEditor) })
+                SettingsRow("Local server", subtitle = "Ubuntu 24.04, local OpenCode", icon = Ic.Server, onClick = { nav.push(Route.Server) })
                 SettingsRow("Files", subtitle = "Projects and folders in Ubuntu", icon = Ic.Folder, onClick = { nav.push(Route.Projects) })
                 SettingsRow("Permissions", subtitle = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")[prefs.permissionMode], icon = Ic.Shield, onClick = { nav.push(Route.PermissionsCfg) })
                 SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
@@ -185,23 +196,18 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 SettingsRow("Plugins", subtitle = "Telegram, Discord and other bots", icon = Ic.Bot, onClick = { nav.push(Route.Integrations) })
                 SettingsRow("MCPs", subtitle = "Connectors · extra tools", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
                 SettingsRow("GitHub", subtitle = if (app.ocmobile.data.GitHub.signedIn) "@" + prefs.githubLogin else "Let OpenCode work with your repos", icon = Ic.GitHub, onClick = { nav.push(Route.GitHub) })
-                SettingsRow("Mega search", subtitle = if (prefs.megaEnabled) "Beta · in the model menu" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
+                SettingsRow("Deep research", subtitle = if (prefs.megaEnabled) "Beta · in the model menu" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
             }
             SectionLabel("Assistant")
             SettingsGroup {
                 SettingsRow("Memory", subtitle = if (prefs.memoryEnabled) "${app.ocmobile.data.Memory.shelves().size} shelves" else "Off", icon = Ic.Scroll, onClick = { nav.push(Route.Memory) })
                 SettingsRow("Agents", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, onClick = { nav.push(Route.Agents) })
                 SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team · ${app.ocmobile.data.Team.members.size} helpers"; "auto" -> "Automatic · up to ${app.ocmobile.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })
-                SettingsRow("Capabilities", subtitle = listOfNotNull("Memory".takeIf { prefs.memoryEnabled }, modelLabel.takeIf { it.isNotBlank() }).joinToString(" · "), icon = Ic.Sliders, onClick = { nav.push(Route.Capabilities) })
             }
             SectionLabel("Data")
             SettingsGroup {
                 SettingsRow("Clear cache", subtitle = space?.let { u -> if (u.freeable > 20_000_000) "Free ${mbs(u.freeable)}" else "Already clean" } ?: "Counting…", icon = Ic.Trash, onClick = { measure(); cacheDialog = true })
-                SettingsRow("Installed packages", subtitle = "Tools inside Ubuntu", icon = Ic.Terminal, onClick = { nav.push(Route.Server) })
-                SettingsRow("Traffic", subtitle = "Android data usage", icon = Ic.Chart, onClick = {
-                    runCatching { ctx.startActivity(android.content.Intent("android.settings.DATA_USAGE_SETTINGS").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                        .onFailure { Graph.chats.toasts.tryEmit("Data usage settings aren't available on this phone") }
-                })
+                SettingsRow("Traffic", subtitle = trafficLabel(traffic), icon = Ic.Chart, onClick = { trafficDialog = true; loadTraffic() })
                 SettingsRow("Usage", subtitle = "Tokens and cost", icon = Ic.Dollar, onClick = { nav.push(Route.Usage) })
             }
             SectionLabel("Backup")
@@ -226,7 +232,6 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
 
     if (dialog == "bug") BugDialog { dialog = null }
     if (dialog == "scale") ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
-    if (modelSheet) ModelSheet { modelSheet = false }
     if (cacheDialog) space?.let { u ->
         OcDialog("Clear cache", { cacheDialog = false }, if (cleaning) "Clearing…" else "Free ${mbs(u.freeable)}", if (u.freeable <= 0 || cleaning) null else ({
             cleaning = true
@@ -247,6 +252,42 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     }
                 }
                 Txt("Clearing removes downloaded packages and the previous OpenCode. Chats, projects and settings stay.", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
+            }
+        }
+    }
+    if (trafficDialog) {
+        val t = traffic
+        val needsAccess = t?.access == false
+        OcDialog(
+            "Traffic", { trafficDialog = false },
+            confirmText = if (needsAccess) "Allow" else "OK",
+            onConfirm = if (needsAccess) ({ app.ocmobile.data.Traffic.openAccessSettings(ctx); trafficDialog = false }) else null,
+            dismissText = "Close",
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                when {
+                    t == null -> Txt("Counting…", size = 15.sp, color = c.textDim)
+                    needsAccess -> Txt(
+                        "Android counts each app's data under Usage access. Allow it for cl0udly, then come back here.",
+                        size = 15.sp, color = c.textDim, lineHeight = 21.sp,
+                    )
+                    !t.available -> Txt(
+                        "This phone doesn't report per-app data usage here.",
+                        size = 15.sp, color = c.textDim, lineHeight = 21.sp,
+                    )
+                    else -> {
+                        listOf("Today" to t.today, "Last 7 days" to t.week).forEach { (label, p) ->
+                            val mobile = p.mobile?.let { bytes(it.total) } ?: "—"
+                            val wifi = p.wifi?.let { bytes(it.total) } ?: "—"
+                            Txt(label, size = 15.sp, weight = androidx.compose.ui.text.font.FontWeight.Medium, modifier = Modifier.padding(top = 4.dp))
+                            Txt("Total ${bytes(p.total)} · mobile $mobile · Wi-Fi $wifi", size = 14.sp, color = c.textDim)
+                        }
+                        Txt(
+                            "From Android's own per-app counters. The local OpenCode server runs as cl0udly, so its traffic is included.",
+                            size = 13.sp, color = c.textDim, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
             }
         }
     }
@@ -290,39 +331,6 @@ fun ThemesScreen(nav: Nav) {
         "accent" -> ChoiceDialog("Accent color", app.ocmobile.ui.theme.ACCENTS.map { (hex, name) -> Triple(hex, name, null) }, prefs.accentColor, { prefs.accentColor = it }) { dialog = null }
     }
     if (iconSheet) IconPickerSheet { iconSheet = false }
-}
-
-/** "Capabilities": model, memory, agents, skills, what Claude keeps in the section of the same name. */
-@Composable
-fun CapabilitiesScreen(nav: Nav) {
-    val c = Oc.c
-    val prefs = Graph.prefs
-    var modelSheet by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().screenBackdrop("SettingsScreen2")) {
-        TopBar("Capabilities", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
-            SettingsGroup {
-                SettingsRow("Model", subtitle = Graph.catalog.selectedLabel(), icon = Ic.Cpu, onClick = { modelSheet = true })
-                SettingsRow("Models & small model", icon = Ic.Sparkle, onClick = { nav.push(Route.Models) })
-            }
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup {
-                SettingsRow("Memory", subtitle = if (prefs.memoryEnabled) "${app.ocmobile.data.Memory.shelves().size} shelves" else "Off", icon = Ic.Scroll, onClick = { nav.push(Route.Memory) })
-                SettingsRow("Agents", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, onClick = { nav.push(Route.Agents) })
-                SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team · ${app.ocmobile.data.Team.members.size} helpers"; "auto" -> "Automatic · up to ${app.ocmobile.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })
-                SettingsRow("Integrations", subtitle = "Telegram, Discord and other bots", icon = Ic.Bot, onClick = { nav.push(Route.Integrations) })
-                SettingsRow("Mega search", subtitle = if (prefs.megaEnabled) "Beta · in the model menu" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
-                SettingsRow("Skills", subtitle = "${app.ocmobile.data.Skills.local().size} skills · type / in a chat", icon = Ic.Scroll, onClick = { nav.push(Route.Skills) })
-            }
-            // cl0udly: the empty space under the list gets a small cloud with a hint
-            if (Oc.look.id == "cloud") Column(Modifier.fillMaxWidth().padding(top = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                app.ocmobile.ui.components.MiniCloudIcon(56.dp)
-                Spacer(Modifier.height(14.dp))
-                Txt("Start with Model: the rest can wait.", size = 15.sp, color = c.textDim)
-            }
-        }
-    }
-    if (modelSheet) ModelSheet { modelSheet = false }
 }
 
 /** "OpenCode": the server on the phone, providers, config, like the Claude Code section in Claude. */

@@ -294,7 +294,7 @@ fun ComposerHost(
                             },
                         ) { k ->
                             if (k == 1) androidx.compose.material3.ContainedLoadingIndicator(
-                                modifier = Modifier.matchParentSize(), containerColor = bg, indicatorColor = ink,
+                                modifier = Modifier.matchParentSize(), containerColor = bg, indicatorColor = c.accent,
                                 containerShape = RoundedCornerShape(shape),
                             )
                             else Ico(if (k == 2) Ic.Waveform else Ic.ArrowUp, tint = ink, size = 20.dp)
@@ -327,7 +327,7 @@ fun ComposerHost(
                 contentAlignment = Alignment.Center,
             ) {
                 if (stoppingCompact) androidx.compose.material3.ContainedLoadingIndicator(
-                    modifier = Modifier.matchParentSize(), containerColor = bg, indicatorColor = ink,
+                    modifier = Modifier.matchParentSize(), containerColor = bg, indicatorColor = c.accent,
                     containerShape = RoundedCornerShape(stopShape),
                 ) else Ico(if (voice) Ic.Waveform else Ic.ArrowUp, tint = ink, size = 20.dp)
             }
@@ -412,7 +412,7 @@ fun ComposerHost(
                     transitionSpec = { (androidx.compose.animation.fadeIn(tween(90)) + androidx.compose.animation.scaleIn(tween(120), 0.6f)) togetherWith androidx.compose.animation.fadeOut(tween(60)) },
                 ) { k ->
                     if (k == 1) androidx.compose.material3.ContainedLoadingIndicator(
-                        modifier = Modifier.matchParentSize(), containerColor = sendBg, indicatorColor = ink,
+                        modifier = Modifier.matchParentSize(), containerColor = sendBg, indicatorColor = c.accent,
                         containerShape = Oc.pill,
                     ) else Ico(if (k == 2) Ic.Waveform else Ic.ArrowUp, tint = ink, size = 20.dp)
                 }
@@ -519,7 +519,7 @@ private fun AttachmentChip(a: Attachment, number: Int?, onRemove: () -> Unit) {
     val c = Oc.c
     Box {
         if (a.isImage) {
-            AsyncImage(a.uri, null, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh))
+            AsyncImage(a.uri, if (a.name.isBlank()) "Attached image" else a.name, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh))
         } else {
             Row(Modifier.height(72.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Ico(Ic.File, tint = c.textDim, size = 24.dp); Spacer(Modifier.width(8.dp))
@@ -527,9 +527,14 @@ private fun AttachmentChip(a: Attachment, number: Int?, onRemove: () -> Unit) {
             }
         }
         Box(
-            Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp).clip(CircleShape).background(c.bg.copy(alpha = .85f)).clickable(onClick = onRemove),
-            contentAlignment = Alignment.Center,
-        ) { Ico(Ic.Close, tint = c.text, size = 14.dp) }
+            Modifier.align(Alignment.TopEnd).size(48.dp)
+                .clickable(onClickLabel = "Remove attachment", onClick = onRemove),
+        ) {
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp).clip(CircleShape).background(c.bg.copy(alpha = .85f)),
+                contentAlignment = Alignment.Center,
+            ) { Ico(Ic.Close, tint = c.text, size = 14.dp) }
+        }
         // the same number the agent is told
         if (number != null) Box(
             Modifier.align(Alignment.TopStart).padding(4.dp).size(22.dp).clip(CircleShape).background(c.text),
@@ -870,7 +875,7 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
         }
         if (prefs.megaEnabled) Box(Modifier.padding(bottom = 14.dp)) {
             SettingsGroup {
-                SettingsRow("Mega search", subtitle = "Beta · searches the web for a long time", trailing = { if (prefs.megaArmed) Ico(Ic.Check, tint = c.link, size = 24.dp) }, onClick = { prefs.megaArmed = true; onDismiss() })
+                SettingsRow("Deep research", subtitle = "Beta · searches the web for a long time", trailing = { if (prefs.megaArmed) Ico(Ic.Check, tint = c.link, size = 24.dp) }, onClick = { prefs.megaArmed = true; onDismiss() })
             }
         }
         SettingsGroup {
@@ -894,7 +899,7 @@ fun TopModelPill(state: ComposerState) {
         Modifier.padding(start = 6.dp).height(40.dp).widthIn(max = 220.dp).clip(CircleShape).background(c.surfaceHigh).tap(scale = 0.97f) { state.showModel = true }.padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Txt(if (prefs.megaEnabled && prefs.megaArmed) "Mega search" else name, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+        Txt(if (prefs.megaEnabled && prefs.megaArmed) "Deep research" else name, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
         if (prefs.variant.isNotBlank() && !(prefs.megaEnabled && prefs.megaArmed)) { Spacer(Modifier.width(5.dp)); Txt(prefs.variant.replaceFirstChar { it.uppercase() }, size = 15.sp, color = c.textDim, maxLines = 1) }
         Spacer(Modifier.width(4.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp)
     }

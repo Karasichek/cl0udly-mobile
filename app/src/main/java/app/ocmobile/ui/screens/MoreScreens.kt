@@ -176,6 +176,7 @@ fun ServerScreen(nav: Nav) {
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
                 SettingsRow("Start with the app", icon = Ic.Zap, trailing = { OcSwitch(prefs.autoStartServer) { prefs.autoStartServer = it } })
+                SettingsRow(".env", subtitle = "Keys and variables for OpenCode and commands", icon = Ic.Key, onClick = { nav.push(app.ocmobile.ui.Route.EnvEditor) })
                 SettingsRow("Keep CPU awake while running", icon = Ic.Server, trailing = { OcSwitch(prefs.keepAwake) { prefs.keepAwake = it } })
                 SettingsRow("Compatibility mode", subtitle = "PROOT_NO_SECCOMP — try if crashes happen on your phone", icon = Ic.Shield, trailing = { OcSwitch(prefs.noSeccomp) { prefs.noSeccomp = it } })
                 // Android 12+ kills "extra" child processes of apps (phantom process killer), and proot has many
@@ -209,12 +210,6 @@ fun ServerScreen(nav: Nav) {
                 })
                 SettingsRow("Reset environment", subtitle = "Deletes Ubuntu and everything inside it", icon = Ic.Trash, titleColor = c.danger, onClick = { reset = true })
             }
-            Txt(
-                "Android 12+ may kill background child processes. If the server dies when the screen is off, run once from a computer:\n" +
-                    "adb shell device_config put activity_manager max_phantom_processes 2147483647\n" +
-                    "adb shell settings put global settings_enable_monitor_phantom_procs false",
-                size = 13.sp, color = c.textDim, modifier = Modifier.padding(20.dp), lineHeight = 19.sp, family = Oc.mono,
-            )
         }
     }
 

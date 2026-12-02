@@ -67,7 +67,6 @@ import app.ocmobile.runtime.RuntimeState
 import app.ocmobile.ui.components.Spinner
 import app.ocmobile.ui.components.Ico
 import app.ocmobile.ui.components.Txt
-import app.ocmobile.ui.screens.CapabilitiesScreen
 import app.ocmobile.ui.screens.OcSettingsScreen
 import app.ocmobile.ui.screens.AppearanceScreen
 import app.ocmobile.ui.screens.AboutScreen
@@ -362,7 +361,6 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.ConfigEditor -> ConfigEditorScreen(nav)
         Route.EnvEditor -> EnvEditorScreen(nav)
         Route.About -> AboutScreen(nav)
-        Route.Capabilities -> CapabilitiesScreen(nav)
         Route.OcSettings -> OcSettingsScreen(nav)
         Route.Themes -> ThemesScreen(nav)
         Route.Appearance -> AppearanceScreen(nav)

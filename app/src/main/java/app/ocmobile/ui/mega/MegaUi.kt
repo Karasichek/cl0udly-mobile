@@ -321,7 +321,7 @@ fun MegaConsentHost(nav: Nav) {
         onDismissRequest = { d.complete(false) },
         containerColor = c.surface,
         shape = Oc.round(28.dp),
-        title = { Txt("Before the first Mega search", size = 20.sp, weight = FontWeight.Medium) },
+        title = { Txt("Before the first Deep research", size = 20.sp, weight = FontWeight.Medium) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf(
@@ -355,7 +355,7 @@ fun MegaSettingsScreen(nav: Nav) {
     val p = Graph.prefs
     var modelPick by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().screenBackdrop("MegaSettings")) {
-        TopBar("Mega search", left = { IconBtn(Ic.Back, { nav.pop() }) })
+        TopBar("Deep research", left = { IconBtn(Ic.Back, { nav.pop() }) })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
             Txt(
                 "A long web search: the model opens site after site until it has an answer or reaches your limits. The chat shows the planet and a card for each page, and you can steer it while it works. Beta.",

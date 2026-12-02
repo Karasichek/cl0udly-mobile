@@ -63,7 +63,7 @@ fun imageBytes(url: String): ByteArray? = runCatching {
 @Composable
 fun ImageThumb(url: String, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
     AsyncImage(
-        model = imageModel(url), contentDescription = null, contentScale = ContentScale.Crop,
+        model = imageModel(url), contentDescription = "Image, tap to open", contentScale = ContentScale.Crop,
         modifier = modifier.size(size).clip(Oc.round(14.dp)).background(Color(0x22888888)).clickable(onClick = onClick),
     )
 }

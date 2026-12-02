@@ -375,7 +375,7 @@ private fun ZoomImage(f: File) {
             .transformable(t, canPan = { scale > 1f })
             .graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y },
         contentAlignment = Alignment.Center,
-    ) { AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+    ) { AsyncImage(f, "Image ${f.name}", Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
 }
 
 /**
