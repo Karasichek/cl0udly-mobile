@@ -81,13 +81,13 @@ The script starts OpenCode on the local network and generates a connection passw
 |---|---|---|
 | <img src="docs/screenshots/personal-assistant-light.png" width="240" alt="Personal assistant in the light theme"> | <img src="docs/screenshots/talk-anything-dark.png" width="240" alt="Chat screen in the dark theme"> | <img src="docs/screenshots/can-do-anything-dark.png" width="240" alt="Agent response in the dark theme"> |
 
-| GitHub integration | Customize the interface | Deep research |
+| Customize the interface | GitHub integration | Deep research |
 |---|---|---|
-| <img src="docs/screenshots/github-light.png" width="240" alt="GitHub integration screen"> | <img src="docs/screenshots/customizable-light.png" width="240" alt="Appearance customization screen"> | <img src="docs/screenshots/deep-research-light.png" width="240" alt="Deep research screen"> |
+| <img src="docs/screenshots/customizable-light.png" width="240" alt="Appearance customization screen"> | <img src="docs/screenshots/github-light.png" width="240" alt="GitHub integration screen"> | <img src="docs/screenshots/deep-research-light.png" width="240" alt="Deep research screen"> |
 
-| Projects | Parallel agents | Phone tools |
+| Projects | Subagent settings (Russian) | Phone tools |
 |---|---|---|
-| <img src="docs/screenshots/projects-dark.png" width="240" alt="Projects screen"> | <img src="docs/screenshots/subagents-light.png" width="240" alt="Parallel subagents screen"> | <img src="docs/screenshots/phone-tools.png" width="240" alt="Phone tools screen"> |
+| <img src="docs/screenshots/projects-dark.png" width="240" alt="Projects screen"> | <img src="docs/screenshots/subagents-settings-ru.jpg" width="240" alt="Subagent settings screen in Russian"> | <img src="docs/screenshots/phone-tools.png" width="240" alt="Phone tools screen"> |
 
 ## Build and test
 
