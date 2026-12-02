@@ -52,9 +52,21 @@ Updates arrive inside the app. This is a release candidate — please report bug
 
 ## Screenshots
 
-| Home | Agent steps | Memory |
+| Your personal assistant! (light theme) | Talk about anything (dark theme) | Can do anything! (dark theme) |
 |---|---|---|
-| <img src="docs/screenshots/cloud-home.png" width="240" alt="Home"> | <img src="docs/screenshots/cloud-steps.png" width="240" alt="Agent steps"> | <img src="docs/screenshots/memory.png" width="240" alt="Memory"> |
+| <img src="docs/screenshots/personal-assistant-light.png" width="240" alt="Your personal assistant! (light theme)"> | <img src="docs/screenshots/talk-anything-dark.png" width="240" alt="Talk about anything (dark theme)"> | <img src="docs/screenshots/can-do-anything-dark.png" width="240" alt="Can do anything! (dark theme)"> |
+
+| Also uses you GitHub (light theme) | Absolutely Customizable (light theme) | Deep Research (light theme) |
+|---|---|---|
+| <img src="docs/screenshots/github-light.png" width="240" alt="Also uses you GitHub (light theme)"> | <img src="docs/screenshots/customizable-light.png" width="240" alt="Absolutely Customizable (light theme)"> | <img src="docs/screenshots/deep-research-light.png" width="240" alt="Deep Research (light theme)"> |
+
+| Projects (dark theme) | Subagents (light theme) | Thimblerig (dark theme) |
+|---|---|---|
+| <img src="docs/screenshots/projects-dark.png" width="240" alt="Projects (dark theme)"> | <img src="docs/screenshots/subagents-light.png" width="240" alt="Subagents (light theme)"> | <img src="docs/screenshots/thimblerig-dark.png" width="240" alt="Thimblerig (dark theme)"> |
+
+| Play with it! (dark theme) |
+|---|
+| <img src="docs/screenshots/play-with-it-dark.png" width="240" alt="Play with it! (dark theme)"> |
 
 ## How it works
 
