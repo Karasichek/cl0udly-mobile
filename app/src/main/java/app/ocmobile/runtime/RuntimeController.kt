@@ -215,6 +215,20 @@ class RuntimeController(
         var failures = 0
         var windowStart = System.currentTimeMillis()
         while (isActive && !stopRequested) {
+            // After an app update the previous server can still be alive on the same port. Adopt it
+            // instead of spawning a second proot, which would exit with code 1 and restart forever.
+            val existing = runCatching { localHealthVersion() }.getOrNull()
+            if (existing != null) {
+                process = null
+                state.value = RuntimeState.Running(existing)
+                prefs.opencodeVersion = existing
+                logLine("Attached to the server already running on port ${prefs.serverPort}")
+                while (isActive && !stopRequested) {
+                    delay(15_000)
+                    if (runCatching { localHealthVersion() }.getOrNull() == null) break
+                }
+                if (stopRequested) break
+            }
             state.value = RuntimeState.Starting
             val cmd = proot.build(
                 listOf(OC_BIN, "serve", "--hostname", "127.0.0.1", "--port", prefs.serverPort),

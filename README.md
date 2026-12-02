@@ -8,7 +8,7 @@
 <h3>Your own OpenCode server, right in your phone.</h3>
 
 <p>
-<a href="https://github.com/Karasichek/cl0udly-mobile/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/release-dark.svg"><img alt="release v0.0.3-rc-3" src="docs/badges/release-light.svg" height="32"></picture></a>
+<a href="https://github.com/Karasichek/cl0udly-mobile/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/release-dark.svg"><img alt="release v0.0.3-rc-4" src="docs/badges/release-light.svg" height="32"></picture></a>
 <a href="https://github.com/Karasichek/cl0udly-mobile/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/downloads-dark.svg"><img alt="downloads" src="docs/badges/downloads-light.svg" height="32"></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/android-dark.svg"><img alt="Android 8+" src="docs/badges/android-light.svg" height="32"></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/license-dark.svg"><img alt="MIT license" src="docs/badges/license-light.svg" height="32"></picture></a>
@@ -30,7 +30,7 @@
 
 cl0udly unpacks Ubuntu 24.04 in proot (no root), starts `opencode serve` on `127.0.0.1` and gives it a mobile UI. You don't need a computer — but you can pair one and run OpenCode there instead.
 
-Latest: **v0.0.3-rc-3** · Android 8+ · arm64. The armv7 build has no proot and only connects to a computer. Unofficial client.
+Latest: **v0.0.3-rc-4** · Android 8+ · arm64. The armv7 build has no proot and only connects to a computer. Unofficial client.
 
 ## Install
 
