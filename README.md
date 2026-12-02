@@ -20,11 +20,6 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/opencode-dark.svg"><img alt="OpenCode 1.19.4" src="docs/badges/opencode-light.svg" height="32"></picture>
 </p>
 
-<p>
-<a href="https://github.com/Karasichek/cl0udly-mobile/releases/latest"><b>Download APK</b></a> ·
-<a href="https://github.com/Karasichek/cl0udly-mobile/issues"><b>Issues</b></a> ·
-<a href="https://github.com/Karasichek/cl0udly-mobile/releases"><b>Releases</b></a>
-</p>
 
 </div>
 
