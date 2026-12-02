@@ -77,15 +77,15 @@ The script starts OpenCode on the local network and generates a connection passw
 
 ## Screenshots
 
-| Personal assistant (light) | Chat (dark) | Agent output (dark) |
+| Personal assistant | Chat | Agent output |
 |---|---|---|
 | <img src="docs/screenshots/personal-assistant-light.png" width="240" alt="Personal assistant in the light theme"> | <img src="docs/screenshots/talk-anything-dark.png" width="240" alt="Chat screen in the dark theme"> | <img src="docs/screenshots/can-do-anything-dark.png" width="240" alt="Agent response in the dark theme"> |
 
-| Customize the interface | GitHub integration | Deep research |
+| Customisable | Can use GitHub | Deep research |
 |---|---|---|
 | <img src="docs/screenshots/customizable-light.png" width="240" alt="Appearance customization screen"> | <img src="docs/screenshots/github-light.png" width="240" alt="GitHub integration screen"> | <img src="docs/screenshots/deep-research-light.png" width="240" alt="Deep research screen"> |
 
-| Projects | Subagent settings (Russian) | Phone tools |
+| Projects | Subagent settings | Phone tools |
 |---|---|---|
 | <img src="docs/screenshots/projects-dark.png" width="240" alt="Projects screen"> | <img src="docs/screenshots/subagents-settings-ru.jpg" width="240" alt="Subagent settings screen in Russian"> | <img src="docs/screenshots/phone-tools.png" width="240" alt="Phone tools screen"> |
 
