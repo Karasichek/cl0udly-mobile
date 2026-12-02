@@ -336,14 +336,18 @@ fun ComposerHost(
             if (Oc.claudeLike) {
                 IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, bg = c.surfaceHigh)
                 Spacer(Modifier.width(8.dp))
-                Row(
-                    Modifier.widthIn(max = 230.dp).height(40.dp).clip(Oc.pill).background(c.surfaceHigh)
-                        .tap(scale = 0.97f) { haptic(); state.showModel = true }.padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Txt(modelName, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                    if (prefs.variant.isNotBlank()) { Spacer(Modifier.width(6.dp)); Txt(prefs.variant.replaceFirstChar { it.uppercase() }, size = 15.sp, color = c.textDim, maxLines = 1) }
+                // the chip takes only the room left: a long model name is cut short, it never squeezes mic and send
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f, fill = false).widthIn(max = 230.dp).height(40.dp).clip(Oc.pill).background(c.surfaceHigh)
+                            .tap(scale = 0.97f) { haptic(); state.showModel = true }.padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Txt(modelName, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                        if (prefs.variant.isNotBlank()) { Spacer(Modifier.width(6.dp)); Txt(prefs.variant.replaceFirstChar { it.uppercase() }, size = 15.sp, color = c.textDim, maxLines = 1) }
+                    }
                 }
+                Spacer(Modifier.width(8.dp))
             } else {
                 val providerName = providers.firstOrNull { it.id == prefs.providerId }?.name.orEmpty()
                 IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 36.dp)
@@ -375,7 +379,6 @@ fun ComposerHost(
                     }
                 }
             }
-            if (Oc.claudeLike) Spacer(Modifier.weight(1f))
             // the mic is always at hand: add by voice to what's typed and send even while the agent works
             HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, c.surfaceHigh, c.textDim)
             Spacer(Modifier.width(8.dp))

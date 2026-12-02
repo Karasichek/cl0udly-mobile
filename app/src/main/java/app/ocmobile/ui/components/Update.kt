@@ -196,6 +196,10 @@ private fun WhatsNewHost() {
 /** What each version brought, said simply. The newest goes on top; add a line per feature when it lands. */
 object WhatsNew {
     val notes: Map<String, List<String>> = mapOf(
+        "0.0.2 beta-5" to listOf(
+            "Signing in to OpenCode no longer drops you back to the start on Xiaomi and other phones",
+            "A long model name no longer shrinks the send button",
+        ),
         "0.0.2 beta-4" to listOf(
             "Go limits come from opencode.ai: the same percents as the console",
             "Sending is smooth: no jumps with text or pictures, the reply types out evenly",
