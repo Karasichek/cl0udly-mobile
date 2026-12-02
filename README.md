@@ -1,83 +1,123 @@
 <div align="center">
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
   <img alt="cl0udly mobile — OpenCode on Android" src="docs/banner-light.svg" width="100%">
 </picture>
-
-<h3>Your own OpenCode server, right in your phone.</h3>
-
+<h3>Your own OpenCode server, right on your phone.</h3>
+<p>Run OpenCode locally on Android — no root or computer required — or use your phone as a client for a server on your computer.</p>
 <p>
-<a href="https://github.com/Karasichek/cl0udly-mobile/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/release-dark.svg"><img alt="release v0.0.3-rc-4" src="docs/badges/release-light.svg" height="32"></picture></a>
-<a href="https://github.com/Karasichek/cl0udly-mobile/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/downloads-dark.svg"><img alt="downloads" src="docs/badges/downloads-light.svg" height="32"></picture></a>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/android-dark.svg"><img alt="Android 8+" src="docs/badges/android-light.svg" height="32"></picture>
+<a href="https://github.com/Karasichek/cl0udly-mobile/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/release-dark.svg"><img alt="Latest release" src="docs/badges/release-light.svg" height="32"></picture></a>
+<a href="https://github.com/Karasichek/cl0udly-mobile/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/downloads-dark.svg"><img alt="Downloads" src="docs/badges/downloads-light.svg" height="32"></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/android-dark.svg"><img alt="Android 8 or newer" src="docs/badges/android-light.svg" height="32"></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/license-dark.svg"><img alt="MIT license" src="docs/badges/license-light.svg" height="32"></picture></a>
 </p>
-
 <p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/kotlin-dark.svg"><img alt="Kotlin 2.4" src="docs/badges/kotlin-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/kotlin-dark.svg"><img alt="Kotlin" src="docs/badges/kotlin-light.svg" height="32"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/compose-dark.svg"><img alt="Jetpack Compose" src="docs/badges/compose-light.svg" height="32"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/opencode-dark.svg"><img alt="OpenCode 1.19.4" src="docs/badges/opencode-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/opencode-dark.svg"><img alt="OpenCode" src="docs/badges/opencode-light.svg" height="32"></picture>
 </p>
-
-
 </div>
 
-cl0udly unpacks Ubuntu 24.04 in proot (no root), starts `opencode serve` on `127.0.0.1` and gives it a mobile UI. You don't need a computer — but you can pair one and run OpenCode there instead.
+cl0udly is an unofficial Android client and host for [OpenCode](https://opencode.ai/). On a supported 64-bit phone, it installs an Ubuntu 24.04 environment in [proot](https://github.com/termux/proot) and runs `opencode serve` locally. Prefer using your computer? Pair it with a computer running OpenCode and use the same mobile interface remotely.
 
-Latest: **v0.0.3-rc-4** · Android 8+ · arm64. The armv7 build has no proot and only connects to a computer. Unofficial client.
+> **Release candidate:** cl0udly is still in active development. Please report bugs and suggestions in [GitHub Issues](https://github.com/Karasichek/cl0udly-mobile/issues).
+
+## Contents
+
+- [Install](#install)
+- [Choose how to run OpenCode](#choose-how-to-run-opencode)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Build and test](#build-and-test)
+- [Project documentation](#project-documentation)
+- [Limitations and security](#limitations-and-security)
+- [License](#license)
 
 ## Install
 
-1. Download the APK from [Releases](https://github.com/Karasichek/cl0udly-mobile/releases) and install it. Android will ask to allow installs from this source.
-2. On first launch the app downloads Ubuntu Base and OpenCode, so you need internet and free space.
-3. Pick a model. The free Zen models share a limit counted by the OpenCode service; the app offers other free options when it runs out.
+1. Download the APK for your device from [GitHub Releases](https://github.com/Karasichek/cl0udly-mobile/releases/latest).
+2. Install the APK. If Android asks, allow installation from the source you used to download it.
+3. Open cl0udly and follow the setup prompts. The first local setup downloads Ubuntu and OpenCode, so keep an internet connection and allow enough free storage.
+4. Sign in to a provider or configure a model, then start a chat.
 
-Updates arrive inside the app. This is a release candidate — please report bugs in [Issues](https://github.com/Karasichek/cl0udly-mobile/issues).
+The regular APK is for **arm64-v8a** phones and supports local OpenCode. Android **8.0 (API 26) or newer** is required. An **armv7** build is also published for older 32-bit devices, but it can only connect to OpenCode running on another device; it cannot host the local runtime.
 
-## What it can do
+## Choose how to run OpenCode
 
-- **Agents:** a team of OpenCode subagents running in parallel, with live steps, terminal output and per-file keep/undo after a task.
-- **Skills and GitHub:** `/` picks a skill from a `SKILL.md` folder; sign in with a device code and the agent can clone, commit, push and open pull requests as you.
-- **Phone tools:** an MCP server lets the agent send notifications, set reminders, use the clipboard, take photos, share files and open live previews. Every tool can be switched off.
-- **Memory and usage:** facts live in markdown under `/root/memory`; a ring shows the 5-hour, weekly and monthly limits and what fills the context window.
-- **Looks:** the default cl0udly look has pixel clouds and a small cloud mascot; other looks include Claude, Desktop and Terminal. The app icon can follow the look.
-- **Your computer:** Remote devices → Add device → Scan QR code. On the computer run `curl -fsSL https://raw.githubusercontent.com/Karasichek/cl0udly-mobile/main/tools/connect-qr.sh | sh`; both devices must be on the same network.
-- **Backup:** Settings → Backup & move saves chats, sign-ins, memory, skills, projects and settings in one file.
+### Run locally on your phone
+
+Use the arm64 APK. cl0udly downloads Ubuntu Base and the pinned OpenCode runtime on first launch, then manages the local server for you. No root access or separate terminal app is required.
+
+### Connect to a computer
+
+This mode is useful when you want to use a computer's existing OpenCode setup or when your phone cannot run the local runtime.
+
+1. Put the phone and computer on the same trusted local network.
+2. On the computer, run:
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/Karasichek/cl0udly-mobile/main/tools/connect-qr.sh | sh
+   ```
+
+3. In cl0udly, open **Remote devices → Add device → Scan QR code** and scan the code shown in the computer's terminal.
+4. Keep the script running while connected. Press **Ctrl+C** in the terminal when you are done.
+
+The script starts OpenCode on the local network and generates a connection password for that run. Use it only on a network you trust. If the phone cannot connect, check that both devices are on the same network and that the computer's firewall allows the server port. You can also add a device manually using the address and password printed by the script.
+
+## Features
+
+- **A full OpenCode chat on mobile:** browse projects and sessions, follow live agent output, and work with files from your phone.
+- **Agents and research:** run subagents in parallel, inspect their steps and terminal output, and review file changes with per-file keep or undo. Research tools are also available for supported workflows.
+- **Providers and models:** use OpenCode's provider integrations, sign in where supported, and configure custom OpenAI- or Anthropic-compatible endpoints. Available models, credentials, pricing and usage limits depend on the provider.
+- **Phone tools:** let the agent use supported phone capabilities such as notifications, reminders, clipboard, location, camera, downloads and links. Phone tools can be managed in the app's settings.
+- **Memory and usage:** keep assistant memory in Markdown and review token, cost and provider-usage information where available.
+- **Projects and previews:** organize work by project and preview supported local project files in the app.
+- **Backup and move:** export chats, sign-ins, memory, skills, projects and settings into an archive. Treat the archive as sensitive because it can contain authentication data.
+- **Personalize the interface:** choose the cl0udly cloud-and-mascot theme or other available looks, and match the launcher icon to the selected look.
 
 ## Screenshots
 
-| Your personal assistant! (light theme) | Talk about anything (dark theme) | Can do anything! (dark theme) |
+| Personal assistant (light) | Chat (dark) | Agent output (dark) |
 |---|---|---|
-| <img src="docs/screenshots/personal-assistant-light.png" width="240" alt="Your personal assistant! (light theme)"> | <img src="docs/screenshots/talk-anything-dark.png" width="240" alt="Talk about anything (dark theme)"> | <img src="docs/screenshots/can-do-anything-dark.png" width="240" alt="Can do anything! (dark theme)"> |
+| <img src="docs/screenshots/personal-assistant-light.png" width="240" alt="Personal assistant in the light theme"> | <img src="docs/screenshots/talk-anything-dark.png" width="240" alt="Chat screen in the dark theme"> | <img src="docs/screenshots/can-do-anything-dark.png" width="240" alt="Agent response in the dark theme"> |
 
-| Also uses you GitHub (light theme) | Absolutely Customizable (light theme) | Deep Research (light theme) |
+| GitHub integration | Customize the interface | Deep research |
 |---|---|---|
-| <img src="docs/screenshots/github-light.png" width="240" alt="Also uses you GitHub (light theme)"> | <img src="docs/screenshots/customizable-light.png" width="240" alt="Absolutely Customizable (light theme)"> | <img src="docs/screenshots/deep-research-light.png" width="240" alt="Deep Research (light theme)"> |
+| <img src="docs/screenshots/github-light.png" width="240" alt="GitHub integration screen"> | <img src="docs/screenshots/customizable-light.png" width="240" alt="Appearance customization screen"> | <img src="docs/screenshots/deep-research-light.png" width="240" alt="Deep research screen"> |
 
-| Projects (dark theme) | Subagents (light theme) | Thimblerig (dark theme) |
+| Projects | Parallel agents | Phone tools |
 |---|---|---|
-| <img src="docs/screenshots/projects-dark.png" width="240" alt="Projects (dark theme)"> | <img src="docs/screenshots/subagents-light.png" width="240" alt="Subagents (light theme)"> | <img src="docs/screenshots/thimblerig-dark.png" width="240" alt="Thimblerig (dark theme)"> |
+| <img src="docs/screenshots/projects-dark.png" width="240" alt="Projects screen"> | <img src="docs/screenshots/subagents-light.png" width="240" alt="Parallel subagents screen"> | <img src="docs/screenshots/phone-tools.png" width="240" alt="Phone tools screen"> |
 
-| Play with it! (dark theme) |
-|---|
-| <img src="docs/screenshots/play-with-it-dark.png" width="240" alt="Play with it! (dark theme)"> |
+## Build and test
 
-## How it works
+To build cl0udly locally, you need **JDK 21** and **Android SDK Platform 37.1**.
 
-- `runtime/` downloads the rootfs and OpenCode and runs them through proot (from Termux). A foreground service keeps the server alive. OpenCode is pinned to 1.19.4.
-- `api/` is a REST and SSE client for OpenCode 1.x; `data/` holds chat state, models, usage, memory, skills, backup, updates and the phone MCP server.
-- `ui/` contains the Compose screens and looks. `tools/connect-qr.sh` starts OpenCode on a computer and prints the QR code.
-- `targetSdk` is 28 on purpose: newer SDKs forbid running binaries from the app's data directory, which proot needs.
+```sh
+# Run the JVM unit tests
+./gradlew :app:testDebugUnitTest
 
-## Build
-
-```
+# Build a debug APK
 ./gradlew :app:assembleDebug
 ```
 
-JDK 21 is required. GitHub Actions builds and publishes release APKs when a `v*` tag is pushed. Architecture, runtime internals, API notes and release details are in [docs/DEVELOPERS.md](docs/DEVELOPERS.md); tags and prerelease rules are in [docs/VERSIONING.md](docs/VERSIONING.md).
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions runs the tests on pushes and pull requests to `main`, and builds release APKs for version tags. See the [developer guide](docs/DEVELOPERS.md) for release builds, architecture details and runtime notes.
+
+## Project documentation
+
+- [Developer guide](docs/DEVELOPERS.md) — build requirements, source layout, runtime, API and testing.
+- [Versioning and releases](docs/VERSIONING.md) — tag format, release stages and release checklist.
+- [Release notes](docs/releases/) — changes included in each published version.
+
+## Limitations and security
+
+- Local execution is **arm64-only**. The armv7 APK is a remote client, not a local runtime.
+- OpenCode is pinned to **1.19.4** because the app's API client targets that version.
+- `targetSdk` is intentionally **28**: the local proot runtime needs to execute binaries from app storage. The APK is distributed outside Google Play.
+- cl0udly is an **unofficial** OpenCode client and is not affiliated with the OpenCode developers.
+- Remote pairing uses a server exposed on your local network. Only pair over a network you trust, and stop the connection script when finished.
+- Keep backup archives private; they may include sign-in and other account data.
 
 ## License
 
-The app's own code is MIT (see `LICENSE`). OpenCode mobile is an unofficial client, not affiliated with the OpenCode developers. It includes proot and libtalloc from Termux (GPL-2.0 / LGPL-3.0) and downloads Ubuntu Base 24.04 and OpenCode on first launch. Fonts: Google Sans Flex, Onest, Source Serif 4, Unbounded and JetBrains Mono, all SIL OFL 1.1.
+The app's own code is licensed under the [MIT License](LICENSE). The app also includes proot and libtalloc from Termux (GPL-2.0 / LGPL-3.0), downloads Ubuntu Base 24.04 and OpenCode during local setup, and bundles fonts licensed under SIL OFL 1.1: Google Sans Flex, Onest, Source Serif 4, Unbounded and JetBrains Mono.
