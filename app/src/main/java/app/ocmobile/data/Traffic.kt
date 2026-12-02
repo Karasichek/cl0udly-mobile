@@ -52,7 +52,7 @@ object Traffic {
         if (!access) return Report(empty, empty, access = false, available = false)
 
         val mgr = try {
-            (ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)?.networkStatsManager
+            ctx.getSystemService(Context.NETWORK_STATS_SERVICE) as? NetworkStatsManager
         } catch (_: Throwable) { null } ?: return Report(empty, empty, access = true, available = false)
 
         val now = System.currentTimeMillis()
