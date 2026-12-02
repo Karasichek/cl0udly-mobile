@@ -137,25 +137,23 @@ object Oc {
 
     /** The current look (palettes, fonts, message style). */
     val look: Look @Composable @ReadOnlyComposable get() = Looks.of(Graph.prefs.edition)
+    /** cl0udly in the new design (paper and ink); false in cl0udly classic and in the other looks. */
+    val almost: Boolean @Composable @ReadOnlyComposable get() = Graph.prefs.edition == "cloud" && Graph.prefs.cloudStyle != "classic"
     /** The Claude frame: every look except Terminal and Desktop. */
     val claudeLike: Boolean @Composable @ReadOnlyComposable get() = Looks.of(Graph.prefs.edition).frame == "claude"
 
     val heading: FontFamily
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
             "terminal" -> FontFamily.Monospace
-            "desktop", "chatgpt", "kimi", "cloud", "cards", "messenger" -> InterFamily
-            "hairline" -> UnboundedFamily
-            "notebook" -> SerifDisplay
+            "desktop", "chatgpt", "kimi", "cloud" -> InterFamily
             else -> if (Graph.prefs.fontStyle == "default") SerifDisplay else FontFamily.Default
         }
     val body: FontFamily
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
             "terminal" -> FontFamily.Monospace
-            "notebook" -> SerifFamily
-            "messenger" -> FontFamily.Default
             else -> if (Graph.prefs.fontStyle == "default" || Graph.prefs.edition != "claude") InterFamily else FontFamily.Default
         }
-    /** Reply font: the one picked in settings, else serif in Claude and Notebook. */
+    /** Reply font: the one picked in settings, else serif in Claude. */
     val reply: FontFamily
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.replyFont) {
             "sans" -> InterFamily
@@ -168,14 +166,13 @@ object Oc {
     private val lookReply: FontFamily
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
             "claude" -> if (Graph.prefs.fontStyle == "default") SerifFamily else FontFamily.Default
-            "notebook" -> SerifFamily
             else -> body
         }
-    /** Small labels: mono in Hairline. */
+    /** Small labels. */
     val label: FontFamily
-        @Composable @ReadOnlyComposable get() = if (Graph.prefs.edition == "hairline") JetBrainsMono else body
+        @Composable @ReadOnlyComposable get() = body
     val mono: FontFamily
-        @Composable @ReadOnlyComposable get() = if (Graph.prefs.edition == "terminal" || Graph.prefs.codeFont == "mono") (if (Graph.prefs.edition == "hairline") JetBrainsMono else FontFamily.Monospace) else Oc.body
+        @Composable @ReadOnlyComposable get() = if (Graph.prefs.edition == "terminal" || Graph.prefs.codeFont == "mono") FontFamily.Monospace else Oc.body
 
     /** Corner radius: soft for Claude, restrained for desktop, square for terminal; new looks use their own multiplier. */
     @Composable @ReadOnlyComposable
@@ -185,7 +182,7 @@ object Oc {
         else -> Looks.of(Graph.prefs.edition).let { l -> RoundedCornerShape((r * l.radius).let { x -> l.radiusMax?.let { x.coerceAtMost(it.dp) } ?: x }) }
     }
 
-    /** Pills and round buttons: rectangles in terminal, rounded rectangles in desktop and hairline. */
+    /** Pills and round buttons: rectangles in terminal, rounded rectangles in desktop. */
     val pill: Shape
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
             "terminal" -> RoundedCornerShape(0.dp)

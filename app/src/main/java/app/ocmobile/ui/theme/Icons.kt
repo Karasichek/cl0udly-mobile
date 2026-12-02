@@ -43,6 +43,7 @@ object Ic {
 
     val Menu by lazy { icon("menu", "M4 7h16", "M4 12h11", "M4 17h7") }
     val Palette by lazy { icon("palette", "M12 21a9 9 0 1 1 9-9c0 2-1.6 3-3.5 3H16a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 21z", "M7.5 11.5h.01", "M10 7.5h.01", "M14.5 7.5h.01") }
+    val Sections by lazy { icon("sections", "M5 3h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M5 13h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z") }
     val Chart by lazy { icon("chart", "M5 20v-6", "M12 20V5", "M19 20v-10") }
     val Close by lazy { icon("close", "M18 6L6 18", "M6 6l12 12") }
     val Plus by lazy { icon("plus", "M12 5v14", "M5 12h14") }

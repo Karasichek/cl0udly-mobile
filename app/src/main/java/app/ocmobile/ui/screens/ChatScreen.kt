@@ -420,6 +420,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                         }
                                     },
                                     if (Chapters.of(id).none { ch -> chat.messages.any { it.id == ch.messageId } }) null else MenuItem("Chapters", Ic.Menu) { showChapters = true },
+                                    MenuItem(if (Graph.prefs.replyCards) "Replies without sections" else "Split replies into sections", Ic.Sections) { Graph.prefs.replyCards = !Graph.prefs.replyCards },
                                     MenuItem("Timeline", Ic.Clock) { showTimeline = true },
                                     if (Graph.devices.isRemote || chat.directory.isNullOrBlank()) null else MenuItem("Git", Ic.Branch) { showGit = true },
                                     MenuItem("Changes", Ic.Diff) { showDiff = true },
@@ -585,8 +586,13 @@ private fun Appear(animate: Boolean, modifier: Modifier = Modifier, content: @Co
     // with animations off a new message is simply there
     val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
     val p = remember { Animatable(if (animate && motion) 0f else 1f) }
-    LaunchedEffect(Unit) { if (animate && motion) p.animateTo(1f, tween(130, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
-    Box(modifier.graphicsLayer { alpha = p.value; translationY = (1f - p.value) * 36f }) { content() }
+    LaunchedEffect(Unit) { if (animate && motion) p.animateTo(1f, tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    // a sent message rises a little from the input and settles; alpha runs ahead so it never looks half there
+    Box(modifier.graphicsLayer {
+        val k = p.value
+        alpha = (k * 1.6f).coerceAtMost(1f); translationY = (1f - k) * 16.dp.toPx()
+        scaleX = 0.97f + 0.03f * k; scaleY = scaleX; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 1f)
+    }) { content() }
 }
 
 @Composable

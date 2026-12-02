@@ -229,15 +229,13 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
 
     val shape: Shape = when (look) {
         "terminal" -> RectangleShape
-        "hairline" -> RoundedCornerShape(2.dp)
-        "notebook" -> RoundedCornerShape(6.dp)
         "desktop" -> RoundedCornerShape(12.dp)
-        "messenger" -> RoundedCornerShape(14.dp)
         "chatgpt" -> RoundedCornerShape(24.dp)
-        "kimi", "cloud" -> RoundedCornerShape(32.dp)
+        "kimi", "cloud" -> RoundedCornerShape(if (Oc.almost) 20.dp else 32.dp)
         else -> RoundedCornerShape(20.dp)
     }
-    val bg = when (look) { "terminal", "hairline", "notebook" -> c.bg; "chatgpt", "kimi", "cloud" -> c.surfaceHigh; "cards" -> Color.Transparent; else -> c.surface }
+    // new cl0udly design: a paper sheet with a 1px line, like the settings groups
+    val bg = when { Oc.almost -> c.surface; look == "terminal" -> c.bg; look == "chatgpt" || look == "kimi" || look == "cloud" -> c.surfaceHigh; else -> c.surface }
     val border = look !in setOf("chatgpt", "messenger", "cards")
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {

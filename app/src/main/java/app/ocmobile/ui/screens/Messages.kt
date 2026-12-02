@@ -6,6 +6,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +66,7 @@ import app.ocmobile.ui.components.Markdown
 import app.ocmobile.ui.components.OcTextField
 import app.ocmobile.ui.components.SmallButton
 import app.ocmobile.ui.components.longPress
+import app.ocmobile.ui.components.tap
 import app.ocmobile.ui.components.longPressAnchored
 import app.ocmobile.ui.components.anchorTo
 import app.ocmobile.ui.components.Spinner
@@ -265,13 +268,15 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         val busyNow = Graph.chats.statuses.collectAsState().value.containsKey(info.sessionID)
         val running = last && info.time.completed == null && busyNow
         segments.forEachIndexed { si, seg ->
-            if (seg.size > 1 || (seg.size == 1 && isStep(seg[0]))) { StepsTimeline(seg, running && si == segments.lastIndex, onImage); return@forEachIndexed }
+          // a piece that turns up while the reply runs fades in, instead of popping into place and shoving the rest
+          androidx.compose.runtime.key(seg[0].id) { SoftIn(running) {
+            if (seg.size > 1 || (seg.size == 1 && isStep(seg[0]))) { StepsTimeline(seg, running && si == segments.lastIndex, onImage); return@SoftIn }
             val p = seg[0]
             when (p.type) {
                 "text" -> if (p.text.isNotBlank()) androidx.compose.runtime.key(p.id) {
                     // while it's typed, the block grows smoothly instead of jumping a line at a time; also in the last
                     // reply after it ends, since the typing finishes a moment later than the reply
-                    androidx.compose.foundation.text.selection.SelectionContainer(if (running || last) Modifier.animateContentSize(androidx.compose.animation.core.spring(stiffness = 600f)) else Modifier) { Markdown(smoothText(p.text, running)) }
+                    androidx.compose.foundation.text.selection.SelectionContainer(if (running || last) Modifier.animateContentSize(androidx.compose.animation.core.spring(stiffness = 600f)) else Modifier) { Markdown(smoothText(p.text, running), cards = Graph.prefs.replyCards) }
                 }
                 "reasoning" -> if (p.text.isNotBlank()) ReasoningBlock(p)
                 "tool" -> ToolCard(p, onImage)
@@ -282,6 +287,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
                 "compaction" -> InfoLine(Ic.Sparkle, "Context compacted")
                 "retry" -> InfoLine(Ic.Refresh, "Retrying…")
             }
+          } }
         }
         val outFiles = remember(parts.size, parts.lastOrNull()?.text?.length, info.time.completed) {
             app.ocmobile.ui.components.OutFiles.find(parts.filter { it.type == "text" }.joinToString("\n") { it.text } + "\n" + app.ocmobile.ui.components.OutFiles.written(parts.map { it.raw }))
@@ -413,6 +419,15 @@ private fun ReasoningBlock(p: Part) {
 }
 
 // ---------- steps ----------
+
+/** Fades its content in once, over 160 ms, when it first shows up while a reply is running. */
+@Composable
+private fun SoftIn(animate: Boolean, content: @Composable () -> Unit) {
+    val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
+    val a = remember { androidx.compose.animation.core.Animatable(if (animate && motion) 0f else 1f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (a.value < 1f) a.animateTo(1f, androidx.compose.animation.core.tween(160)) }
+    Box(Modifier.graphicsLayer { alpha = a.value }) { content() }
+}
 
 /** A step is a thought or a tool call (except questions and todo lists: those are shown separately). */
 private fun isStep(p: Part): Boolean = when (p.type) {
@@ -614,58 +629,80 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
     fun next() { if (page < q.questions.lastIndex) page++ else submit() }
     fun skip() { done(); Graph.scope.launch { runCatching { Graph.api.rejectQuestion(q.id, directory) } } }
     val typed = custom[page].value.isNotBlank()
+    val (dict, startDict) = app.ocmobile.ui.components.rememberDictation()
+    fun takeDictation() { val t = dict.finish(); if (t.isNotBlank()) custom[page].value = listOf(custom[page].value.trim(), t).filter { it.isNotEmpty() }.joinToString(" ") }
+    var writing by remember(q.id) { mutableStateOf(false) }
 
+    // like the Claude app: a big question, numbered answers with their hints under them, then "Something else", a mic and Skip
     Column(
-        Modifier.padding(horizontal = 12.dp).fillMaxWidth().heightIn(max = screenH * 0.7f)
-            .clip(Oc.round(22.dp)).background(c.surface).border(1.dp, c.border, Oc.round(22.dp)),
+        Modifier.padding(horizontal = 14.dp).fillMaxWidth().heightIn(max = screenH * 0.7f)
+            .clip(Oc.round(30.dp)).background(c.surface).border(1.dp, c.border, Oc.round(30.dp)),
     ) {
-        Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 6.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f).padding(top = 10.dp, bottom = 6.dp)) {
                 if (q.questions.size > 1 || item.header.isNotBlank()) Txt(
-                    listOfNotNull(item.header.takeIf { it.isNotBlank() }, if (q.questions.size > 1) "${page + 1} of ${q.questions.size}" else null).joinToString(" · "),
-                    size = 13.sp, color = c.textDim,
+                    listOfNotNull(item.header.takeIf { it.isNotBlank() }, if (q.questions.size > 1) "${page + 1} of ${q.questions.size}" else null).joinToString(", "),
+                    Modifier.padding(bottom = 4.dp), size = 14.sp, color = c.textDim,
                 )
-                Txt(item.question, size = 16.sp, lineHeight = 22.sp)
+                Txt(item.question, size = 20.sp, weight = FontWeight.SemiBold, lineHeight = 27.sp)
             }
-            IconBtn(Ic.Close, { skip() }, size = 44.dp, iconSize = 20.dp, tint = c.textDim)
+            IconBtn(Ic.Close, { skip() }, size = 48.dp, iconSize = 22.dp, tint = c.textDim)
         }
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(top = 6.dp)) {
             item.options.forEachIndexed { i, o ->
                 val sel = o.label in picked[page]
+                val box by androidx.compose.animation.animateColorAsState(if (sel) c.text else c.surfaceHigh, androidx.compose.animation.core.tween(120), label = "qBox")
                 Row(
-                    Modifier.fillMaxWidth().clip(Oc.round(10.dp)).clickable {
+                    Modifier.fillMaxWidth().clip(Oc.round(12.dp)).tap(scale = 0.985f) {
                         if (item.multiple) { if (sel) picked[page].remove(o.label) else picked[page].add(o.label) }
                         else { picked[page].clear(); picked[page].add(o.label); if (!typed) next() }
-                    }.padding(vertical = 10.dp),
+                    }.padding(vertical = 13.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(30.dp).clip(Oc.round(8.dp)).background(if (sel) c.text else c.surfaceHigh), contentAlignment = Alignment.Center) {
-                        if (sel && item.multiple) Ico(Ic.Check, tint = c.bg, size = 16.dp) else Txt("${i + 1}", size = 14.sp, color = if (sel) c.bg else c.textDim)
+                    Box(Modifier.size(40.dp).clip(Oc.round(10.dp)).background(box), contentAlignment = Alignment.Center) {
+                        if (sel && item.multiple) Ico(Ic.Check, tint = c.bg, size = 18.dp) else Txt("${i + 1}", size = 17.sp, color = if (sel) c.bg else c.textDim, raw = true)
                     }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Txt(o.label, size = 16.sp)
-                        if (o.description.isNotBlank()) Txt(o.description, size = 13.sp, color = c.textDim, lineHeight = 18.sp)
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Txt(o.label, size = 18.sp, lineHeight = 24.sp, raw = true)
+                        if (o.description.isNotBlank()) Txt(o.description, size = 15.sp, color = c.textDim, lineHeight = 20.sp, raw = true)
                     }
                 }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
+                if (i < item.options.lastIndex || item.custom) Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
             }
         }
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        // the answer line lights up while you write in it, the way Claude's does
+        val lineBg by androidx.compose.animation.animateColorAsState(if (writing || dict.active) c.surfaceHigh else c.surface, androidx.compose.animation.core.tween(140), label = "qLine")
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 10.dp, top = 4.dp).clip(Oc.round(24.dp)).background(lineBg)
+                .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             if (item.custom) {
-                Box(Modifier.size(30.dp).clip(Oc.round(8.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(Ic.Edit, tint = c.textDim, size = 16.dp) }
-                Spacer(Modifier.width(14.dp))
+                Box(Modifier.size(40.dp).clip(Oc.round(10.dp)).background(if (writing) c.surface else c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(Ic.Edit, tint = c.textDim, size = 18.dp) }
+                Spacer(Modifier.width(16.dp))
+                val live = dict.active
                 androidx.compose.foundation.text.BasicTextField(
                     custom[page].value, { custom[page].value = it },
-                    textStyle = androidx.compose.ui.text.TextStyle(color = c.text, fontSize = 16.sp, fontFamily = Oc.body),
-                    cursorBrush = androidx.compose.ui.graphics.SolidColor(c.text),
-                    modifier = Modifier.weight(1f),
-                    decorationBox = { inner -> Box { if (custom[page].value.isEmpty()) Txt("Something else", size = 16.sp, color = c.textDim); inner() } },
+                    textStyle = androidx.compose.ui.text.TextStyle(color = c.text, fontSize = 18.sp, fontFamily = Oc.body),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(c.text), maxLines = 4,
+                    modifier = Modifier.weight(1f).onFocusChanged { writing = it.isFocused },
+                    decorationBox = { inner -> Box { if (custom[page].value.isEmpty()) Txt(if (live) dict.text.ifBlank { "Listening…" } else "Something else", size = 18.sp, color = c.textDim, maxLines = 2); inner() } },
                 )
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    Modifier.size(52.dp).clip(CircleShape).background(if (dict.active) c.text else c.surfaceHigh).tap { if (dict.active) takeDictation() else startDict() },
+                    contentAlignment = Alignment.Center,
+                ) { Ico(if (dict.active) Ic.Check else Ic.Mic, tint = if (dict.active) c.bg else c.textDim, size = 22.dp) }
             } else Spacer(Modifier.weight(1f))
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
             val ready = typed || (item.multiple && picked[page].isNotEmpty())
-            SmallButton(if (ready) (if (page < q.questions.lastIndex) "Next" else "Send") else "Skip", { if (ready) next() else skip() }, filled = ready)
+            val fill by androidx.compose.animation.animateColorAsState(if (ready) c.text else c.surface.copy(alpha = 0f), androidx.compose.animation.core.tween(120), label = "qBtn")
+            Box(
+                Modifier.height(52.dp).clip(Oc.pill).background(fill).then(if (ready) Modifier else Modifier.border(1.dp, c.textDim.copy(alpha = 0.5f), Oc.pill))
+                    .tap { if (ready) next() else skip() }.padding(horizontal = 22.dp),
+                contentAlignment = Alignment.Center,
+            ) { Txt(if (ready) (if (page < q.questions.lastIndex) "Next" else "Send") else "Skip", size = 17.sp, weight = FontWeight.SemiBold, color = if (ready) c.bg else c.text) }
         }
     }
 }

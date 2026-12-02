@@ -210,7 +210,7 @@ private fun Shell(rt: RuntimeState) {
         gesturesEnabled = drawer.isOpen || (drawerSwipe(nav.current) && !app.ocmobile.ui.components.MascotGrab.held),
         drawerContent = {
             ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(DRAWER_WIDTH)) {
-                DrawerContent(nav) { scope.launch { drawer.close() } }
+                DrawerContent(nav, shown = drawer.targetValue == DrawerValue.Open) { scope.launch { drawer.close() } }
             }
         },
     ) {
@@ -246,6 +246,8 @@ private fun Shell(rt: RuntimeState) {
                           .drawWithContent { drawContent(); drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.22f * (1f - k))) },
                   ) { ScreenFrame { RouteContent(prev, nav, open) } }
               }
+              val almost = app.ocmobile.ui.theme.Oc.almost
+              val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
               AnimatedContent(
                   modifier = Modifier.graphicsLayer { translationX = back.value },
                   targetState = nav.current,
@@ -259,6 +261,9 @@ private fun Shell(rt: RuntimeState) {
                               (slideOutHorizontally(tween(210)) { -it / 4 } + fadeOut(tween(160, delayMillis = 50)))
                           nav.direction < 0 -> (slideInHorizontally(tween(200, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) { -it / 4 } + fadeIn(tween(150))) togetherWith
                               (slideOutHorizontally(tween(200)) { it / 5 } + fadeOut(tween(110)))
+                          // the new cl0udly design: from the side menu the screen just rises 12dp as it shows, nothing scales
+                          almost -> (fadeIn(tween(150)) + androidx.compose.animation.slideInVertically(tween(150, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) { rise }) togetherWith
+                              fadeOut(tween(100))
                           // from the side menu (chat → settings and back): the new screen rises a little out of
                           // the old one as it fades in, the old one fades and grows slightly away
                           else -> (fadeIn(tween(160)) + androidx.compose.animation.scaleIn(tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing), initialScale = 0.95f) +
@@ -276,7 +281,7 @@ private fun Shell(rt: RuntimeState) {
                           else -> 0f
                       }
                   }
-                  Box(Modifier.fillMaxSize().drawWithContent { drawContent(); if (dim > 0f) drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = dim)) }) {
+                  Box(Modifier.fillMaxSize().drawWithContent { drawContent(); if (dim > 0f) drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (almost) dim * 0.4f else dim)) }) {
                       ScreenFrame { RouteContent(r, nav, open) }
                   }
               }

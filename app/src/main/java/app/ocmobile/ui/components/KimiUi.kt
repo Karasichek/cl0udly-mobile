@@ -102,7 +102,8 @@ fun KimiModelPill(onClick: () -> Unit) {
     val providers by Graph.catalog.providers.collectAsState()
     val name = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Model" }
     Row(
-        Modifier.padding(start = 8.dp).height(48.dp).widthIn(max = 196.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f))
+        Modifier.padding(start = 8.dp).height(48.dp).widthIn(max = 196.dp).clip(CircleShape)
+            .background(if (Oc.almost) androidx.compose.ui.graphics.Color.Transparent else c.surfaceHigh.copy(alpha = 0.7f))
             .border(1.dp, c.border, CircleShape).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -222,10 +223,18 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
     var page by remember { mutableStateOf("main") }
+    // a short choice (reasoning level, mode) opens right in the panel as a sheet from below, like in Kimi
+    var drop by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val agents by Graph.catalog.agents.collectAsState()
     LaunchedEffect(Unit) { if (agents.isEmpty()) runCatching { Graph.catalog.refresh() } }
     val current = Graph.catalog.model(prefs.providerId, prefs.modelId)
+    val agentList = agents.filter { it.mode != "subagent" && !it.hidden }.map { it.name to it.description }
+        .ifEmpty { listOf("build" to "Makes changes and runs commands", "plan" to "Reads and plans, doesn't change files") }
+    fun pickAgent(name: String) {
+        prefs.agent = name
+        scope.launch { runCatching { Graph.api.patchConfig(kotlinx.serialization.json.buildJsonObject { put("default_agent", kotlinx.serialization.json.JsonPrimitive(name)) }) } }
+    }
     val enter = remember { Animatable(0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, tween(220, easing = FastOutSlowInEasing)) }
     val featured = remember(providers, prefs.recentModels, prefs.providerId, prefs.modelId) {
@@ -293,7 +302,9 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                     }
                                 }
                             }
-                            else -> Column(Modifier.heightIn(max = 600.dp).verticalScroll(rememberScrollState())) {
+                            else -> Box {
+                            val dim by androidx.compose.animation.core.animateFloatAsState(if (drop != null) 0.35f else 1f, tween(160), label = "dim")
+                            Column(Modifier.heightIn(max = 600.dp).graphicsLayer { alpha = dim }.verticalScroll(rememberScrollState())) {
                                 if (featured.isEmpty()) Txt("No connected providers yet.", Modifier.padding(24.dp), color = c.textDim)
                                 featured.forEach { (pid, m) ->
                                     val sel = !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id
@@ -316,8 +327,44 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                 KimiDivider()
                                 KimiNavRow("Sub-agents", teamLabel()) { page = "team" }; KimiDivider()
                                 if (current != null && current.variantNames.isNotEmpty())
-                                    KimiNavRow("Reasoning level", prefs.variant.ifBlank { "Standard" }.replaceFirstChar { it.uppercase() }) { page = "effort" }
-                                KimiNavRow("Mode", prefs.agent.replaceFirstChar { it.uppercase() }) { page = "agent" }
+                                    KimiNavRow("Reasoning level", prefs.variant.ifBlank { "Standard" }.replaceFirstChar { it.uppercase() }) { drop = "effort" }
+                                KimiNavRow("Mode", prefs.agent.replaceFirstChar { it.uppercase() }) { drop = "agent" }
+                            }
+                            // a tap on the dimmed list closes the choice
+                            if (drop != null) Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null) { drop = null })
+                            var shownDrop by remember { mutableStateOf("effort") }
+                            drop?.let { shownDrop = it }
+                            androidx.compose.animation.AnimatedVisibility(
+                                drop != null, Modifier.align(Alignment.BottomCenter),
+                                enter = androidx.compose.animation.slideInVertically(tween(180, easing = FastOutSlowInEasing)) { it / 3 } + androidx.compose.animation.fadeIn(tween(140)),
+                                exit = androidx.compose.animation.slideOutVertically(tween(140)) { it / 3 } + androidx.compose.animation.fadeOut(tween(100)),
+                            ) {
+                                val effort = shownDrop == "effort"
+                                Column(
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.surfaceHigh)
+                                        .border(1.dp, c.border, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                                        .clickable(remember { MutableInteractionSource() }, null) {}.padding(bottom = 6.dp),
+                                ) {
+                                    // the same row, now open: a tap folds it back
+                                    Row(
+                                        Modifier.fillMaxWidth().tap(scale = 1f) { drop = null }.padding(horizontal = 28.dp, vertical = 18.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Txt(if (effort) "Reasoning level" else "Mode", Modifier.weight(1f), size = 17.sp, weight = FontWeight.Medium, maxLines = 1)
+                                        Txt(if (effort) prefs.variant.ifBlank { "Standard" }.replaceFirstChar { it.uppercase() } else prefs.agent.replaceFirstChar { it.uppercase() }, size = 17.sp, color = c.textDim, maxLines = 1)
+                                        Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 20.dp)
+                                    }
+                                    KimiDivider()
+                                    if (effort) {
+                                        KimiPanelRow("Standard", "Let the model decide", prefs.variant.isBlank()) { prefs.variant = ""; drop = null }
+                                        current?.variantNames.orEmpty().forEach { n ->
+                                            KimiPanelRow(n.replaceFirstChar { it.uppercase() }, if (n == "high" || n == "max") "Thinks longer, answers slower" else null, prefs.variant == n) { prefs.variant = n; drop = null }
+                                        }
+                                    } else agentList.forEach { (name, desc) ->
+                                        KimiPanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) { pickAgent(name); drop = null }
+                                    }
+                                }
+                            }
                             }
                         }
                     }
@@ -419,6 +466,8 @@ fun KimiAddPanel(
     onPhotos: () -> Unit,
     onFiles: () -> Unit,
     onVoice: (() -> Unit)?,
+    /** Opened from the + menu's More: what that menu already has (attach, Connectors, Skills) isn't repeated. */
+    fromMenu: Boolean = false,
 ) {
     val c = Oc.c
     val prefs = Graph.prefs
@@ -473,20 +522,23 @@ fun KimiAddPanel(
                                 }
                             }
                             else -> {
-                                // what to attach: three round buttons, like the input's own
-                                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    AddTile("Camera", Ic.Camera, Modifier.weight(1f)) { go(onCamera) }
-                                    AddTile("Photos", Ic.Image, Modifier.weight(1f)) { go(onPhotos) }
-                                    AddTile("Files", Ic.FileUp, Modifier.weight(1f)) { go(onFiles) }
+                                // what to attach: three round buttons, like the input's own (the + menu already has them)
+                                if (!fromMenu) {
+                                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        AddTile("Camera", Ic.Camera, Modifier.weight(1f)) { go(onCamera) }
+                                        AddTile("Photos", Ic.Image, Modifier.weight(1f)) { go(onPhotos) }
+                                        AddTile("Files", Ic.FileUp, Modifier.weight(1f)) { go(onFiles) }
+                                    }
+                                    KimiDivider()
                                 }
-                                KimiDivider()
+                                // no Agent and Plan mode rows: build and plan switch from the top of the chat
                                 KimiNavRow("Permission", permLabel[prefs.permissionMode]) { page = "perm" }
-                                KimiNavRow("Agent", prefs.agent.replaceFirstChar { it.uppercase() }) { page = "agent" }
-                                KimiToggleRow("Plan mode", prefs.agent == "plan") { prefs.agent = if (it) "plan" else "build" }
                                 KimiDivider()
                                 KimiNavRow("Sub-agents", teamLabel()) { go { nav.push(Route.Team) } }
-                                KimiNavRow("Connectors", null) { go { nav.push(Route.Connectors) } }
-                                KimiNavRow("Skills", null) { go { nav.push(Route.Skills) } }
+                                if (!fromMenu) {
+                                    KimiNavRow("Connectors", null) { go { nav.push(Route.Connectors) } }
+                                    KimiNavRow("Skills", null) { go { nav.push(Route.Skills) } }
+                                }
                                 KimiNavRow("Scheduled", null) { go { nav.root(Route.Scheduled) } }
                                 KimiNavRow("Devices", null) { go { nav.push(Route.Code) } }
                                 if (onVoice != null) KimiNavRow("Call", null) { go(onVoice) }

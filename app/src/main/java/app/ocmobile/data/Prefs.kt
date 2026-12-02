@@ -45,6 +45,7 @@ class Prefs(ctx: Context) {
     var drawerSections by str("drawer_sections", "scheduled,devices,projects,artifacts,memory,mascot,settings")
     var drawerRecent by str("drawer_recent", "12")
     var drawerByDay by bool("drawer_by_day", true)
+    var replyCards by bool("reply_cards", true)           // a reply split into cards at its headings, like in Claude
     var drawerPinned by bool("drawer_pinned", true)
     var drawerChatIcons by bool("drawer_chat_icons", true)
     var drawerHelpers by bool("drawer_helpers", true)
@@ -72,6 +73,8 @@ class Prefs(ctx: Context) {
     // Appearance
     var recentModels by str("recent_models", "")      // provider/model, comma-separated, most recent first
     var edition by str("edition", "cloud")           // claude | terminal | desktop
+    /** cl0udly's design: "new" (paper and ink, flat) or "classic" (night sky and pixel clouds). */
+    var cloudStyle by str("cloud_style", "new")
     var colorMode by str("color_mode", "system")      // system | light | dark
     /** Dark theme on pure black, for OLED screens. */
     var amoled by bool("amoled", false)
@@ -180,6 +183,7 @@ class Prefs(ctx: Context) {
     var githubLogin by str("github_login", "")           // GitHub sign-in inside the environment (gh holds the token)
     var githubName by str("github_name", "")
     var githubAvatar by str("github_avatar", "")
+    var designOffered by bool("design_offered", false)   // the update card offered the new design once
     var seenVersion by str("seen_version", "")         // the version whose "what's new" was shown
     var onboarded by bool("onboarded", false)          // first launch done
     var scheduledJson by str("scheduled", "[]")

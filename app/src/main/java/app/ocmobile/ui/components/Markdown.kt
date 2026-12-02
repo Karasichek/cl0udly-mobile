@@ -20,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -45,7 +47,7 @@ import app.ocmobile.ui.theme.OcColors
 private sealed interface Block {
     data class Para(val text: String) : Block
     data class Head(val level: Int, val text: String) : Block
-    data class Code(val lang: String, val code: String) : Block
+    data class Code(val lang: String, val code: String, val closed: Boolean = true) : Block
     data class Item(val marker: String, val indent: Int, val text: String) : Block
     data class Quote(val text: String) : Block
     data class Table(val rows: List<List<String>>) : Block
@@ -73,7 +75,7 @@ private fun parseBlocks(src: String): List<Block> {
             val code = StringBuilder()
             i++
             while (i < lines.size && !lines[i].trimStart().startsWith(marker)) { code.appendLine(lines[i]); i++ }
-            out += Block.Code(fence.groupValues[2], code.toString().trimEnd('\n'))
+            out += Block.Code(fence.groupValues[2], code.toString().trimEnd('\n'), closed = i < lines.size)
             i++
             continue
         }
@@ -219,36 +221,74 @@ private fun MdText(
 val LocalChatText = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 @Composable
-fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph.prefs.fontStyle == "default") {
+fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph.prefs.fontStyle == "default", cards: Boolean = false) {
     val c = Oc.c
     val mono = Oc.mono
     val blocks = remember(text) { parseBlocks(text) }
     val chat = LocalChatText.current
     // Claude: serif (unless turned off); Terminal and Desktop use their edition's font
     val family = Oc.reply
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        blocks.forEach { b ->
-            when (b) {
-                is Block.Para -> MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text, fontSize = 18.sp, lineHeight = (if (chat) 30.sp else 28.sp) * Oc.lineK, fontFamily = family)
-                is Block.Head -> MdText(
-                    remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text,
-                    fontSize = when (b.level) { 1 -> if (chat) 26.sp else 24.sp; 2 -> if (chat) 23.sp else 21.sp; else -> if (chat) 20.sp else 18.sp }, fontWeight = FontWeight.SemiBold, fontFamily = family,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-                is Block.Code -> if (b.lang.equals("plot", true)) PlotBlock(b.code) else CodeBlock(b.code, b.lang)
-                is Block.Item -> Row(Modifier.padding(start = (b.indent * 18).dp)) {
-                    Text(if (b.marker[0].isDigit()) b.marker else "•", color = c.text, fontSize = 18.sp, fontFamily = family, modifier = Modifier.width(26.dp))
-                    MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text, fontSize = 18.sp, lineHeight = (if (chat) 30.sp else 27.sp) * Oc.lineK, fontFamily = family, modifier = Modifier.weight(1f))
-                }
-                is Block.Quote -> Row(Modifier.fillMaxWidth()) {
-                    Box(Modifier.width(3.dp).height(24.dp).background(c.border))
-                    Spacer(Modifier.width(12.dp))
-                    MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.textDim, fontSize = 18.sp, lineHeight = 27.sp * Oc.lineK, fontFamily = family)
-                }
-                is Block.Table -> TableBlock(b.rows)
-                Block.Rule -> Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
+    if (cards && blocks.any { it is Block.Head }) {
+        // like in Claude: what comes before the first heading stays plain, each heading starts a card of its own
+        val sections = remember(blocks) { sections(blocks) }
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            sections.forEachIndexed { i, sec ->
+                val boxed = sec.first() is Block.Head
+                Column(
+                    (if (boxed) Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).border(1.dp, c.border, RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 16.dp) else Modifier.fillMaxWidth())
+                        .then(if (i == sections.lastIndex) Modifier.animateContentSize(androidx.compose.animation.core.tween(160)) else Modifier),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) { sec.forEachIndexed { j, b -> MdBlock(b, chat, family, mono, headTop = !(boxed && j == 0)) } }
             }
         }
+        return
+    }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        blocks.forEach { b -> MdBlock(b, chat, family, mono) }
+    }
+}
+
+/** A heading starts a new section; a rule only ends one (it is not drawn between cards). */
+private fun sections(blocks: List<Block>): List<List<Block>> {
+    val out = ArrayList<MutableList<Block>>()
+    blocks.forEach { b ->
+        when {
+            b is Block.Head -> out += mutableListOf<Block>(b)
+            b == Block.Rule -> out += mutableListOf<Block>()
+            out.isEmpty() -> out += mutableListOf(b)
+            else -> out.last() += b
+        }
+    }
+    return out.filter { it.isNotEmpty() }
+}
+
+@Composable
+private fun MdBlock(b: Block, chat: Boolean, family: androidx.compose.ui.text.font.FontFamily, mono: androidx.compose.ui.text.font.FontFamily, headTop: Boolean = true) {
+    val c = Oc.c
+    when (b) {
+        is Block.Para -> MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text, fontSize = 18.sp, lineHeight = (if (chat) 30.sp else 28.sp) * Oc.lineK, fontFamily = family)
+        is Block.Head -> MdText(
+            remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text,
+            fontSize = when (b.level) { 1 -> if (chat) 26.sp else 24.sp; 2 -> if (chat) 23.sp else 21.sp; else -> if (chat) 20.sp else 18.sp }, fontWeight = FontWeight.SemiBold, fontFamily = family,
+            modifier = Modifier.padding(top = if (headTop) 6.dp else 0.dp),
+        )
+        is Block.Code -> when (b.lang.lowercase()) {
+            "plot" -> PlotBlock(b.code)
+            "chart" -> ChartBlock(b.code, b.closed)
+            "svg" -> SvgBlock(b.code, b.closed && b.code.contains("</svg>"))
+            else -> CodeBlock(b.code, b.lang)
+        }
+        is Block.Item -> Row(Modifier.padding(start = (b.indent * 18).dp)) {
+            Text(if (b.marker[0].isDigit()) b.marker else "•", color = c.text, fontSize = 18.sp, fontFamily = family, modifier = Modifier.width(26.dp))
+            MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.text, fontSize = 18.sp, lineHeight = (if (chat) 30.sp else 27.sp) * Oc.lineK, fontFamily = family, modifier = Modifier.weight(1f))
+        }
+        is Block.Quote -> Row(Modifier.fillMaxWidth()) {
+            Box(Modifier.width(3.dp).height(24.dp).background(c.border))
+            Spacer(Modifier.width(12.dp))
+            MdText(remember(b.text, c) { buildAnnotatedString { inline(b.text, c, mono) } }, color = c.textDim, fontSize = 18.sp, lineHeight = 27.sp * Oc.lineK, fontFamily = family)
+        }
+        is Block.Table -> TableBlock(b.rows)
+        Block.Rule -> Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
     }
 }
 

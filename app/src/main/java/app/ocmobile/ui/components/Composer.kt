@@ -42,6 +42,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -196,7 +200,11 @@ fun ComposerHost(
     }
     // the field folds back into one line only when it's empty: any draft or attachment keeps it open when the keyboard goes away
     val longDraft = state.text.isNotEmpty() || state.attachments.isNotEmpty()
-    val cloudEdge by animateColorAsState(if (focused) c.textDim.copy(alpha = 0.6f) else c.border, tween(120), label = "edge")
+    // new design: the frame turns ink while typing, like the fields on the almost site
+    val almost = Oc.almost
+    val kb = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val fieldFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val cloudEdge by animateColorAsState(if (focused) (if (almost) c.text else c.textDim.copy(alpha = 0.6f)) else c.border, tween(120), label = "edge")
 
     Column(modifier) {
     SlashMenu(state, nav)
@@ -208,13 +216,10 @@ fun ComposerHost(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             .then(if (look == "cloud") Modifier else Modifier.animateContentSize(tween(140)))
             .clip(if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(30.dp))
-            .background(when { compact -> if (look == "claude") c.surface else c.surfaceHigh; look == "hairline" || look == "notebook" -> c.bg; else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
+            .background(when { compact -> if (look == "claude" || almost) c.surface else c.surfaceHigh; else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
             .then(
                 when {
                     dashed -> Modifier.dashedBorder(c.textDim, 30.dp)
-                    // Hairline: an empty 1px frame; Notebook: no frame, just a rule on top, like a line in a notebook
-                    look == "hairline" -> Modifier.border(1.dp, c.border, Oc.round(30.dp))
-                    look == "notebook" -> Modifier.drawBehind { drawRect(c.accent.copy(alpha = 0.55f), size = androidx.compose.ui.geometry.Size(size.width, 1.5.dp.toPx())) }
                     compact -> Modifier.border(1.dp, c.border, RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp))
                     Oc.terminal -> Modifier.drawBehind { drawRect(c.link, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
                     Oc.desktop -> Modifier.border(1.dp, c.border, Oc.round(30.dp))
@@ -247,18 +252,28 @@ fun ComposerHost(
                 micShown = true,
                 field = {
                     // grows line by line instead of jumping; past six lines it scrolls inside
-                    Box(Modifier.animateContentSize(tween(140)), contentAlignment = Alignment.CenterStart) {
-                        if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim, maxLines = 1)
+                    // the whole line takes the tap, not just the 24dp of text in it
+                    Box(Modifier.animateContentSize(tween(140)).heightIn(min = if (focused || longDraft) 0.dp else 40.dp).pointerInput(Unit) {
+                        detectTapGestures { fieldFocus.requestFocus(); kb?.show() }
+                    }, contentAlignment = Alignment.CenterStart) {
+                        if (state.text.isEmpty()) Txt(placeholder, size = 19.sp, color = c.textDim, maxLines = 1)
                         BasicTextField(
                             value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
-                            textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
+                            textStyle = TextStyle(color = c.text, fontSize = 19.sp, fontFamily = Oc.body),
                             cursorBrush = SolidColor(c.text), maxLines = if (focused || longDraft) 6 else 1,
-                            modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+                            modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
+                                // a tap on a field that kept its focus with the keyboard down brings the keyboard back
+                                .pointerInput(Unit) {
+                                    awaitEachGesture {
+                                        awaitFirstDown(pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                        if (waitForUpOrCancellation(androidx.compose.ui.input.pointer.PointerEventPass.Initial) != null) kb?.show()
+                                    }
+                                },
                         )
                     }
                 },
-                plus = { IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 44.dp, bg = c.text.copy(alpha = 0.08f)) },
-                mic = { HoldMic({ haptic(); startDict() }, { takeDictation() }, 44.dp, null, c.text) },
+                plus = { IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, iconSize = 22.dp, bg = c.text.copy(alpha = 0.08f)) },
+                mic = { HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, c.text.copy(alpha = 0.08f), c.text) },
                 send = {
                     val bg by animateColorAsState(if (ready) readyCol ?: c.text else if (voice) sendCol ?: c.border else c.border, tween(120), label = "sendBg")
                     val ink = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else c.text
@@ -267,7 +282,7 @@ fun ComposerHost(
                         androidx.compose.animation.core.rememberInfiniteTransition(label = "spin").animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(tween(1100, easing = androidx.compose.animation.core.LinearEasing)), label = "spinA")
                     else null
                     Box(
-                        Modifier.size(44.dp).clip(CircleShape).background(bg)
+                        Modifier.size(40.dp).clip(CircleShape).background(bg)
                             .drawBehind {
                                 val a = spin?.value ?: return@drawBehind
                                 val sw = 1.5.dp.toPx(); val inset = 4.dp.toPx()
@@ -318,14 +333,10 @@ fun ComposerHost(
                 // what's been said goes right into the input, like in Claude
                 Txt(listOf(state.text, dict.text).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Listening…" }, size = 17.sp, color = if (dict.text.isBlank()) c.textDim else c.text, maxLines = 8)
             } else {
-            if (state.text.isEmpty()) when (look) {
-                "hairline" -> Txt(placeholder.uppercase().removeSuffix("…") + " _", size = 13.sp, color = c.textDim, family = Oc.label, modifier = Modifier.padding(top = 2.dp))
-                "notebook" -> androidx.compose.material3.Text(placeholder, fontSize = 18.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
-                else -> Txt(placeholder, size = 17.sp, color = c.textDim)
-            }
+            if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim)
             BasicTextField(
                 value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
-                textStyle = TextStyle(color = c.text, fontSize = if (look == "notebook") 18.sp else 17.sp, fontFamily = if (look == "notebook") Oc.reply else Oc.body),
+                textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
                 cursorBrush = SolidColor(c.text), maxLines = 8,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -432,6 +443,7 @@ fun ComposerHost(
             onPhotos = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onFiles = { files.launch(arrayOf("*/*")) },
             onVoice = onVoice,
+            fromMenu = prefs.plusStyle == "popover" && !terminal,
         )
     } else if (state.showAdd) {
         AddSheet(
@@ -723,7 +735,7 @@ private fun CloudInput(
 ) {
     val c = Oc.c
     val t = androidx.compose.animation.core.animateFloatAsState(
-        if (expanded) 1f else 0f, tween(210, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "inputMorph",
+        if (expanded) 1f else 0f, tween(120, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "inputMorph",
     )
     val m = androidx.compose.animation.core.animateFloatAsState(if (micShown) 1f else 0f, tween(140), label = "micIn")
     // the price fades with the card and keeps its last text while it fades out
@@ -736,21 +748,25 @@ private fun CloudInput(
         val p = t.value
         fun lerp(a: Float, b: Float) = a + (b - a) * p
         val w = cons.maxWidth
-        val pad = 9.dp.toPx(); val btn = 44.dp.toPx()
+        // measured off the Claude app: 40dp buttons, 10dp from the edge on every side (so one line is 60dp and
+        // the ends are true half circles), text 15dp after "+", 14dp between mic and send
+        val pad = 10.dp.toPx(); val btn = 40.dp.toPx()
         val sendX = w - pad - btn
-        val micX = sendX - 4.dp.toPx() - btn
-        // one line: between plus and mic; card: across the top
-        val fieldX = lerp(pad + btn + 8.dp.toPx(), 20.dp.toPx())
-        val fieldW = lerp(micX - 8.dp.toPx() - (pad + btn + 8.dp.toPx()), w - 40.dp.toPx()).toInt().coerceAtLeast(0)
-        val f = fieldM.first().measure(androidx.compose.ui.unit.Constraints(minWidth = fieldW, maxWidth = fieldW, minHeight = 24.dp.roundToPx()))
+        val micX = sendX - 14.dp.toPx() - btn
+        // one line: between plus and mic; card: across the top, a little in from the buttons' edge
+        val lineX = pad + btn + 15.dp.toPx()
+        val fieldX = lerp(lineX, 16.dp.toPx())
+        val fieldW = lerp(micX - 10.dp.toPx() - lineX, w - 32.dp.toPx()).toInt().coerceAtLeast(0)
+        val f = fieldM.first().measure(androidx.compose.ui.unit.Constraints(minWidth = fieldW, maxWidth = fieldW))
         val lineH = btn + pad * 2
-        val rowY = 16.dp.toPx() + f.height + 6.dp.toPx()
+        val top = 18.dp.toPx()
+        val rowY = top + f.height + 14.dp.toPx()
         val h = lerp(maxOf(lineH, f.height + pad * 2), rowY + btn + pad)
         val btnY = lerp((h - btn) / 2f, rowY)
-        val fieldY = lerp((lineH - f.height) / 2f, 16.dp.toPx())
+        val fieldY = lerp((h - f.height) / 2f, top)
         val bc = androidx.compose.ui.unit.Constraints.fixed(btn.toInt(), btn.toInt())
         val pl = plusM.first().measure(bc); val mi = micM.first().measure(bc); val se = sendM.first().measure(bc)
-        val hintX = pad + btn + 12.dp.toPx()
+        val hintX = pad + btn + 15.dp.toPx()
         val hi = hintM.first().measure(androidx.compose.ui.unit.Constraints(maxWidth = (micX - 12.dp.toPx() - hintX).toInt().coerceAtLeast(0)))
         layout(w, h.toInt()) {
             f.place(fieldX.toInt(), fieldY.toInt())
