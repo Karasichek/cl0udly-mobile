@@ -15,6 +15,8 @@
   &nbsp;&nbsp;&nbsp;
   <a href="https://almost-apps.vercel.app/en/download/cl0udly"><b>Website</b></a>
   &nbsp;&nbsp;&nbsp;
+  <a href="https://almost-apps.vercel.app/en"><b>almost</b></a>
+  &nbsp;&nbsp;&nbsp;
   <a href="https://github.com/mistqkw/cl0udly-desktop"><b>Computer version</b></a>
   &nbsp;&nbsp;&nbsp;
   <a href="../../issues/new"><b>Report a bug</b></a>
@@ -43,6 +45,8 @@ cl0udly runs a full OpenCode server on your Android phone. It unpacks Ubuntu 24.
 </p>
 
 ## Download
+
+The project's site: [almost-apps.vercel.app/en/download/cl0udly](https://almost-apps.vercel.app/en/download/cl0udly). cl0udly is made by [almost](https://almost-apps.vercel.app/en), a small family of apps.
 
 | Where | What you get | File |
 |---|---|---|
@@ -119,4 +123,4 @@ The app's own code is MIT (see `LICENSE`).
 
 cl0udly is an unofficial client and is not affiliated with the OpenCode developers. "OpenCode" is the name of their project (MIT). The app includes proot and libtalloc from Termux (GPL-2.0 / LGPL-3.0), whose sources are in the Termux project, and downloads Ubuntu Base 24.04 and OpenCode on first launch; those keep their own licenses. Provider icons come from [@lobehub/icons](https://github.com/lobehub/lobe-icons) (MIT); the logos belong to their owners. Fonts: Inter, Source Serif 4, Red Hat Display and JetBrains Mono, all SIL OFL 1.1.
 
-<p align="center"><sub>made by <a href="https://almost-apps.vercel.app">almost</a></sub></p>
+<p align="center"><sub>made by <a href="https://almost-apps.vercel.app/en">almost</a></sub></p>
