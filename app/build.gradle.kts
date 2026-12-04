@@ -68,8 +68,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.coil.compose)
     implementation(libs.coil.network)
-    implementation(libs.gms.code.scanner)
-    implementation(libs.androidx.fragment)
+    implementation(libs.zxing.embedded)
 
     testImplementation(libs.junit)
 }

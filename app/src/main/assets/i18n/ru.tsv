@@ -1108,7 +1108,7 @@ Token budget	Бюджет токенов
 Tools	Инструменты
 Try in chat	Попробовать в чате
 Ubuntu, OpenCode and all projects under /root will be deleted. Sessions history is lost too.	Ubuntu, OpenCode и все проекты в /root будут удалены. История сессий тоже потеряется.
-Unofficial client. Bundles proot and libtalloc from the Termux packages (GPL-2.0 / LGPL-3.0) and downloads Ubuntu Base 24.04 and OpenCode (MIT) on first run.	Неофициальный клиент. Содержит proot и libtalloc из пакетов Termux (GPL-2.0 / LGPL-3.0) и скачивает Ubuntu Base 24.04 и OpenCode (MIT) при первом запуске.
+Unofficial client. Bundles proot (GPL-2.0), libtalloc (LGPL-3.0), libandroid-shmem (BSD-3-Clause) and fonts (SIL OFL 1.1); downloads Ubuntu Base 24.04 and OpenCode (MIT) on first run. Third-party notices are in the source repository.	Неофициальный клиент. Содержит proot (GPL-2.0), libtalloc (LGPL-3.0), libandroid-shmem (BSD-3-Clause) и шрифты (SIL OFL 1.1); скачивает Ubuntu Base 24.04 и OpenCode (MIT) при первом запуске. Уведомления о сторонних компонентах — в репозитории с исходниками.
 Update profile	Обновить профиль
 Usage limits for Go show up in the circle at the top of a chat.	Лимиты Go видны в кружке вверху чата.
 Voice	Голос

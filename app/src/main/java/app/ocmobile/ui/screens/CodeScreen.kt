@@ -254,21 +254,25 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
         Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Txt("Control OpenCode that runs on your computer. On it, run this — it starts OpenCode and shows a QR code:", size = 16.sp, color = c.textDim, lineHeight = 22.sp)
             Txt(QR_COMMAND, Modifier.clip(Oc.round(14.dp)).background(c.codeBg).padding(12.dp), size = 13.sp, family = Oc.mono)
-            // QR scanner from Play services; without it the code can be opened with the phone's camera
-            val ctx = androidx.compose.ui.platform.LocalContext.current
+            // ZXing scanner (no Google Play services); the phone's camera app can also open the link
+            val scan = androidx.activity.compose.rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { result ->
+                val text = result.contents
+                if (!text.isNullOrBlank()) {
+                    if (app.ocmobile.data.ConnectLink.offer(text)) onDismiss()
+                    else error = "That's not a cl0udly connection code"
+                }
+            }
             Box(
                 Modifier.fillMaxWidth().clip(Oc.pill).background(c.text).clickable {
                     error = null
-                    val opts = com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions.Builder()
-                        .setBarcodeFormats(com.google.mlkit.vision.barcode.common.Barcode.FORMAT_QR_CODE).build()
                     // a broken scanner must not take the app down: say so and leave the camera-app route
                     runCatching {
-                        com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(ctx, opts).startScan()
-                            .addOnSuccessListener { b ->
-                                if (app.ocmobile.data.ConnectLink.offer(b.rawValue.orEmpty())) onDismiss()
-                                else error = "That's not a cl0udly connection code"
-                            }
-                            .addOnFailureListener { error = "The scanner isn't available. Point your camera app at the code instead." }
+                        scan.launch(com.journeyapps.barcodescanner.ScanOptions().apply {
+                            setDesiredBarcodeFormats(com.journeyapps.barcodescanner.ScanOptions.QR_CODE)
+                            setPrompt("Point the camera at the cl0udly QR code")
+                            setBeepEnabled(false)
+                            setOrientationLocked(false)
+                        })
                     }.onFailure { error = "The scanner isn't available. Point your camera app at the code instead." }
                 }.padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,

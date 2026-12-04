@@ -108,6 +108,7 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. GitHub 
 - [Developer guide](docs/DEVELOPERS.md) — build requirements, source layout, runtime, API and testing.
 - [Versioning and releases](docs/VERSIONING.md) — tag format, release stages and release checklist.
 - [Release notes](docs/releases/) — changes included in each published version.
+- [Third-party notices](THIRD_PARTY_NOTICES.md) — bundled components and their licenses.
 
 ## Limitations and security
 
@@ -120,4 +121,4 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. GitHub 
 
 ## License
 
-The app's own code is licensed under the [MIT License](LICENSE). The app also includes proot and libtalloc from Termux (GPL-2.0 / LGPL-3.0), downloads Ubuntu Base 24.04 and OpenCode during local setup, and bundles fonts licensed under SIL OFL 1.1: Google Sans Flex, Onest, Source Serif 4, Unbounded and JetBrains Mono.
+The app's own code is licensed under the [MIT License](LICENSE). Bundled third-party components — PRoot (GPL-2.0-or-later), talloc (LGPL-3.0-or-later), libandroid-shmem (BSD-3-Clause), AndroidX/Compose/OkHttp/Coil (Apache-2.0), the bundled fonts (SIL OFL 1.1) and the CA bundle (MPL-2.0) — are listed with their license texts in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Ubuntu Base 24.04 and OpenCode (MIT) are downloaded at runtime, not redistributed.

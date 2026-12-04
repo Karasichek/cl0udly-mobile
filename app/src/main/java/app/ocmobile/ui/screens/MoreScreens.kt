@@ -395,7 +395,7 @@ fun AboutScreen(nav: Nav) {
                     trailing = { OcSwitch(Graph.prefs.updateAuto) { Graph.prefs.updateAuto = it } })
             }
             Txt(
-                "Unofficial client. Bundles proot and libtalloc from the Termux packages (GPL-2.0 / LGPL-3.0) and downloads Ubuntu Base 24.04 and OpenCode (MIT) on first run.",
+                "Unofficial client. Bundles proot (GPL-2.0), libtalloc (LGPL-3.0), libandroid-shmem (BSD-3-Clause) and fonts (SIL OFL 1.1); downloads Ubuntu Base 24.04 and OpenCode (MIT) on first run. Third-party notices are in the source repository.",
                 size = 13.sp, color = c.textDim, modifier = Modifier.padding(20.dp), lineHeight = 19.sp,
             )
         }
