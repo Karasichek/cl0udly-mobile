@@ -83,7 +83,7 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
     Column {
         // the main way to open the steps: a full 48 dp row, brighter than a caption
         Row(
-            Modifier.heightIn(min = 48.dp).clip(Oc.round(10.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = if (open) "Hide steps" else "Show steps") { open = !open }.padding(vertical = 4.dp),
+            Modifier.heightIn(min = 48.dp).clip(Oc.round(10.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = app.ocmobile.data.I18n.t(if (open) "Hide steps" else "Show steps")) { open = !open }.padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedContent(richSummary(parts), label = "sum", modifier = Modifier.weight(1f, fill = false), transitionSpec = {
@@ -127,6 +127,7 @@ private val EDITS = setOf("edit", "multiedit", "patch", "apply_patch")
 private fun richSummary(parts: List<Part>): androidx.compose.ui.text.AnnotatedString {
     val c = Oc.c
     val base = stepsSummary(parts)
+    if (app.ocmobile.data.I18n.ru) return androidx.compose.ui.text.AnnotatedString(base)
     val touched = parts.filter { it.raw.str("tool") in EDITS || it.raw.str("tool") == "write" }
     val files = touched.mapNotNull { fileOf(it) }.distinct()
     val reads = parts.filter { it.raw.str("tool") == "read" }.mapNotNull { fileOf(it) }.distinct()
@@ -185,18 +186,18 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
     val label = androidx.compose.ui.text.buildAnnotatedString {
         fun file(f: String) = withStyle(androidx.compose.ui.text.SpanStyle(color = c.text)) { append(f) }
         when {
-            p.type == "reasoning" -> append(if (live) "Thinking" else "Thought")
+            p.type == "reasoning" -> append(app.ocmobile.data.I18n.t(if (live) "Thinking" else "Thought"))
             name == "bash" -> append(input?.firstStr("description") ?: input?.firstStr("command")?.lineSequence()?.first().orEmpty())
-            name in EDITS -> { append(if (live) "Editing " else "Edited "); file(fileOf(p) ?: toolSummary(input))
+            name in EDITS -> { append(app.ocmobile.data.I18n.t(if (live) "Editing" else "Edited") + " "); file(fileOf(p) ?: toolSummary(input))
                 val (a, d) = diffCounts(p)
                 if (a > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.ok)) { append(" +$a") }
                 if (d > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.danger)) { append(" −$d") } }
-            name == "write" -> { append(if (live) "Writing " else if (st?.obj("metadata")?.str("exists") == "true") "Rewrote " else "Created "); file(fileOf(p).orEmpty())
+            name == "write" -> { append(app.ocmobile.data.I18n.t(if (live) "Writing" else if (st?.obj("metadata")?.str("exists") == "true") "Rewrote" else "Created") + " "); file(fileOf(p).orEmpty())
                 input?.str("content")?.lines()?.size?.let { withStyle(androidx.compose.ui.text.SpanStyle(color = c.ok)) { append(" +$it") } } }
-            name == "read" -> { append("Read "); file(fileOf(p).orEmpty()) }
-            name in setOf("grep", "glob", "list", "codesearch") -> { append("Searched "); file(toolSummary(input)) }
-            name.startsWith("web") -> { append("Opened "); file(input?.firstStr("url")?.substringAfter("://")?.substringBefore('/') ?: toolSummary(input)) }
-            name == "task" -> append("Helper: " + input?.firstStr("description").orEmpty())
+            name == "read" -> { append(app.ocmobile.data.I18n.t("Read") + " "); file(fileOf(p).orEmpty()) }
+            name in setOf("grep", "glob", "list", "codesearch") -> { append(app.ocmobile.data.I18n.t("Searched") + " "); file(toolSummary(input)) }
+            name.startsWith("web") -> { append(app.ocmobile.data.I18n.t("Opened") + " "); file(input?.firstStr("url")?.substringAfter("://")?.substringBefore('/') ?: toolSummary(input)) }
+            name == "task" -> append(app.ocmobile.data.I18n.t("Helper") + ": " + input?.firstStr("description").orEmpty())
             else -> append(name.replaceFirstChar { it.uppercase() } + toolSummary(input).let { if (it.isBlank()) "" else " $it" })
         }
     }

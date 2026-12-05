@@ -204,7 +204,7 @@ private fun HelperCloud(sessionId: String, r: HelperRun, variant: Int) {
         Modifier.graphicsLayer { alpha = appear.value * (if (open) 0f else 1f); val s = 0.6f + 0.4f * appear.value; scaleX = s; scaleY = s }
             .onGloballyPositioned { bounds = it.boundsInRoot() }
             .clip(Oc.round(12.dp))
-            .clickable(onClickLabel = "Open ${Team.display(r.agent)}") { HelperView.sessionId = sessionId; HelperView.callId = r.callId; HelperView.from = bounds }
+            .clickable(onClickLabel = app.ocmobile.data.I18n.t("Open ${Team.display(r.agent)}")) { HelperView.sessionId = sessionId; HelperView.callId = r.callId; HelperView.from = bounds }
             .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -323,7 +323,7 @@ private fun HelperCard(r: HelperRun, variant: Int, close: () -> Unit) {
                 Txt(Team.display(r.agent), size = 19.sp, weight = FontWeight.SemiBold, maxLines = 1)
                 Txt(listOf(Team.cost(ref), statusText(r.status)).joinToString("  ·  "), size = 13.sp, color = c.textDim, maxLines = 1)
             }
-            IconBtn(Ic.Close, close, contentDescription = "Close")
+            IconBtn(Ic.Close, close, contentDescription = app.ocmobile.data.I18n.t("Close"))
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
         val child = r.childId

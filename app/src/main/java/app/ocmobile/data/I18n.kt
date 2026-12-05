@@ -17,13 +17,17 @@ object I18n {
 
     private val dict: Map<String, String> by lazy {
         runCatching { open().bufferedReader().readLines() }.getOrDefault(emptyList()).mapNotNull { l ->
-            val i = l.indexOf('\t'); if (i <= 0) null else l.substring(0, i) to l.substring(i + 1)
+            val i = l.indexOf('\t'); if (i <= 0) null else unescape(l.substring(0, i)) to unescape(l.substring(i + 1))
         }.toMap()
     }
+
+    /** TSV rows are one line each, so newlines and tabs in a phrase are written as \n and \t. */
+    private fun unescape(s: String) = s.replace("\\n", "\n").replace("\\t", "\t")
 
     private fun open(): java.io.InputStream = app.ocmobile.Graph.app.assets.open("i18n/ru.tsv")
 
     private val patterns = listOf(
+        "Edited (.+) · \\+(\\d+) −(\\d+)" to "Изменено $1 · +$2 −$3",
         "Read (.+)" to "Прочитал $1", "Edited (.+)" to "Изменил $1", "Wrote (.+)" to "Записал $1",
         "Searched for (.+)" to "Искал $1", "Opened (.+)" to "Открыл $1", "Frees up in (.+)" to "Освободится через $1",
         "(\\d+(?:[.,]\\d)?) (MB|GB), (\\d+(?:[.,]\\d)?) (MB|GB) can be freed" to "$1 $2, можно освободить $3 $4", "Free (\\d+(?:[.,]\\d)?) (MB|GB)" to "Освободить $1 $2",
@@ -70,12 +74,41 @@ object I18n {
         "Ask (.+) for help\\?" to "Попросить помощь у $1?",
         "Allow (.+)\\?" to "Разрешить $1?",
         "Runs: (.+)" to "Запуски: $1",
+        "Sign in with (.+) in your browser" to "Войти через $1 в браузере",
         "Sign in with (.+)" to "Войти через $1",
         "Connected · (\\d+) tools" to "Подключено · инструментов: $1",
         "Status: (.+)" to "Статус: $1",
         "Live · reloaded (.+)" to "Вживую · обновлено $1",
         "Interrupted: (.+)" to "Прервано: $1",
         "Subtask: (.+)" to "Подзадача: $1",
+        "Plan usage limits · (.+)" to "Лимиты плана · $1",
+        "(.+) connected" to "$1 подключён",
+        "(\\d+) lines" to "Строк: $1", "(\\d+) pages" to "Страниц: $1", "(\\d+) shelves?" to "Полок: $1",
+        "and (\\d+) more" to "и ещё $1", "Plus (\\d+) more files in (.+)" to "Ещё файлов: $1 в $2",
+        "Petted (\\d+) times? · best rally (\\d+)" to "Погладил раз: $1 · рекорд в ралли: $2",
+        "Total (.+) · mobile (.+) · Wi-Fi (.+)" to "Всего $1 · мобильные $2 · Wi-Fi $3",
+        "YOU · (.+)" to "ТЫ · $1", "OPENCODE · (.+)" to "OPENCODE · $1",
+        "\\s*(\\d+)s · stop to interrupt" to "$1 с · останови, чтобы прервать",
+        "(\\d+) of (\\d+) sites" to "$1 из $2 сайтов",
+        "Downloading… (\\d+)%  ·  (\\d+) MB" to "Скачиваю… $1% · $2 МБ",
+        "Downloading… (\\d+)%" to "Скачиваю… $1%",
+        "This PDF can't be opened: (.+)" to "Не удалось открыть этот PDF: $1",
+        "Add a fact to (.+)" to "Добавить факт в $1",
+        "Profile: (.+)" to "Профиль: $1",
+        "(.+) asks" to "$1 спрашивает",
+        "OpenCode is thinking…" to "OpenCode думает…", "OpenCode is reading files…" to "OpenCode читает файлы…",
+        "OpenCode is typing…" to "OpenCode печатает…", "OpenCode is editing code…" to "OpenCode правит код…",
+        "OpenCode is running a command…" to "OpenCode выполняет команду…", "OpenCode is searching…" to "OpenCode ищет…",
+        "OpenCode is browsing the web…" to "OpenCode смотрит веб…", "OpenCode is planning…" to "OpenCode планирует…",
+        "OpenCode is waiting for the provider…" to "OpenCode ждёт провайдера…", "OpenCode is working…" to "OpenCode работает…",
+        "≈ (\\S+) · (\\S+) of 5h" to "≈ $1 · $2 из 5 ч",
+        "Running · OpenCode (.+)" to "Работает · OpenCode $1",
+        "Downloading OpenCode (\\S+)" to "Скачиваю OpenCode $1",
+        "GitHub said (\\d+)" to "GitHub ответил $1",
+        "Could not start proot: (.+)" to "Не удалось запустить proot: $1",
+        "Could not install git and gh:(?s)(.*)" to "Не удалось установить git и gh:$1",
+        "(\\d+) models · pay as you go" to "Моделей: $1 · оплата по мере использования",
+        "(\\d+) models · with the Go plan" to "Моделей: $1 · с планом Go",
     ).map { (a, b) -> Regex("^$a$") to b }
 
     private val cache = object : LinkedHashMap<String, String>(256, 0.75f, true) {

@@ -110,8 +110,8 @@ private fun HairlineHome(code: Boolean, onPick: (String) -> Unit) {
         Spacer(Modifier.height(14.dp))
         Text(
             buildAnnotatedString {
-                append(if (code) "Ship it " else "Ready when ")
-                withStyle(SpanStyle(color = c.accent)) { append(if (code) "today." else "you are.") }
+                append(app.ocmobile.data.I18n.t(if (code) "Ship it " else "Ready when "))
+                withStyle(SpanStyle(color = c.accent)) { append(app.ocmobile.data.I18n.t(if (code) "today." else "you are.")) }
             },
             fontFamily = Oc.heading, fontWeight = FontWeight.SemiBold, fontSize = 30.sp, lineHeight = 36.sp, color = c.text,
         )
@@ -119,7 +119,7 @@ private fun HairlineHome(code: Boolean, onPick: (String) -> Unit) {
         ideas(code).forEach { i ->
             Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
             Row(Modifier.fillMaxWidth().tap(scale = 0.99f) { onPick(i.prompt) }.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Txt(i.title.uppercase(), Modifier.width(110.dp), size = 12.sp, family = Oc.label)
+                Txt(app.ocmobile.data.I18n.t(i.title).uppercase(), Modifier.width(110.dp), size = 12.sp, family = Oc.label)
                 Txt(i.sub, Modifier.weight(1f), size = 15.sp, color = c.textDim, maxLines = 1)
                 Txt("→", size = 15.sp, color = c.textDim, family = Oc.label)
             }
@@ -144,7 +144,7 @@ private fun NotebookHome(code: Boolean, onPick: (String) -> Unit) {
             Row(Modifier.fillMaxWidth().tap(scale = 0.99f) { onPick(i.prompt) }.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Txt("—", size = 16.sp, color = c.accent, family = Oc.reply)
                 Spacer(Modifier.width(10.dp))
-                Text("${i.title} ${i.sub}", fontFamily = Oc.reply, fontStyle = FontStyle.Italic, fontSize = 17.sp, color = c.textDim)
+                Text(app.ocmobile.data.I18n.t("${i.title} ${i.sub}"), fontFamily = Oc.reply, fontStyle = FontStyle.Italic, fontSize = 17.sp, color = c.textDim)
             }
         }
     }

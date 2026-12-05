@@ -84,7 +84,7 @@ fun TabBar(nav: Nav) {
                 Modifier.width(64.dp).height(44.dp).clip(Oc.pill).background(bg)
                     .tap(scale = 0.94f) { haptic(); if (!on || nav.current != t.route) nav.root(t.route) },
                 contentAlignment = Alignment.Center,
-            ) { Ico(t.icon, tint = if (on) c.text else c.textDim, size = 22.dp, contentDescription = t.label) }
+            ) { Ico(t.icon, tint = if (on) c.text else c.textDim, size = 22.dp, contentDescription = app.ocmobile.data.I18n.t(t.label)) }
         }
     }
 }

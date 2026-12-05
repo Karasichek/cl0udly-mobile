@@ -1210,3 +1210,305 @@ Saved. Restart the local server to pass the variables to OpenCode.	Сохран�
 The file is /root/.env inside Ubuntu. Commands started by the app see changes right away; the running OpenCode server reads it on its next start.	Файл лежит в Ubuntu по пути /root/.env. Команды, которые запускает приложение, видят изменения сразу; работающий сервер OpenCode прочитает их при следующем запуске.
 Restart the local server	Перезапустить локальный сервер
 Restarting…	Перезапускаю…
+Usage so far	Израсходовано
+step	шаг
+steps	шагов
+file	файл
+files	файлов
+OpenCode is working	OpenCode работает
+Run	Запуск
+Work outside the project	Работа вне проекта
+OpenCode needs your OK	OpenCode просит разрешения
+OpenCode has a question	У OpenCode есть вопрос
+OpenCode is asking you	OpenCode спрашивает
+Starting server…	Запускаю сервер…
+Server crashed	Сервер упал
+OpenCode server	Сервер OpenCode
+The task is done	Задача выполнена
+Editing	Изменяю
+Edited	Изменено
+Rewrote	Перезаписано
+Created	Создано
+Read	Прочитано
+Searched	Поиск
+Opened	Открыто
+Helper	Помощник
+Files read	Файлов прочитано
+Files edited	Файлов изменено
+Searches	Поисков
+Pages	Страниц
+friend	друг
+Hi.	Привет.
+Hi, {name}.	Привет, {name}.
+What shall we do today?	Чем займёмся сегодня?
+context	контекст
+thinks before answering	думает перед ответом
+sees images	видит изображения
+Stopping the server	Останавливаю сервер
+Packing chats, memory, skills and projects	Упаковываю чаты, память, навыки и проекты
+Saving to Downloads	Сохраняю в Загрузки
+Copying the backup	Копирую резервную копию
+Unpacking	Распаковываю
+Backup failed	Не удалось создать резервную копию
+Restore failed	Не удалось восстановить
+Could not read the file	Не удалось прочитать файл
+Set up the environment first, then restore.	Сначала настрой окружение, потом восстанавливай.
+Checking your account	Проверяю аккаунт
+Installing git and GitHub CLI	Устанавливаю git и GitHub CLI
+Signing in gh and git	Вхожу в gh и git
+No login in the GitHub answer	В ответе GitHub нет логина
+GitHub did not give a code	GitHub не выдал код
+The code expired. Try again.	Код истёк. Попробуй ещё раз.
+You declined the request on GitHub.	Ты отклонил запрос на GitHub.
+GitHub sign-in failed	Не удалось войти через GitHub
+Preparing	Готовлюсь
+Downloading Ubuntu	Скачиваю Ubuntu
+Unpacking Ubuntu	Распаковываю Ubuntu
+Installing tools	Устанавливаю инструменты
+Installing OpenCode	Устанавливаю OpenCode
+Checking startup	Проверяю запуск
+Setting up OpenCode	Настраиваю OpenCode
+OpenCode is ready	OpenCode готов
+Preparing…	Готовлюсь…
+Starting OpenCode…	Запускаю OpenCode…
+Setup stopped — you can retry on the last step	Настройка остановлена — можно повторить на последнем шаге
+Stopped	Остановлен
+Server crashed — tap to restart	Сервер упал — нажми, чтобы перезапустить
+Starting local server…	Запускаю локальный сервер…
+This phone can't run OpenCode — tap to connect a computer	Этот телефон не может запустить OpenCode — нажми, чтобы подключить компьютер
+Server stopped — tap to start	Сервер остановлен — нажми, чтобы запустить
+Reconnecting…	Переподключаюсь…
+Reconnecting to the computer…	Переподключаюсь к компьютеру…
+Image, tap to open	Изображение, нажми, чтобы открыть
+Saved to Pictures/OpenCode	Сохранено в Pictures/OpenCode
+Sign in with Google	Войти через Google
+Open API Keys and create a key	Открой API Keys и создай ключ
+Tap the key's copy button and come back	Нажми кнопку копирования у ключа и вернись
+Waiting for the key in your clipboard…	Жду ключ в буфере обмена…
+Open the browser again	Открыть браузер снова
+Connecting Zen and Go…	Подключаю Zen и Go…
+One account, one key — it unlocks both plans. You pay OpenCode directly; the key stays on this phone.	Один аккаунт, один ключ — он открывает оба плана. Ты платишь OpenCode напрямую; ключ остаётся на этом телефоне.
+Pay as you go	Оплата по мере использования
+Hand-picked top models, checked to work well with the agent.	Отобранные лучшие модели, проверенные в работе с агентом.
+$10 / month	10 $ / месяц
+Generous limits on strong open models for everyday coding.	Щедрые лимиты на сильные открытые модели для повседневного кода.
+Sign in with	Войти через
+Fastest — done inside the app	Быстрее всего — прямо в приложении
+Email	Почта
+A code arrives in your inbox	Код придёт на почту
+Opens your browser for a moment	На миг откроет браузер
+Find it in the OpenCode console under API Keys. It starts with “sk-”.	Найди его в консоли OpenCode в разделе API Keys. Он начинается с «sk-».
+Start chatting	Начать чат
+Works with the Go plan	Работает с планом Go
+100% chance of shipping.	100% вероятность релиза.
+Hey, {name}.	Эй, {name}.
+Hello there, {name}.	Привет, {name}.
+Wake up, {name}.	Просыпайся, {name}.
+May the source	Да пребудет с тобой
+be with you, {name}.	исходный код, {name}.
+To deploy	Деплоить
+or not to deploy?	или не деплоить?
+with a pull request.	с пулл-реквестом.
+Ready, player {name}?	Готов, игрок {name}?
+and git commit.	и делай git commit.
+One does not simply	Нельзя просто так взять
+push to main.	и запушить в main.
+So is the deadline.	Как и дедлайн.
+Do or do not.	Делай или не делай.
+404:	404:
+worries not found.	тревоги не найдены.
+Houston,	Хьюстон,
+we have no problems. Yet.	у нас нет проблем. Пока.
+Talk is cheap.	Болтать легко.
+Floating around, {name}.	Парю в облаках, {name}.
+You?	А ты?
+cl0udly.	cl0udly.
+of features.	из фич.
+Hello, {name}.	Привет, {name}.
+the rubber duck would be proud of.	чем гордилась бы резиновая уточка.
+Your move, {name}.	Твой ход, {name}.
+opened the app.	открыл приложение.
+99%. Your turn.	99%. Твой ход.
+The cake is not a lie.	Торт не ложь.
+The docs might be.	А документация может быть.
+Elementary, my dear {name}.	Элементарно, {name}.
+We're gonna need	Нам понадобится
+a bigger repo.	репозиторий побольше.
+Live long	Живи долго
+and push often.	и пушь часто.
+There's no place	Нет места
+like 127.0.0.1.	лучше 127.0.0.1.
+Hakuna matata.	Хакуна матата.
+Wingardium Leviosa…	Вингардиум Левиоса…
+the build is floating.	сборка парит.
+Keep your friends close	Друзей держи близко
+and your backups closer.	а бэкапы ещё ближе.
+All your base	Все твои базы
+are belong to you, {name}.	принадлежат тебе, {name}.
+Have you tried turning it off	Пробовал выключить
+and on again?	и включить снова?
+Do a barrel roll,	Сделай бочку,
+then tell me what to do.	потом скажи, что делать.
+Snake? Snake?!	Змей? Змей?!
+Sky's clear, {name}.	Небо чистое, {name}.
+Partly cloudy,	Переменная облачность,
+fully ready.	полная готовность.
+Unless you want a waterfall chart.	Если только не хочешь водопадную диаграмму.
+Somewhere over the rainbow,	Где-то за радугой,
+a build turned green.	сборка стала зелёной.
+First rule of cl0udly:	Первое правило cl0udly:
+you always talk about your task.	всегда говори о своей задаче.
+Is this the real life?	Это настоящая жизнь?
+Is this just a prompt?	Или просто промпт?
+Hi, {name}!	Привет, {name}!
+I came, I saw,	Пришёл, увидел,
+Some are just reading the docs.	Некоторые просто читают документацию.
+Up, up and away,	Вверх, вверх и прочь,
+{name}. Where to?	{name}. Куда?
+Ground control to {name}:	Земля — {name}:
+ready when you are.	готов, когда ты готов.
+to continue. Or just type.	чтобы продолжить. Или просто напиши.
+Big brain time, {name}.	Время больших мозгов, {name}.
+git status:	git status:
+ready for your next idea.	готов к твоей следующей идее.
+Brackets balanced. Go.	Скобки сбалансированы. Погнали.
+Plan my week from a messy list	Спланируй мою неделю по хаотичному списку
+Explain something like I'm new to it	Объясни так, будто я новичок
+Write a short message for me	Напиши за меня короткое сообщение
+Help me choose between two options	Помоги выбрать из двух вариантов
+Sum up a long text I paste	Сократи длинный текст, который я вставлю
+Make a packing list for a trip	Составь список вещей для поездки
+Turn my notes into a clear plan	Преврати мои заметки в понятный план
+Ask me questions to find a gift idea	Задай вопросы, чтобы найти идею подарка
+Make a small web page with a button	Сделай небольшую веб-страницу с кнопкой
+Find and fix a bug in my project	Найди и исправь баг в моём проекте
+Explain what this repo does	Объясни, что делает этот репозиторий
+Write a script that renames my photos	Напиши скрипт, который переименует мои фото
+Add tests to a file	Добавь тесты в файл
+Set up a new project for me	Настрой мне новый проект
+Make a tiny game I can play here	Сделай маленькую игру, в которую можно играть здесь
+Clean up messy code without changing it	Прибери грязный код, не меняя его
+a failing build	упавшую сборку
+a new feature	новую функцию
+my changes	мои изменения
+or edit a text	или отредактируй текст
+the web	в интернете
+a few ideas	несколько идей
+a small script	небольшой скрипт
+Explain this project	Объяснить этот проект
+Fix a failing build	Исправить упавшую сборку
+Plan a new feature	Спланировать новую функцию
+Review my changes	Проверить мои изменения
+Write or edit a text	Написать или отредактировать текст
+Search the web	Найти в интернете
+Brainstorm a few ideas	Придумать несколько идей
+Code a small script	Написать небольшой скрипт
+  •  Remote control	  •  Удалённое управление
+Almost there — it opens as soon as setup finishes.	Почти готово — откроется сразу после настройки.
+Android counts each app's data under Usage access. Allow it for cl0udly, then come back here.	Android считает трафик каждого приложения через доступ к использованию. Разреши его для cl0udly и вернись сюда.
+ChatGPT: open your GPT → Edit → Configure and copy Instructions. Claude: copy a project's instructions. They become a skill you can call with /name.	ChatGPT: открой свой GPT → Edit → Configure и скопируй Instructions. Claude: скопируй инструкции проекта. Они станут навыком, который можно вызвать через /name.
+Come on in —\nwelcome to my dev environment!	Заходи —\nдобро пожаловать в мою среду разработки!
+Connecting…	Подключаюсь…
+Control OpenCode that runs on your computer. On it, run this — it starts OpenCode and shows a QR code:	Управляй OpenCode, который работает на твоём компьютере. На нём запусти это — оно запустит OpenCode и покажет QR-код:
+Editing message — session rewinds to it	Редактирование сообщения — сессия откатится к нему
+Free models share one daily limit per network. Connect more providers in Settings → Providers.	Бесплатные модели делят один дневной лимит на сеть. Подключи больше провайдеров в Настройки → Провайдеры.
+From Android's own per-app counters. The local OpenCode server runs as cl0udly, so its traffic is included.	Из счётчиков Android по приложениям. Локальный сервер OpenCode работает как cl0udly, поэтому его трафик тоже учтён.
+Looking for the first pages…	Ищу первые страницы…
+No connected providers yet. Connect one in Settings → Providers.	Провайдеры пока не подключены. Подключи одного в Настройки → Провайдеры.
+No messages here yet…	Здесь пока нет сообщений…
+No voices for this language. Install them in Android settings → Text-to-speech.	Для этого языка нет голосов. Установи их в настройках Android → Синтез речи.
+Not loaded into every chat — OpenCode opens a note when the project comes up.	Не загружается в каждый чат — OpenCode открывает заметку, когда появляется проект.
+Open GitHub	Открыть GitHub
+OpenCode on this phone	OpenCode на этом телефоне
+Opening the installer…	Открываю установщик…
+Opening…	Открываю…
+Play with cl0udly while you wait ›	Поиграй с cl0udly, пока ждёшь ›
+Remote devices → Add device\n→ Scan QR code	Удалённые устройства → Добавить устройство\n→ Сканировать QR-код
+Restored. Restarting…	Восстановлено. Перезапускаю…
+Saved as global AGENTS.md — applies to every project.	Сохранено как глобальный AGENTS.md — применяется ко всем проектам.
+Sign in once. Then OpenCode can clone your repositories, edit them, commit, push and open pull requests — as you, with no co-authors.	Войди один раз. Тогда OpenCode сможет клонировать твои репозитории, править их, коммитить, пушить и открывать пулл-реквесты — от твоего имени, без соавторов.
+Tap Open GitHub, paste or type the code there and approve. This screen continues by itself.	Нажми «Открыть GitHub», вставь или введи код там и подтверди. Этот экран продолжится сам.
+This phone doesn't report per-app data usage here.	Этот телефон не показывает здесь трафик по приложениям.
+Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Попробуй: «напомни через 20 минут размяться», «сфотографируй доску и преврати в заметки», «сохрани отчёт в Загрузки».\n\nКамера, будильник, буфер обмена и ссылки работают, пока приложение открыто: Android не разрешает делать это из фона.
+Undone — the file is back as it was	Отменено — файл вернулся в прежнее состояние
+Desktop	Компьютер
+Crashed	Упал
+bash	команды
+edit	правка
+write	запись
+webfetch	интернет
+external_directory	внешняя папка
+See all →	Показать все →
+all →	все →
+The provider is not answering	Провайдер не отвечает
+Remove attachment	Убрать вложение
+Agent at work	Агент работает
+Agent needs your OK	Агенту нужно разрешение
+From OpenCode	От OpenCode
+Help me plan a new feature for this project:	Помоги спланировать новую функцию для этого проекта:
+Help me write	Помоги написать
+Search the web for	Поищи в интернете
+Brainstorm ideas for	Придумай идеи для
+Write a small script that	Напиши небольшой скрипт, который
+Ran 2 commands, edited	Выполнил 2 команды, изменил
+The agent runs in a Linux container (Ubuntu via proot) right on your device — no computer needed. Setup downloads about 110 MB once.	Агент работает в Linux-контейнере (Ubuntu через proot) прямо на твоём устройстве — компьютер не нужен. Настройка один раз скачает около 110 МБ.
+API key	API-ключ
+Address, e.g. 192.168.0.5:4096	Адрес, напр. 192.168.0.5:4096
+Code, Quick, Offline…	Код, Быстро, Офлайн…
+E.g. Use when I ask for a cover letter or a CV	Напр. Используй, когда я прошу сопроводительное письмо или резюме
+Folder name	Имя папки
+How it should work, added to OpenCode's own prompt	Как оно должно работать — добавляется к промпту OpenCode
+I live in Kraków and work nights	Я живу в Кракове и работаю ночами
+Model name, e.g. llama3.1:8b	Имя модели, напр. llama3.1:8b
+Name (e.g. Laptop)	Имя (напр. Ноутбук)
+Name, e.g. Home server	Имя, напр. Домашний сервер
+Name, e.g. Reviewer	Имя, напр. Ревьюер
+Name, e.g. code-reviewer	Имя, напр. code-reviewer
+Name, e.g. reviewer	Имя, напр. reviewer
+Paste key	Вставь ключ
+Paste the code from the browser	Вставь код из браузера
+Paste the instructions	Вставь инструкции
+Reply in Russian. Prefer small diffs. Ask before big refactors.	Отвечай по-русски. Предпочитай небольшие диффы. Спрашивай перед большими рефакторингами.
+Server password	Пароль сервера
+Step by step: what to do, what to avoid, the format of the result…	По шагам: что делать, чего избегать, формат результата…
+Temperature 0–2 (empty: the model's default)	Температура 0–2 (пусто: значение модели по умолчанию)
+The chat froze after…	Чат завис после…
+What it's for (shown in the agent list)	Для чего оно (видно в списке агентов)
+What should OpenCode do?	Что должен сделать OpenCode?
+When to use it (optional)	Когда использовать (необязательно)
+e.g. keep each shelf under 30 lines; never store addresses	напр. держи каждую полку короче 30 строк; никогда не храни адреса
+my-skill	мой-навык
+Recommended	Рекомендуем
+Running	Работает
+Clear all memory?	Очистить всю память?
+Limits (USD)	Лимиты (USD)
+Reset environment?	Сбросить окружение?
+Restore this backup?	Восстановить эту резервную копию?
+A .md in the outbox, linked in the chat	.md в исходящих, со ссылкой в чате
+A hint under the message field	Подсказка под полем сообщения
+And the odd autumn sneeze	И редкое осеннее чихание
+Any icon can still be picked in Settings → App icon	Любую иконку всё равно можно выбрать в Настройки → Иконка приложения
+Beta · searches the web for a long time	Бета · долго ищет в интернете
+Chats and memory go both ways when the phone is on the same network	Чаты и память синхронизируются в обе стороны, когда телефон в той же сети
+Code, task, research, writing	Код, задачи, исследование, текст
+Deletes Ubuntu and everything inside it	Удаляет Ubuntu и всё внутри
+Developer options → turn on “Disable child process restrictions”	Параметры разработчика → включи «Отключить ограничения дочерних процессов»
+Exempt the app from battery optimization	Исключи приложение из оптимизации батареи
+Fit more on the screen	Помести больше на экран
+Let OpenCode choose	Пусть OpenCode выберет
+Looks for a new version when the app starts	Ищет новую версию при запуске приложения
+Mascot, outfits and games	Маскот, наряды и игры
+Opens an issue on GitHub with the details filled in	Открывает issue на GitHub с заполненными деталями
+PROOT_NO_SECCOMP — try if crashes happen on your phone	PROOT_NO_SECCOMP — попробуй, если на телефоне случаются падения
+Pick it there before you send	Выбери там перед отправкой
+Remember you across chats	Помнит тебя между чатами
+Saved to Downloads/OpenCode	Сохраняется в Downloads/OpenCode
+Sections and chats it shows	Разделы и чаты, которые он показывает
+Sent, done, the mascot	Отправлено, готово, маскот
+Sign-ins and API keys	Входы и API-ключи
+The search runs on the server, so you can close the app	Поиск идёт на сервере, поэтому приложение можно закрыть
+What the agent is doing, with Allow / Deny buttons	Что делает агент, с кнопками «Разрешить» / «Запретить»
+bit.ly, t.co and the like wait for your yes	bit.ly, t.co и подобные ждут твоего согласия
+Paste instructions	Вставь инструкции
+From a custom GPT or a Claude project	Из кастомного GPT или проекта Claude
+OK	ОК

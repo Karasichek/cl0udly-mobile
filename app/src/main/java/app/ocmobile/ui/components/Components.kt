@@ -176,7 +176,7 @@ fun TopBar(
         Box(Modifier.align(Alignment.CenterStart)) { androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) { left?.invoke() } }
         if (title != null) when (Oc.look.id) {
             // Hairline: mono uppercase title; Messenger: title on the left, like in Telegram
-            "hairline" -> Txt(title.uppercase(), Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 13.sp, family = Oc.label, maxLines = 1)
+            "hairline" -> Txt(app.ocmobile.data.I18n.t(title).uppercase(), Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 13.sp, family = Oc.label, maxLines = 1)
             "kimi", "cloud" -> Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 64.dp), size = 20.sp, weight = FontWeight.Bold, spacing = (-0.2).sp, maxLines = 1)
             "messenger" -> Txt(title, Modifier.align(Alignment.CenterStart).padding(start = if (left != null) 60.dp else 12.dp, end = 56.dp), size = 20.sp, weight = FontWeight.SemiBold, maxLines = 1)
             else -> if (serif) Heading(title, Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 22.sp)
@@ -282,8 +282,8 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     val c = Oc.c
     val m = modifier.padding(start = 20.dp, top = 22.dp, bottom = 10.dp)
     when (Oc.look.id) {
-        "hairline" -> Txt(text.uppercase(), m, size = 11.sp, color = c.textDim, family = Oc.label)
-        "notebook" -> Text(text, m.padding(start = 8.dp), fontSize = 16.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+        "hairline" -> Txt(app.ocmobile.data.I18n.t(text).uppercase(), m, size = 11.sp, color = c.textDim, family = Oc.label)
+        "notebook" -> Text(app.ocmobile.data.I18n.t(text), m.padding(start = 8.dp), fontSize = 16.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
         "messenger" -> Txt(text, m, size = 15.sp, color = c.link, weight = FontWeight.SemiBold)
         "cards" -> Txt(text, m, size = 13.sp, color = c.textDim, weight = FontWeight.SemiBold)
         else -> Txt(text, m, size = 13.sp, color = c.textDim, weight = FontWeight.SemiBold, spacing = 0.2.sp)
@@ -443,11 +443,11 @@ fun SettingsRow(
             when (look) {
                 "hairline" -> {
                     Txt(title, size = 15.sp, color = titleColor)
-                    if (subtitle != null) Txt(subtitle.uppercase(), size = 10.sp, color = c.textDim, family = Oc.label, modifier = Modifier.padding(top = 3.dp), maxLines = 1)
+                    if (subtitle != null) Txt(app.ocmobile.data.I18n.t(subtitle).uppercase(), size = 10.sp, color = c.textDim, family = Oc.label, modifier = Modifier.padding(top = 3.dp), maxLines = 1)
                 }
                 "notebook" -> {
                     Txt(title, size = 17.sp, color = titleColor, family = Oc.reply)
-                    if (subtitle != null) Text(subtitle, Modifier.padding(top = 1.dp), fontSize = 14.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                    if (subtitle != null) Text(app.ocmobile.data.I18n.t(subtitle), Modifier.padding(top = 1.dp), fontSize = 14.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                 }
                 "messenger" -> {
                     Txt(title, size = 16.sp, color = titleColor)

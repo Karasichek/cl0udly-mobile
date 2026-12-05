@@ -336,10 +336,13 @@ private fun KimiBackRow(title: String, onBack: () -> Unit) {
 }
 
 private fun describe(m: ModelInfo): String = buildList {
-    if (m.id.contains("free") || m.name.contains("Free", true)) add("Free")
-    m.limit?.context?.takeIf { it > 0 }?.let { add(if (it >= 1_000_000) "${it / 1_000_000}M context" else "${it / 1000}k context") }
-    if (m.reasoning) add("thinks before answering")
-    if (m.supportsImages) add("sees images")
+    if (m.id.contains("free") || m.name.contains("Free", true)) add(app.ocmobile.data.I18n.t("Free"))
+    m.limit?.context?.takeIf { it > 0 }?.let {
+        val n = if (it >= 1_000_000) "${it / 1_000_000}M" else "${it / 1000}k"
+        add(if (app.ocmobile.data.I18n.ru) app.ocmobile.data.I18n.t("context") + " " + n else "$n context")
+    }
+    if (m.reasoning) add(app.ocmobile.data.I18n.t("thinks before answering"))
+    if (m.supportsImages) add(app.ocmobile.data.I18n.t("sees images"))
 }.joinToString(" · ").replaceFirstChar { it.uppercase() }
 
 @Composable
@@ -392,8 +395,10 @@ fun KimiHero(code: Boolean, typing: Boolean = false, onMore: () -> Unit) {
         // cl0udly: a new greeting every time
         val cloud = Oc.look.id == "cloud"
         val hello = remember(code, cloud) { if (cloud) Greetings.pick(name, code) else null }
+        val fallback = (if (name.isBlank()) app.ocmobile.data.I18n.t("Hi.") else app.ocmobile.data.I18n.t("Hi, {name}.").replace("{name}", name)) +
+            "\n" + app.ocmobile.data.I18n.t(if (code) "What are we building today?" else "What shall we do today?")
         Txt(
-            hello ?: ((if (name.isBlank()) "Hi." else "Hi, $name.") + "\n" + (if (code) "What are we building today?" else "What shall we do today?")),
+            hello ?: fallback, raw = hello != null,
             size = 26.sp, weight = FontWeight.Bold, spacing = (-0.3).sp, align = TextAlign.Center, lineHeight = 34.sp,
         )
         Spacer(Modifier.height(18.dp))

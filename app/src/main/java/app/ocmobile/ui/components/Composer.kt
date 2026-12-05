@@ -338,8 +338,8 @@ fun ComposerHost(
                 Txt(listOf(state.text, dict.text).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Listening…" }, size = 17.sp, color = if (dict.text.isBlank()) c.textDim else c.text, maxLines = 8)
             } else {
             if (state.text.isEmpty()) when (look) {
-                "hairline" -> Txt(placeholder.uppercase().removeSuffix("…") + " _", size = 13.sp, color = c.textDim, family = Oc.label, modifier = Modifier.padding(top = 2.dp))
-                "notebook" -> androidx.compose.material3.Text(placeholder, fontSize = 18.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                "hairline" -> Txt(app.ocmobile.data.I18n.t(placeholder).uppercase().removeSuffix("…") + " _", size = 13.sp, color = c.textDim, family = Oc.label, modifier = Modifier.padding(top = 2.dp))
+                "notebook" -> androidx.compose.material3.Text(app.ocmobile.data.I18n.t(placeholder), fontSize = 18.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                 else -> Txt(placeholder, size = 17.sp, color = c.textDim)
             }
             BasicTextField(
@@ -528,7 +528,7 @@ private fun AttachmentChip(a: Attachment, number: Int?, onRemove: () -> Unit) {
         }
         Box(
             Modifier.align(Alignment.TopEnd).size(48.dp)
-                .clickable(onClickLabel = "Remove attachment", onClick = onRemove),
+                .clickable(onClickLabel = app.ocmobile.data.I18n.t("Remove attachment"), onClick = onRemove),
         ) {
             Box(
                 Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp).clip(CircleShape).background(c.bg.copy(alpha = .85f)),
@@ -947,5 +947,5 @@ private fun HoldMic(start: () -> Unit, finish: () -> Unit, size: Dp, bg: android
                 )
             },
         contentAlignment = Alignment.Center,
-    ) { Ico(Ic.Mic, tint = tint, size = 24.dp, contentDescription = if (hold) "Dictate, or hold to talk" else "Dictate") }
+    ) { Ico(Ic.Mic, tint = tint, size = 24.dp, contentDescription = app.ocmobile.data.I18n.t(if (hold) "Dictate, or hold to talk" else "Dictate")) }
 }

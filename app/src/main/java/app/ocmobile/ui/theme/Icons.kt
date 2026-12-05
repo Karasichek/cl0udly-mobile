@@ -9,12 +9,15 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
 /** What TalkBack reads for a button with this icon (English, like the rest of the interface). Null: decorative. */
-fun iconLabel(v: ImageVector): String? = when (v.name) {
-    "menu" -> "Menu"; "close" -> "Close"; "plus" -> "New"; "back" -> "Back"; "up" -> "Send"; "stop" -> "Stop"
-    "search" -> "Search"; "edit" -> "New chat"; "chev_d" -> "Scroll down"; "more" -> "More"; "copy" -> "Copy"
-    "share" -> "Share"; "volume" -> "Read aloud"; "refresh" -> "Retry"; "mic" -> "Dictate"; "waveform" -> "Voice mode"
-    "sliders" -> "Settings"; "info" -> "About"; "trash" -> "Delete"; "check" -> "Done"
-    else -> null
+fun iconLabel(v: ImageVector): String? {
+    val label = when (v.name) {
+        "menu" -> "Menu"; "close" -> "Close"; "plus" -> "New"; "back" -> "Back"; "up" -> "Send"; "stop" -> "Stop"
+        "search" -> "Search"; "edit" -> "New chat"; "chev_d" -> "Scroll down"; "more" -> "More"; "copy" -> "Copy"
+        "share" -> "Share"; "volume" -> "Read aloud"; "refresh" -> "Retry"; "mic" -> "Dictate"; "waveform" -> "Voice mode"
+        "sliders" -> "Settings"; "info" -> "About"; "trash" -> "Delete"; "check" -> "Done"
+        else -> return null
+    }
+    return app.ocmobile.data.I18n.t(label)
 }
 
 /**

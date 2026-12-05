@@ -120,7 +120,7 @@ private fun HairlineThinking(work: Work, modifier: Modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).background(c.accent))
             Spacer(Modifier.width(10.dp))
-            Txt(work.label.uppercase(), size = 11.sp, family = Oc.label)
+            Txt(app.ocmobile.data.I18n.t(work.label).uppercase(), size = 11.sp, family = Oc.label)
             Spacer(Modifier.width(10.dp))
             Txt(mmss(s), size = 11.sp, color = c.textDim, family = Oc.label)
         }
@@ -251,7 +251,7 @@ private fun ChatGptThinking(work: Work, modifier: Modifier) {
             Spacer(Modifier.width(12.dp))
             val w = 240f
             Text(
-                work.label,
+                app.ocmobile.data.I18n.t(work.label),
                 style = TextStyle(
                     fontSize = 15.sp, fontFamily = Oc.body,
                     brush = Brush.linearGradient(0f to c.textDim, 0.5f to c.text, 1f to c.textDim, start = Offset(x * w - w / 2, 0f), end = Offset(x * w + w / 2, 0f)),

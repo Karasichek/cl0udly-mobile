@@ -63,7 +63,7 @@ fun imageBytes(url: String): ByteArray? = runCatching {
 @Composable
 fun ImageThumb(url: String, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
     AsyncImage(
-        model = imageModel(url), contentDescription = "Image, tap to open", contentScale = ContentScale.Crop,
+        model = imageModel(url), contentDescription = app.ocmobile.data.I18n.t("Image, tap to open"), contentScale = ContentScale.Crop,
         modifier = modifier.size(size).clip(Oc.round(14.dp)).background(Color(0x22888888)).clickable(onClick = onClick),
     )
 }
@@ -130,7 +130,7 @@ private fun saveImage(ctx: Context, url: String) {
     val uri = ctx.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
     if (uri != null) {
         ctx.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-        Toast.makeText(ctx, "Saved to Pictures/OpenCode", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, app.ocmobile.data.I18n.t("Saved to Pictures/OpenCode"), Toast.LENGTH_SHORT).show()
     }
 }
 

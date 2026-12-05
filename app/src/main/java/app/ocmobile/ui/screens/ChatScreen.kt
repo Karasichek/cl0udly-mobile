@@ -374,11 +374,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             ) {
                 Box(
                     Modifier.size(48.dp).clip(CircleShape)
-                        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Scroll down") { stick = true; scope.launch { listState.animateScrollToItem(chat.messages.size) } },
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = app.ocmobile.data.I18n.t("Scroll down")) { stick = true; scope.launch { listState.animateScrollToItem(chat.messages.size) } },
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape), contentAlignment = Alignment.Center) {
-                        Ico(Ic.ChevronDown, size = 22.dp, contentDescription = "Scroll down")
+                        Ico(Ic.ChevronDown, size = 22.dp, contentDescription = app.ocmobile.data.I18n.t("Scroll down"))
                     }
                 }
             }

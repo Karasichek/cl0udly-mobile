@@ -80,7 +80,7 @@ object Greetings {
     fun pick(name: String, code: Boolean): String {
         val pool = if (code) any + codeOnly + codeOnly else any
         val (a, b) = pool.random()
-        val who = name.ifBlank { "friend" }
-        return a.replace("{name}", who) + "\n" + b.replace("{name}", who)
+        val who = name.ifBlank { app.ocmobile.data.I18n.t("friend") }
+        return app.ocmobile.data.I18n.t(a).replace("{name}", who) + "\n" + app.ocmobile.data.I18n.t(b).replace("{name}", who)
     }
 }

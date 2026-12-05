@@ -111,7 +111,7 @@ private fun CodeMore(code: String, lang: String, file: String?) {
     val web = ext in setOf("html", "htm", "svg")
     Box {
         Box(Modifier.size(40.dp).clip(Oc.pill).tap(scale = 0.9f) { open = true }, contentAlignment = Alignment.Center) {
-            Ico(Ic.More, tint = c.textDim, size = 18.dp, contentDescription = "More")
+            Ico(Ic.More, tint = c.textDim, size = 18.dp, contentDescription = app.ocmobile.data.I18n.t("More"))
         }
         if (open) Popup(alignment = Alignment.TopEnd, offset = androidx.compose.ui.unit.IntOffset(0, 110), onDismissRequest = { open = false },
             properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
@@ -162,7 +162,7 @@ fun CopyButton(text: String, modifier: Modifier = Modifier, size: androidx.compo
     ) {
         AnimatedContent(done, label = "copy", transitionSpec = {
             (fadeIn(tween(90)) + scaleIn(tween(140), initialScale = 0.6f)) togetherWith (fadeOut(tween(70)) + scaleOut(tween(90), targetScale = 0.6f))
-        }) { d -> Ico(if (d) Ic.Check else Ic.Copy, tint = if (d) Oc.c.ok else tint, size = iconSize, contentDescription = if (d) "Copied" else "Copy") }
+        }) { d -> Ico(if (d) Ic.Check else Ic.Copy, tint = if (d) Oc.c.ok else tint, size = iconSize, contentDescription = app.ocmobile.data.I18n.t(if (d) "Copied" else "Copy")) }
     }
 }
 

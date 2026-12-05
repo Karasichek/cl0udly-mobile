@@ -34,8 +34,8 @@ object LiveNotify {
     private val nm get() = ctx.getSystemService(NotificationManager::class.java)
 
     fun start() {
-        if (nm.getNotificationChannel(CH_LIVE) == null) nm.createNotificationChannel(NotificationChannel(CH_LIVE, "Agent at work", NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false) })
-        if (nm.getNotificationChannel(CH_ASK) == null) nm.createNotificationChannel(NotificationChannel(CH_ASK, "Agent needs your OK", NotificationManager.IMPORTANCE_HIGH).apply { lockscreenVisibility = Notification.VISIBILITY_PUBLIC })
+        if (nm.getNotificationChannel(CH_LIVE) == null) nm.createNotificationChannel(NotificationChannel(CH_LIVE, I18n.t("Agent at work"), NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false) })
+        if (nm.getNotificationChannel(CH_ASK) == null) nm.createNotificationChannel(NotificationChannel(CH_ASK, I18n.t("Agent needs your OK"), NotificationManager.IMPORTANCE_HIGH).apply { lockscreenVisibility = Notification.VISIBILITY_PUBLIC })
         Graph.scope.launch { Graph.events.events.collect { runCatching { handle(it) } } }
     }
 
@@ -121,22 +121,23 @@ object LiveNotify {
         val r = runs[sid] ?: return
         if (!Graph.prefs.liveNotify || Graph.chats.foreground || Graph.chats.isIncognito(sid)) { nm.cancel(liveId(sid)); return }
         val title = Graph.chats.session(sid)?.displayTitle?.ifBlank { null } ?: "OpenCode"
+        fun count(n: Int, one: String, many: String) = if (I18n.ru) "${I18n.t(many)}: $n" else "$n ${if (n == 1) one else many}"
         val counts = listOfNotNull(
-            "${r.steps} ${if (r.steps == 1) "step" else "steps"}",
-            r.files.size.takeIf { it > 0 }?.let { "$it ${if (it == 1) "file" else "files"}" },
+            count(r.steps, "step", "steps"),
+            r.files.size.takeIf { it > 0 }?.let { count(it, "file", "files") },
         ).joinToString(" · ")
         val b = Notification.Builder(ctx, CH_LIVE)
             .setSmallIcon(R.drawable.ic_stat).setContentTitle(r.step).setContentText(title).setSubText(counts)
             .setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_PROGRESS)
             .setUsesChronometer(true).setWhen(r.started).setShowWhen(true)
             .setContentIntent(openChat(sid))
-            .addAction(Notification.Action.Builder(null, "Stop", action("stop", "", sid, Graph.chats.session(sid)?.directory)).build())
-            .setPublicVersion(Notification.Builder(ctx, CH_LIVE).setSmallIcon(R.drawable.ic_stat).setContentTitle("OpenCode is working").setContentText(counts).build())
+            .addAction(Notification.Action.Builder(null, I18n.t("Stop"), action("stop", "", sid, Graph.chats.session(sid)?.directory)).build())
+            .setPublicVersion(Notification.Builder(ctx, CH_LIVE).setSmallIcon(R.drawable.ic_stat).setContentTitle(I18n.t("OpenCode is working")).setContentText(counts).build())
             .setProgress(0, 0, true)
         if (Build.VERSION.SDK_INT >= 36) {
             // Android 16: Live Update, a chip in the status bar and a spot at the top of the shade
             b.setStyle(Notification.ProgressStyle().setProgressIndeterminate(true))
-            b.setShortCriticalText(if (r.files.isNotEmpty()) "${r.files.size} files" else "Working")
+            b.setShortCriticalText(if (r.files.isNotEmpty()) "${r.files.size} ${I18n.t("files")}" else I18n.t("Working"))
             runCatching { b.javaClass.getMethod("setRequestPromotedOngoing", Boolean::class.javaPrimitiveType).invoke(b, true) }
         }
         nm.notify(liveId(sid), b.build())
@@ -145,30 +146,30 @@ object LiveNotify {
     private fun ask(req: app.ocmobile.api.PermissionReq, eventDir: String?) {
         val dir = eventDir ?: Graph.chats.session(req.sessionID)?.directory
         val what = when (req.permission) {
-            "bash" -> "Run: " + (req.metadata.str("command") ?: req.patterns.joinToString(" "))
-            "edit", "write" -> "Edit " + req.patterns.joinToString(", ") { base(it) }
-            "webfetch" -> "Open " + req.patterns.joinToString(", ")
-            "external_directory" -> "Work outside the project: " + req.patterns.joinToString(", ")
-            else -> req.permission.replaceFirstChar { it.uppercase() } + " " + req.patterns.joinToString(", ")
+            "bash" -> I18n.t("Run") + ": " + (req.metadata.str("command") ?: req.patterns.joinToString(" "))
+            "edit", "write" -> I18n.t("Edit") + " " + req.patterns.joinToString(", ") { base(it) }
+            "webfetch" -> I18n.t("Open") + " " + req.patterns.joinToString(", ")
+            "external_directory" -> I18n.t("Work outside the project") + ": " + req.patterns.joinToString(", ")
+            else -> I18n.t(req.permission.replaceFirstChar { it.uppercase() }) + " " + req.patterns.joinToString(", ")
         }.take(300)
         val title = Graph.chats.session(req.sessionID)?.displayTitle?.ifBlank { null } ?: "OpenCode"
         nm.notify(askId(req.id), Notification.Builder(ctx, CH_ASK)
-            .setSmallIcon(R.drawable.ic_stat).setContentTitle("OpenCode needs your OK").setContentText(what).setSubText(title)
+            .setSmallIcon(R.drawable.ic_stat).setContentTitle(I18n.t("OpenCode needs your OK")).setContentText(what).setSubText(title)
             .setStyle(Notification.BigTextStyle().bigText(what))
             .setCategory(Notification.CATEGORY_REMINDER).setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setPublicVersion(Notification.Builder(ctx, CH_ASK).setSmallIcon(R.drawable.ic_stat).setContentTitle("OpenCode needs your OK").build())
+            .setPublicVersion(Notification.Builder(ctx, CH_ASK).setSmallIcon(R.drawable.ic_stat).setContentTitle(I18n.t("OpenCode needs your OK")).build())
             .setContentIntent(openChat(req.sessionID)).setAutoCancel(true)
-            .addAction(Notification.Action.Builder(null, "Allow", action("once", req.id, req.sessionID, dir)).build())
-            .addAction(Notification.Action.Builder(null, "Always", action("always", req.id, req.sessionID, dir)).build())
-            .addAction(Notification.Action.Builder(null, "Deny", action("reject", req.id, req.sessionID, dir)).build())
+            .addAction(Notification.Action.Builder(null, I18n.t("Allow"), action("once", req.id, req.sessionID, dir)).build())
+            .addAction(Notification.Action.Builder(null, I18n.t("Always"), action("always", req.id, req.sessionID, dir)).build())
+            .addAction(Notification.Action.Builder(null, I18n.t("Deny"), action("reject", req.id, req.sessionID, dir)).build())
             .build())
     }
 
     private fun question(p: kotlinx.serialization.json.JsonObject) {
         val q = app.ocmobile.api.parseQuestion(p)
-        val text = q.questions.firstOrNull()?.question ?: "OpenCode has a question"
+        val text = q.questions.firstOrNull()?.question ?: I18n.t("OpenCode has a question")
         nm.notify(askId(q.id), Notification.Builder(ctx, CH_ASK)
-            .setSmallIcon(R.drawable.ic_stat).setContentTitle("OpenCode is asking you").setContentText(text)
+            .setSmallIcon(R.drawable.ic_stat).setContentTitle(I18n.t("OpenCode is asking you")).setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text)).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setContentIntent(openChat(q.sessionID)).setAutoCancel(true).build())
     }

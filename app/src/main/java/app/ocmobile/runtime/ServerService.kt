@@ -37,7 +37,7 @@ class ServerService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         createChannel()
-        startForeground(ID, notification("Starting server…"))
+        startForeground(ID, notification(app.ocmobile.data.I18n.t("Starting server…")))
         if (intent?.action == ACTION_STOP) {
             Graph.runtime.stopServer()
             stopSelf()
@@ -53,8 +53,8 @@ class ServerService : Service() {
                     Graph.runtime.state.collect { s ->
                         val text = when (s) {
                             is RuntimeState.Running -> "OpenCode ${s.version} · localhost:${Graph.prefs.serverPort}"
-                            is RuntimeState.Crashed -> "Server crashed"
-                            else -> "Starting server…"
+                            is RuntimeState.Crashed -> app.ocmobile.data.I18n.t("Server crashed")
+                            else -> app.ocmobile.data.I18n.t("Starting server…")
                         }
                         getSystemService(NotificationManager::class.java).notify(ID, notification(text))
                     }
@@ -76,7 +76,7 @@ class ServerService : Service() {
     private fun createChannel() {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "OpenCode server", NotificationManager.IMPORTANCE_LOW))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, app.ocmobile.data.I18n.t("OpenCode server"), NotificationManager.IMPORTANCE_LOW))
         }
     }
 
@@ -91,7 +91,7 @@ class ServerService : Service() {
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, "Stop", stop).build())
+            .addAction(Notification.Action.Builder(null, app.ocmobile.data.I18n.t("Stop"), stop).build())
             .build()
     }
 }

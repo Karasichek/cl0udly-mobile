@@ -301,7 +301,7 @@ fun MegaPauseButton(id: String) {
             .tap { if (paused) MegaSearch.resumeSearch(id) else MegaSearch.pause(id) },
         contentAlignment = Alignment.Center,
     ) {
-        if (paused) Ico(Ic.Play, size = 20.dp, contentDescription = "Resume") else Spinner(22.dp, c.text)
+        if (paused) Ico(Ic.Play, size = 20.dp, contentDescription = app.ocmobile.data.I18n.t("Resume")) else Spinner(22.dp, c.text)
     }
 }
 

@@ -473,17 +473,29 @@ internal fun stepsSummary(parts: List<Part>): String {
         }
     }
     fun n(k: Int, one: String, many: String) = if (k == 1) one else "$k $many"
+    val ru = app.ocmobile.data.I18n.ru
     val bits = buildList {
-        if (thought) add("thought")
-        if (team > 0) add("asked " + n(team, "a helper", "helpers"))
-        if (cmd > 0) add("ran " + n(cmd, "a command", "commands"))
-        if (reads.isNotEmpty()) add("read " + n(reads.size, "a file", "files"))
-        if (edits.isNotEmpty()) add("edited " + n(edits.size, "a file", "files"))
-        if (search > 0) add("searched " + n(search, "once", "times"))
-        if (web > 0) add("browsed " + n(web, "a page", "pages"))
-        if (other > 0) add("used " + n(other, "a tool", "tools"))
+        if (ru) {
+            if (thought) add(app.ocmobile.data.I18n.t("Thought"))
+            if (team > 0) add(app.ocmobile.data.I18n.t("Helpers") + ": $team")
+            if (cmd > 0) add(app.ocmobile.data.I18n.t("Commands") + ": $cmd")
+            if (reads.isNotEmpty()) add(app.ocmobile.data.I18n.t("Files read") + ": ${reads.size}")
+            if (edits.isNotEmpty()) add(app.ocmobile.data.I18n.t("Files edited") + ": ${edits.size}")
+            if (search > 0) add(app.ocmobile.data.I18n.t("Searches") + ": $search")
+            if (web > 0) add(app.ocmobile.data.I18n.t("Pages") + ": $web")
+            if (other > 0) add(app.ocmobile.data.I18n.t("Tools") + ": $other")
+        } else {
+            if (thought) add("thought")
+            if (team > 0) add("asked " + n(team, "a helper", "helpers"))
+            if (cmd > 0) add("ran " + n(cmd, "a command", "commands"))
+            if (reads.isNotEmpty()) add("read " + n(reads.size, "a file", "files"))
+            if (edits.isNotEmpty()) add("edited " + n(edits.size, "a file", "files"))
+            if (search > 0) add("searched " + n(search, "once", "times"))
+            if (web > 0) add("browsed " + n(web, "a page", "pages"))
+            if (other > 0) add("used " + n(other, "a tool", "tools"))
+        }
     }
-    return bits.joinToString(", ").replaceFirstChar { it.uppercase() } + if (failed > 0) " · $failed failed" else ""
+    return bits.joinToString(", ").replaceFirstChar { it.uppercase() } + if (failed > 0) (if (ru) " · " + app.ocmobile.data.I18n.t("Errors") + ": $failed" else " · $failed failed") else ""
 }
 
 // ---------- tools ----------
@@ -696,7 +708,7 @@ fun PermissionPanel(r: PermissionReq, directory: String?) {
     Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(22.dp)).background(c.surface).border(1.dp, c.border, Oc.round(22.dp)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(Ic.Shield, tint = c.warn, size = 20.dp); Spacer(Modifier.width(10.dp))
-            Txt("Allow ${r.permission}?", size = 16.sp, weight = FontWeight.Medium)
+            Txt(app.ocmobile.data.I18n.t("Allow") + " " + app.ocmobile.data.I18n.t(r.permission) + "?", size = 16.sp, weight = FontWeight.Medium, raw = true)
         }
         r.patterns.take(3).forEach { Txt(it, size = 14.sp, family = Oc.mono, maxLines = 2, color = c.textDim, modifier = Modifier.padding(top = 6.dp)) }
         Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

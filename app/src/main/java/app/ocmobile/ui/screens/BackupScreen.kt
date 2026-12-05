@@ -68,7 +68,7 @@ fun BackupScreen(nav: Nav) {
             if (Graph.devices.isRemote) Txt("Backups cover the server on this phone. Switch to it first.", Modifier.padding(20.dp), size = 14.sp, color = c.textDim)
             when (val s = st) {
                 is Backup.State.Working -> Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Spinner(18.dp); Spacer(Modifier.width(12.dp)); Txt(s.step + "…", size = 15.sp)
+                    Spinner(18.dp); Spacer(Modifier.width(12.dp)); Txt(app.ocmobile.data.I18n.t(s.step) + "…", size = 15.sp, raw = true)
                 }
                 is Backup.State.Saved -> {
                     SectionLabel("Done")

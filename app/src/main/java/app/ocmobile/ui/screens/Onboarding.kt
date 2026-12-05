@@ -190,7 +190,7 @@ fun Onboarding() {
 private fun SetupLine(rt: RuntimeState) {
     val c = Oc.c
     val (text, dot, p) = when (rt) {
-        is RuntimeState.Installing -> Triple("Setting up OpenCode · ${rt.step}" + (rt.progress?.let { " · ${(it * 100).toInt()}%" } ?: ""), c.accent, rt.progress)
+        is RuntimeState.Installing -> Triple(app.ocmobile.data.I18n.t("Setting up OpenCode") + " · " + app.ocmobile.data.I18n.t(rt.step) + (rt.progress?.let { " · ${(it * 100).toInt()}%" } ?: ""), c.accent, rt.progress)
         is RuntimeState.InstallFailed -> Triple("Setup stopped — you can retry on the last step", c.danger, null)
         is RuntimeState.Running -> Triple("OpenCode is ready", c.ok, 1f)
         is RuntimeState.NotInstalled -> Triple("Preparing…", c.textDim, null)
@@ -426,7 +426,7 @@ private fun TourPicture(i: Int) {
     when (i) {
         1 -> Column(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Txt("Ran 2 commands, edited ", size = 14.sp, color = c.textDim); Txt("app.py", size = 14.sp)
+                Txt(app.ocmobile.data.I18n.t("Ran 2 commands, edited") + " ", size = 14.sp, color = c.textDim, raw = true); Txt("app.py", size = 14.sp)
                 Txt(" +12", size = 14.sp, color = c.ok); Txt(" −3", size = 14.sp, color = c.danger)
                 Spacer(Modifier.width(4.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 14.dp)
             }

@@ -117,9 +117,9 @@ fun CostHint(chat: Chat?, text: String, attachments: Int) {
     val look = Oc.look.id
     val mod = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 2.dp)
     when (look) {
-        "hairline" -> Txt(hint.uppercase(), mod, size = 10.sp, color = c.textDim, family = Oc.label, align = androidx.compose.ui.text.style.TextAlign.End)
-        "terminal" -> Txt("~ " + hint.removePrefix("≈ "), mod, size = 12.sp, color = c.textDim, family = Oc.mono, align = androidx.compose.ui.text.style.TextAlign.End)
-        "notebook" -> androidx.compose.material3.Text(hint, mod, fontSize = 13.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = FontStyle.Italic, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        "hairline" -> Txt(app.ocmobile.data.I18n.t(hint).uppercase(), mod, size = 10.sp, color = c.textDim, family = Oc.label, align = androidx.compose.ui.text.style.TextAlign.End)
+        "terminal" -> Txt("~ " + app.ocmobile.data.I18n.t(hint).removePrefix("≈ "), mod, size = 12.sp, color = c.textDim, family = Oc.mono, align = androidx.compose.ui.text.style.TextAlign.End)
+        "notebook" -> androidx.compose.material3.Text(app.ocmobile.data.I18n.t(hint), mod, fontSize = 13.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = FontStyle.Italic, textAlign = androidx.compose.ui.text.style.TextAlign.End)
         else -> Txt(hint, mod, size = 12.sp, color = c.textDim, align = androidx.compose.ui.text.style.TextAlign.End)
     }
 }

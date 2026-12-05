@@ -170,7 +170,7 @@ private fun WorkStep(st: GitHub.State.Working) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spinner(30.dp)
         Spacer(Modifier.height(18.dp))
-        Txt(st.step + "…", size = 18.sp, weight = FontWeight.Medium)
+        Txt(app.ocmobile.data.I18n.t(st.step) + "…", size = 18.sp, weight = FontWeight.Medium, raw = true)
         if (st.log.isNotBlank()) { Spacer(Modifier.height(8.dp)); Txt(st.log, size = 12.sp, color = c.textDim, family = Oc.mono, maxLines = 1) }
     }
 }

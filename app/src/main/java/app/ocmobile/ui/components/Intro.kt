@@ -278,7 +278,7 @@ private fun DesktopIntro(t: Float) {
             Row(Modifier.graphicsLayer { alpha = k; translationY = (1 - k) * 10.dp.toPx() }, verticalAlignment = Alignment.Bottom) {
                 Text("OpenCode", fontFamily = Oc.heading, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = c.text)
                 Spacer(Modifier.width(8.dp))
-                Text("Desktop", fontFamily = Oc.heading, fontSize = 26.sp, color = c.textDim)
+                Text(app.ocmobile.data.I18n.t("Desktop"), fontFamily = Oc.heading, fontSize = 26.sp, color = c.textDim)
             }
             Spacer(Modifier.height(22.dp))
             // a thin loading bar, a running segment
