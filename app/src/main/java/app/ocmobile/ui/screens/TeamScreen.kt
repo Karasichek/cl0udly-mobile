@@ -143,7 +143,7 @@ fun TeamPanel(addNow: Boolean = false, onAll: (() -> Unit)? = null, onCreated: (
                         Avatar(modelName(p, m))
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Txt(modelName(p, m), size = 16.sp, maxLines = 1)
-                            Txt(Team.cost(ref) + if (always) " · helps without asking" else " · asks first", size = 13.sp, color = c.textDim, maxLines = 2)
+                            Txt(app.ocmobile.data.I18n.t(Team.cost(ref)) + if (always) " · " + app.ocmobile.data.I18n.t("helps without asking") else " · " + app.ocmobile.data.I18n.t("asks first"), size = 13.sp, color = c.textDim, maxLines = 2, raw = true)
                         }
                         OcSwitch(always) { always = it; Team.setAlways(ref, it); Graph.chats.forgetRules() }
                         IconBtn(Ic.Close, { pool = pool - ref; Team.pool = pool; save() }, tint = c.textDim, size = 36.dp, iconSize = 17.dp)

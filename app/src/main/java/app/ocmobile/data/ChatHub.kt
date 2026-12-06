@@ -252,7 +252,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             "session.error" -> {
                 val msg = p.obj("error")?.obj("data")?.str("message") ?: p.obj("error")?.str("name")
                 // a Bun/fiber cancellation is a benign interruption, not a toast-worthy error
-                if (msg != null && !msg.contains("All fibers interrupted", ignoreCase = true)) toasts.tryEmit(msg)
+                if (msg != null && !msg.contains("All fibers interrupted", ignoreCase = true)) toasts.tryEmit(I18n.t(msg))
                 if (foreground) {
                     Sounds.play(Sounds.S.Error)
                     // a double knock for a failed reply, unlike the single tick of a finished one

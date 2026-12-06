@@ -1512,3 +1512,97 @@ bit.ly, t.co and the like wait for your yes	bit.ly, t.co и подобные ж�
 Paste instructions	Вставь инструкции
 From a custom GPT or a Claude project	Из кастомного GPT или проекта Claude
 OK	ОК
+5-hour	5 часов
+5-hour limit	5-часовой лимит
+Weekly · all models	Неделя · все модели
+Monthly	Каждый месяц
+Speech language	Язык речи
+Auto (the language you type in)	Авто (язык, на котором ты пишешь)
+The most natural one	Самый естественный
+Picked by you	Выбран тобой
+Natural	Естественный
+Clear	Чистый
+Basic	Базовый
+, online	, онлайн
+Natural, online	Естественный, онлайн
+Clear, online	Чистый, онлайн
+Basic, online	Базовый, онлайн
+Let the model decide	Пусть модель решит
+Thinks longer, answers slower	Думает дольше, отвечает медленнее
+Low	Низкий
+High	Высокий
+Max	Максимальный
+Makes changes and runs commands	Меняет файлы и выполняет команды
+Reads and plans, doesn't change files	Читает и планирует, не меняет файлы
+Build	Выполнение
+Choose a model	Выбери модель
+Auto-edit	Автоправка
+Edit files freely, ask before commands and web	Свободно правит файлы, спрашивает перед командами и интернетом
+File edits	Правка файлов
+Shell commands	Команды оболочки
+Web fetch	Запросы в интернет
+Outside the project	Вне проекта
+About me	Обо мне
+Work	Работа
+People	Люди
+Routines	Рутина
+Health	Здоровье
+Ideas	Идеи
+Music	Музыка
+Nothing picked — OpenCode files facts on any topic.	Ничего не выбрано — OpenCode раскладывает факты по любым темам.
+Nothing remembered yet	Пока ничего не запомнено
+Say "remember that…" in a chat, or add a fact below. I'll ask before keeping anything.	Скажи «запомни, что…» в чате или добавь факт ниже. Перед сохранением я спрошу.
+fact	факт
+facts	фактов
+shelf	полка
+shelves	полок
+free	бесплатно
+Show a notification on the phone right now	Показать уведомление на телефоне прямо сейчас
+Remind the user later with a notification	Напомнить позже уведомлением
+Set an alarm in the phone's Clock app	Поставить будильник в приложении «Часы»
+Read the text currently on the phone's clipboard	Прочитать текст из буфера обмена телефона
+Put text on the phone's clipboard so the user can paste it anywhere	Положить текст в буфер обмена, чтобы его можно было вставить где угодно
+Get the phone's current location (latitude, longitude, accuracy and, when available, the address)	Получить текущее местоположение телефона (широта, долгота, точность и, если доступно, адрес)
+Open the camera so the user takes a photo; returns the path of the saved JPEG, which you can then read	Открыть камеру, чтобы пользователь сделал фото; вернуть путь к сохранённому JPEG, который потом можно прочитать
+Copy a file from this environment into the phone's Downloads folder so the user can open or share it	Скопировать файл из окружения в папку «Загрузки» телефона, чтобы его можно было открыть или отправить
+Open a link on the phone (browser or the app that handles it)	Открыть ссылку на телефоне (в браузере или приложении, которое её обрабатывает)
+Show a web page you built in the app's preview with live reload: give a local dev server URL (http://localhost:5173) or the absolute path of an .html file	Показать созданную тобой веб-страницу в предпросмотре приложения с живым обновлением: укажи URL локального сервера разработки (http://localhost:5173) или абсолютный путь к .html-файлу
+Open Android's share sheet with text so the user can send it to any app (Telegram, mail…)	Открыть системное меню «Поделиться» с текстом, чтобы пользователь отправил его в любое приложение (Telegram, почту…)
+Battery, charging, network, local time and free storage of the phone	Батарея, зарядка, сеть, местное время и свободное место на телефоне
+helps without asking	помогает без вопросов
+asks first	сначала спрашивает
+chat model	модель чата
+needs a Pollinations key	нужен ключ Pollinations
+subscription: OpenCode Go	подписка: OpenCode Go
+subscription: GitHub Copilot	подписка: GitHub Copilot
+Default / OpenCode	По умолчанию / OpenCode
+You stopped this reply	Ты остановил этот ответ
+Send it again whenever you like.	Отправь снова, когда захочешь.
+The reply was interrupted	Ответ был прерван
+Continue the work, or send it again.	Продолжи работу или отправь снова.
+The model's service didn't accept the sign-in	Сервис модели не принял вход
+Sign in again, or pick a model that needs no account.	Войди снова или выбери модель, которой не нужен аккаунт.
+This chat got too long for the model	Этот чат стал слишком длинным для модели
+Compact it to free up room, or switch to a model with a bigger memory.	Сожми его, чтобы освободить место, или переключись на модель с большей памятью.
+The model sent a broken step	Модель прислала сломанный шаг
+Couldn't reach the model's server	Не удалось связаться с сервером модели
+The model's server is busy right now	Сервер модели сейчас занят
+Something went wrong with this reply	С этим ответом что-то пошло не так
+Explore	Поиск
+The default agent. Executes tools based on configured permissions.	Агент по умолчанию. Выполняет инструменты по настроенным разрешениям.
+Plan mode. Disallows all edit tools.	Режим плана. Запрещает все инструменты изменения.
+General-purpose agent for researching complex questions and executing multi-step tasks. Use this agent to execute multiple units of work in parallel.	Универсальный агент для исследования сложных вопросов и многошаговых задач. Используй его, чтобы выполнять несколько частей работы параллельно.
+Fast agent specialized for exploring codebases. Use this when you need to quickly find files by patterns (eg. "src/components/**/*.tsx"), search code for keywords (eg. "API endpoints"), or answer questions about the codebase (eg. "how do API endpoints work?"). When calling this agent, specify the desired thoroughness level: "quick" for basic searches, "medium" for moderate exploration, or "very thorough" for comprehensive analysis across multiple locations and naming conventions.	Быстрый агент для исследования кодовой базы. Используй, когда нужно быстро найти файлы по шаблону (например, "src/components/**/*.tsx"), поискать ключевые слова в коде (например, "API endpoints") или ответить на вопрос о проекте (например, "как работают API endpoints?"). При вызове укажи желаемую глубину: "quick" для базового поиска, "medium" для среднего или "very thorough" для полного анализа по разным местам и соглашениям именования.
+Your team	Твоя команда
+Writing the answer	Пишу ответ
+Reading a file	Читаю файл
+Editing files	Изменяю файлы
+Searching the code	Ищу в коде
+Reading a web page	Читаю веб-страницу
+Searching the web	Ищу в интернете
+Working with a subagent	Работаю с субагентом
+Planning the steps	Планирую шаги
+Using a skill	Использую навык
+Using the phone	Использую телефон
+connected	подключено
+asks	спрашивает

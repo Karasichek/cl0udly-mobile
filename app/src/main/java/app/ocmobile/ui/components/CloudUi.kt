@@ -930,7 +930,7 @@ internal fun CloudIntro(t: Float, exit: Float = 0f) {
         if (mAlpha > 0f) {
             val layer = androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height)
             drawContext.canvas.saveLayer(layer, androidx.compose.ui.graphics.Paint().apply { alpha = mAlpha })
-            drawIconCloud((size.width - wNow) / 2, yNow, wNow, if (e > 0f) CloudMood.Idle else mood, eyeDx, blink, c.bg)
+            drawIconCloud((size.width - wNow) / 2, yNow, wNow, if (e > 0f) CloudMood.Idle else mood, eyeDx, blink, if (c.isDark) c.bg else INK, outline = if (c.isDark) null else INK)
             drawContext.canvas.restore()
         }
 
@@ -954,14 +954,14 @@ private val MINI = listOf(
     "GGWWWWWWWWWW",
 )
 
-/** Mini cloud colors: white on the background in the dark theme, dark with white eyes in the light one. */
+/** Mini cloud colors: light on the dark theme, grey with dark eyes on the light one. */
 private class MiniInk(val body: Color, val grey: Color, val eye: Color, val accent: Color, val lilac: Color, val dim: Color)
 
 @Composable
 private fun miniInk(): MiniInk {
     val c = Oc.c
     return if (c.isDark) MiniInk(Color(0xFFF1F3F7), GREY, c.bg, Color(0xFF8FA6CC), Color(LILAC), c.textDim)
-    else MiniInk(INK, Color(0xFF6B6B70), Color.White, Color(0xFF4C618B), Color(0xFF7270C8), c.textDim)
+    else MiniInk(Color(0xFFD4D4DA), Color(0xFFA9A9B1), INK, Color(0xFF4C618B), Color(0xFF7270C8), c.textDim)
 }
 
 /**
@@ -1090,7 +1090,7 @@ internal fun CloudThinking(work: Work, modifier: Modifier) {
     androidx.compose.foundation.layout.Row(modifier.padding(vertical = 2.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         CloudWorkGlyph(work, 32.dp)
         androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp))
-        Txt(work.label + ".".repeat(dots), size = 15.sp, color = c.textDim)
+        Txt(app.ocmobile.data.I18n.t(work.label) + ".".repeat(dots), size = 15.sp, color = c.textDim, raw = true)
     }
 }
 

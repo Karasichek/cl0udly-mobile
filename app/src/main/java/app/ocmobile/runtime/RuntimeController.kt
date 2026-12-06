@@ -298,7 +298,7 @@ class RuntimeController(
             if (Limits.isLimit(null, tail)) {
                 val msg = "Free limit is used up. Open Settings → Providers and switch to another model."
                 state.value = RuntimeState.Crashed(msg)
-                runCatching { Graph.chats.toasts.tryEmit(msg) }
+                runCatching { Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t(msg)) }
                 delay(60_000)
             } else {
                 state.value = RuntimeState.Crashed("Server stopped (code $code). Restarting…")

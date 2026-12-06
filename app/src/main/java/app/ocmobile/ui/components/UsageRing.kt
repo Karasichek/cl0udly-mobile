@@ -224,7 +224,11 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
         prefs.limitProviders.contains("opencode-go") -> "OpenCode Go, estimated"
         else -> "Your limits, estimated"
     }
-    val windows = listOf("5-hour limit" to snap.fiveHour, "Weekly · all models" to snap.week, "Monthly" to snap.month)
+    val windows = listOf(
+        Triple("5-hour", "5-hour limit", snap.fiveHour),
+        Triple("Weekly", "Weekly · all models", snap.week),
+        Triple("Monthly", "Monthly", snap.month),
+    )
 
     val shape: Shape = when (look) {
         "terminal" -> RectangleShape
@@ -267,8 +271,8 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
                     if (look.kimiLike || look == "claude" || look == "notebook") Label(plan, size = 13.sp, color = c.textDim)
                     Spacer(Modifier.height(14.dp))
                     if (look.kimiLike) Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        windows.forEach { (label, w) -> KimiLimit(label.substringBefore(" ·").removeSuffix(" limit"), w, Modifier.weight(1f)) }
-                    } else windows.forEachIndexed { i, (label, w) ->
+                        windows.forEach { (short, _, w) -> KimiLimit(short, w, Modifier.weight(1f)) }
+                    } else windows.forEachIndexed { i, (_, label, w) ->
                         if (i > 0) Spacer(Modifier.height(14.dp))
                         LimitRow(label, w)
                     }

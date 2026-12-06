@@ -127,7 +127,7 @@ object LiveNotify {
             r.files.size.takeIf { it > 0 }?.let { count(it, "file", "files") },
         ).joinToString(" · ")
         val b = Notification.Builder(ctx, CH_LIVE)
-            .setSmallIcon(R.drawable.ic_stat).setContentTitle(r.step).setContentText(title).setSubText(counts)
+            .setSmallIcon(R.drawable.ic_stat).setContentTitle(I18n.t(r.step)).setContentText(title).setSubText(counts)
             .setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_PROGRESS)
             .setUsesChronometer(true).setWhen(r.started).setShowWhen(true)
             .setContentIntent(openChat(sid))

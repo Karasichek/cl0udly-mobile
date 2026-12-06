@@ -138,7 +138,7 @@ private fun HairlineThinking(work: Work, modifier: Modifier) {
 @Composable
 private fun NotebookThinking(work: Work, modifier: Modifier) {
     val c = Oc.c
-    val text = work.label + "…"
+    val text = app.ocmobile.data.I18n.t(work.label) + "…"
     val t = rememberInfiniteTransition(label = "ink")
     // 0..0.7 write letter by letter, 0.7..1 hold; the caret blinks
     val ph by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "ph")
@@ -272,7 +272,7 @@ private fun KimiThinking(work: Work, modifier: Modifier) {
         KimiMascot(Modifier.size(28.dp), c.accent, thinking = true)
         Spacer(Modifier.width(10.dp))
         Box(Modifier.clip(CircleShape).background(c.surfaceHigh).padding(horizontal = 14.dp, vertical = 7.dp)) {
-            Txt(work.label + ".".repeat(dots.toInt().coerceAtMost(3)), size = 14.sp, color = c.textDim)
+            Txt(app.ocmobile.data.I18n.t(work.label) + ".".repeat(dots.toInt().coerceAtMost(3)), size = 14.sp, color = c.textDim, raw = true)
         }
     }
 }

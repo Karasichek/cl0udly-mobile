@@ -129,7 +129,6 @@ fun ConnectScreen(providerId: String, nav: Nav) {
             } catch (e: Exception) { error = e.message ?: "GitHub did not confirm the sign-in"; state = "error" }
         }
     } else {
-        LaunchedEffect(Unit) { open(fp.url) }
         val owner = LocalLifecycleOwner.current
         DisposableEffect(owner) {
             val obs = LifecycleEventObserver { _, e ->
@@ -178,7 +177,7 @@ fun ConnectScreen(providerId: String, nav: Nav) {
                         size = 16.sp, color = c.textDim, lineHeight = 25.sp,
                     )
                     Spacer(Modifier.height(24.dp))
-                    Box(Modifier.clip(CircleShape).border(1.dp, c.border, CircleShape).tap { open(fp.url) }.padding(horizontal = 22.dp, vertical = 14.dp)) { Txt("Open ${fp.where} again", size = 16.sp) }
+                    Box(Modifier.clip(CircleShape).border(1.dp, c.border, CircleShape).tap { open(fp.url) }.padding(horizontal = 22.dp, vertical = 14.dp)) { Txt("Open ${fp.where}", size = 16.sp) }
                     Spacer(Modifier.height(28.dp))
                     Txt("or paste the key here", size = 14.sp, color = c.textDim)
                     Spacer(Modifier.height(8.dp))
@@ -195,7 +194,7 @@ fun ConnectScreen(providerId: String, nav: Nav) {
                         "saving" -> { Spinner(40.dp); Spacer(Modifier.height(20.dp)); Txt("Connecting…", size = 18.sp, color = c.textDim) }
                         "done" -> {
                             Box(Modifier.size(72.dp).clip(CircleShape).background(c.ok), contentAlignment = Alignment.Center) { Ico(Ic.Check, tint = c.bg, size = 40.dp) }
-                            Spacer(Modifier.height(20.dp)); Txt("${fp.title} connected", size = 22.sp, weight = FontWeight.Medium)
+                            Spacer(Modifier.height(20.dp)); Txt(app.ocmobile.data.I18n.t(fp.title) + " " + app.ocmobile.data.I18n.t("connected"), size = 22.sp, weight = FontWeight.Medium, raw = true)
                             Txt(Graph.catalog.selectedLabel(), Modifier.padding(top = 6.dp), size = 15.sp, color = c.textDim)
                         }
                         else -> {

@@ -489,7 +489,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     if (myQuestion != null) QuestionPanel(myQuestion, chat.directory)
                     else if (myPerm != null && myPerm.permission == "task") app.ocmobile.ui.components.TaskPermissionPanel(myPerm, chat.directory)
                     else if (myPerm != null) Column {
-                        if (myPerm.sessionID != id) Txt("${app.ocmobile.data.Team.display(allS[myPerm.sessionID]?.agent)} asks", Modifier.padding(start = 24.dp, bottom = 6.dp), size = 13.sp, color = Oc.c.accent)
+                        if (myPerm.sessionID != id) Txt(app.ocmobile.data.Team.display(allS[myPerm.sessionID]?.agent) + " " + app.ocmobile.data.I18n.t("asks"), Modifier.padding(start = 24.dp, bottom = 6.dp), size = 13.sp, color = Oc.c.accent, raw = true)
                         PermissionPanel(myPerm, chat.directory)
                     }
                 }
