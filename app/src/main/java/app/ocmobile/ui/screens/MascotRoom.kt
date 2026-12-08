@@ -89,6 +89,8 @@ private val LILAC = Color(0xFF9F9DF2)
 fun MascotRoom(nav: Nav) {
     val c = Oc.c
     var game by remember { mutableStateOf<String?>(null) }
+    // the back gesture leaves a game for the mini game page first, not the whole screen
+    androidx.activity.compose.BackHandler(game != null) { game = null }
     var talking by remember { mutableStateOf(false) }
     val statuses by Graph.chats.statuses.collectAsState()
     val busyId = statuses.entries.firstOrNull { it.value == "busy" || it.value == "retry" }?.key

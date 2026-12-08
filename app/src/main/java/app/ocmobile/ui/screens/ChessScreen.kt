@@ -106,6 +106,9 @@ fun ChessScreen(start: String? = null) {
     var result by remember { mutableStateOf(false) }
     LaunchedEffect(ChessGame.ended) { if (ChessGame.ended != endedBefore) result = true }
     LaunchedEffect(ChessGame.current) { if (!ChessGame.finished) result = false }
+    // back closes a page over the board first; with nothing open it leaves chess
+    androidx.activity.compose.BackHandler(result && ChessGame.finished) { result = false }
+    androidx.activity.compose.BackHandler(page != null && ChessGame.hasGame) { page = null }
     val v = ChessGame.version
 
     Box(Modifier.fillMaxSize()) {
