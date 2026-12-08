@@ -180,6 +180,8 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 }
                 SettingsRow("Sounds", subtitle = "Sent, done, the mascot", icon = Ic.Volume, trailing = { OcSwitch(prefs.sounds) { prefs.sounds = it; if (it) app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Done) } })
                 SettingsRow("Progress on lock screen", subtitle = "What the agent is doing, with Allow / Deny buttons", icon = Ic.ListCheck, trailing = { OcSwitch(prefs.liveNotify) { prefs.liveNotify = it } })
+                SettingsRow("Model per chat", subtitle = "Each chat keeps the model you picked in it", icon = Ic.Chat, trailing = { OcSwitch(prefs.modelPerChat) { prefs.modelPerChat = it } })
+                SettingsRow("Continue after a cut-off", subtitle = "When the provider drops a reply midway, the agent carries on by itself", icon = Ic.Refresh, trailing = { OcSwitch(prefs.autoContinue) { prefs.autoContinue = it } })
                 SettingsRow("Cost before sending", subtitle = "A hint under the message field", icon = Ic.Dollar, trailing = { OcSwitch(prefs.costHint) { prefs.costHint = it } })
                 SettingsRow("Notifications", icon = Ic.Bell, onClick = {
                     ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))

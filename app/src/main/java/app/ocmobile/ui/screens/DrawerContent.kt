@@ -61,7 +61,10 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
     val pinned = if (Graph.prefs.drawerPinned) sessions.filter { it.id in pinnedIds } else emptyList()
     val prefs = Graph.prefs
     val showPinned = prefs.drawerPinned
-    val recent = sessions.filter { !showPinned || it.id !in pinnedIds }.let { l -> prefs.drawerRecent.toIntOrNull()?.let { l.take(it) } ?: l }
+    // "Show more" adds 20 at a time, for as long as the menu stays open
+    var more by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(0) }
+    val rest = sessions.count { !prefs.drawerPinned || it.id !in pinnedIds }
+    val recent = sessions.filter { !showPinned || it.id !in pinnedIds }.let { l -> prefs.drawerRecent.toIntOrNull()?.let { l.take(it + more) } ?: l }
     fun go(r: Route) { close(); nav.root(r) }
 
     Box(Modifier.fillMaxSize().screenBackdrop("DrawerContent1")) {
@@ -97,6 +100,10 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
                 item { Txt(if (Oc.look.id.kimiLike) "Chat history" else "Recents", Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp), size = 16.sp, color = c.textDim) }
                 items(recent, key = { "r" + it.id }) { SessionRow(it, statuses[it.id], nav, close) }
             }
+                // the list is cut (Settings → Side menu → Recent chats): the next ones open right here, like in Claude
+                if (loaded && recent.size < rest) item {
+                    Txt("Show more", Modifier.padding(horizontal = 10.dp).fillMaxWidth().clip(Oc.round(12.dp)).tap(scale = 1f) { more += 20 }.padding(horizontal = 14.dp, vertical = 15.dp), size = 16.sp, color = c.textDim)
+                }
             if (loaded && recent.isEmpty() && pinned.isEmpty()) item { Txt("No sessions yet", Modifier.padding(start = 24.dp, top = 8.dp), size = 16.sp, color = c.textDim) }
         }
         }

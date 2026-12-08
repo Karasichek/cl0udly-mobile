@@ -128,6 +128,14 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     var touching by remember { mutableStateOf(false) }
     var voice by remember { mutableStateOf(false) }
     var sendingNow by remember { mutableStateOf(false) }
+    // this chat's own model in the picker while it is open, the last picked one again after
+    androidx.compose.runtime.DisposableEffect(id) {
+        app.ocmobile.data.ChatModels.enter(id)
+        onDispose { app.ocmobile.data.ChatModels.leave(id) }
+    }
+    // an older chat with nothing saved yet: its model is read from the replies once they load
+    val loaded = chat.messages.isNotEmpty()
+    LaunchedEffect(id, loaded) { if (loaded) app.ocmobile.data.ChatModels.enter(id) }
     // what you were typing stays with the chat (across leaving it and closing the app) until you send or erase it
     LaunchedEffect(id) {
         (Graph.chats.drafts.remove(id) ?: Graph.prefs.draft(id).takeIf { it.isNotEmpty() })?.let { state.text = it }
@@ -210,8 +218,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
         }
     }
     // first time the chat is shown: straight to the end, without scrolling through the whole history
+    // opened from a search result: to that message instead (it lights up for a moment)
+    val jumpTo = remember(id) { app.ocmobile.data.Search.jump?.takeIf { it.first == id }?.second.also { if (it != null) app.ocmobile.data.Search.jump = null } }
+    var lit by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(chat.messages.isNotEmpty()) {
-        if (chat.messages.isNotEmpty() && megaRun == null) listState.scrollToItem(chat.messages.size)
+        if (chat.messages.isNotEmpty() && megaRun == null && jumpTo == null) listState.scrollToItem(chat.messages.size)
     }
 
     fun imageList(): List<String> = chat.messages.flatMap { m ->
@@ -286,6 +297,20 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         }
                     }
                 }
+                LaunchedEffect(jumpTo, turns.size) {
+                    if (jumpTo == null || lit == jumpTo + "/done") return@LaunchedEffect
+                    val at = turns.indexOfFirst { t -> t.any { it.id == jumpTo } }
+                    if (at < 0) {
+                        // older than the 400 loaded, or not here yet: wait for the load, then the end as usual
+                        if (chat.live) { lit = jumpTo + "/done"; listState.scrollToItem(chat.messages.size) }
+                        return@LaunchedEffect
+                    }
+                    stick = false
+                    listState.scrollToItem(at, -with(dens) { 96.dp.roundToPx() })
+                    lit = jumpTo
+                    kotlinx.coroutines.delay(1600)
+                    lit = jumpTo + "/done"
+                }
                 // Like in Claude: a message sent here goes to the top of the screen with room below for the reply,
                 // instead of sitting at the bottom with nowhere to scroll; the room shrinks as the reply fills it.
                 // Only for a message sent since the chat opened (or just before, from Home), so old chats end as they did.
@@ -337,7 +362,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         val open = { u: String -> val l = imageList(); viewer = l to l.indexOf(u).coerceAtLeast(0) }
                         // our own bubble already appeared as a draft (zzzz-local-…); the real one from the server replaces it without appearing twice
                         Appear(animate = chat.live && head.id !in chat.initialIds && !(m.info.isUser && !m.id.startsWith("zzzz-local")), modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) {
-                            Column {
+                            val found by androidx.compose.animation.core.animateFloatAsState(if (lit != null && turn.any { it.id == lit }) 1f else 0f, tween(if (lit != null) 150 else 600), label = "found")
+                            Column(if (found > 0f) Modifier.background(Oc.c.accent.copy(alpha = 0.12f * found), Oc.round(16.dp)) else Modifier) {
                             ChapterLine(id, head.id)
                             if (head !== m) ChapterLine(id, m.id)
                             if (m.info.isUser) {
@@ -706,10 +732,14 @@ private fun RetryCard(r: app.ocmobile.data.RetryInfo, nav: Nav, onStop: () -> Un
     val c = Oc.c
     val ctx = LocalContext.current
     val free = r.message.contains("Free usage", ignoreCase = true)
+    val vpn = free && app.ocmobile.runtime.Dns.onVpn(ctx)
+    val dns = !free && Regex("EAI_AGAIN|ENOTFOUND|getaddrinfo").containsMatchIn(r.message)
     app.ocmobile.ui.components.Notice(
         if (free) Ic.Clock else Ic.Warning,
-        if (free) "The free limit is used up" else r.title ?: "The provider is not answering",
-        if (free) "OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away."
+        if (free) "The free limit is used up" else if (dns) "No connection to the provider" else r.title ?: "The provider is not answering",
+        if (free) "OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away." +
+            (if (vpn) " A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on." else "")
+        else if (dns) "The phone couldn't look up the provider's address. Check the internet, or turn off the VPN or Private DNS for a moment."
         else "OpenCode keeps trying by itself. Stop it to send your next message with another model.",
         app.ocmobile.ui.components.Tone.Wait, Modifier.padding(top = 12.dp),
         meta = r.nextAt?.let { at -> {
@@ -722,7 +752,9 @@ private fun RetryCard(r: app.ocmobile.data.RetryInfo, nav: Nav, onStop: () -> Un
         } },
         details = r.message,
         actions = {
-            if (free) app.ocmobile.ui.components.NoticeButton("Free options", { nav.push(app.ocmobile.ui.Route.Login) }, primary = true)
+            // the exceptions live in the VPN app; the phone's VPN page opens its settings with the gear
+            if (vpn) app.ocmobile.ui.components.NoticeButton("VPN settings", { runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_VPN_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }, primary = true)
+            if (free) app.ocmobile.ui.components.NoticeButton("Free options", { nav.push(app.ocmobile.ui.Route.Login) }, primary = !vpn)
             else app.ocmobile.ui.components.NoticeButton("Connect provider", { nav.push(app.ocmobile.ui.Route.Providers) }, primary = true)
             r.link?.let { l -> app.ocmobile.ui.components.NoticeButton(r.label?.replaceFirstChar { it.uppercase() } ?: "Open", { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(l)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }) }
             app.ocmobile.ui.components.NoticeButton("Stop", onStop, danger = true)

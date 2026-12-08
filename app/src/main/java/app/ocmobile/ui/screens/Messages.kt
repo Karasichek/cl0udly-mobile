@@ -366,6 +366,9 @@ private fun troubleOf(name: String?, message: String): Trouble {
         // the new model's provider runs its own filter over the whole chat, pictures included
         m.contains("content filter") || m.contains("content_filter") || m.contains("content-filter") || m.contains("content management policy") ->
             Trouble("The model's provider blocked this reply", "Its filter flagged something in this chat, often a picture. Another model may answer, or ask in a new chat.")
+        // the provider (often a reseller) dropped the reply midway; it may have charged for the part it sent
+        m.contains("stream_interrupted") || m.contains("stream interrupted") || m.contains("поток прерван") ->
+            Trouble("The provider cut the reply off midway", "This is on the provider's side. It may have charged for the part it sent, so check your balance there before trying again, or pick another model.")
         m.contains("overloaded") || m.contains("503") || m.contains("502") || m.contains("unavailable") ->
             Trouble("The model's server is busy right now", "Try again in a moment, or pick another model.")
         else -> Trouble("Something went wrong with this reply", "Try again, or pick another model.")

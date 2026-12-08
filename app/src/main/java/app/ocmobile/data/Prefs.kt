@@ -43,6 +43,7 @@ class Prefs(ctx: Context) {
 
     // Side menu: its sections in order (hidden ones are left out), then what the chat list shows
     var drawerSections by str("drawer_sections", "scheduled,devices,projects,artifacts,memory,mascot,settings")
+    // the last 12, then "Show more" under them, like the Claude app
     var drawerRecent by str("drawer_recent", "12")
     var drawerByDay by bool("drawer_by_day", true)
     var replyCards by bool("reply_cards", true)
@@ -233,6 +234,11 @@ class Prefs(ctx: Context) {
     var providerId by str("model_provider", "")
     var modelId by str("model_id", "")
     var variant by str("model_variant", "")
+    /** Each chat remembers its model (ChatModels); off: one model for all chats. */
+    var modelPerChat by bool("model_per_chat", true)
+    var autoContinue by bool("auto_continue", true)
+    /** The model picked last, provider<tab>model<tab>variant: what a new chat starts with. */
+    var defaultModel by str("default_model", "")
     var agent by str("agent", "build")
     /** Saved setups (Profiles): name, provider, model, variant, agent, permission mode; tab-separated, one per line. */
     var profiles by str("profiles", "")
@@ -275,6 +281,9 @@ class Prefs(ctx: Context) {
     }
 
     /** What you were typing in a chat, kept until you send it or erase it. */
+    fun chatModel(sessionId: String): String = sp.getString("chat_model_$sessionId", null).orEmpty()
+    fun setChatModel(sessionId: String, k: String) { sp.edit().putString("chat_model_$sessionId", k).apply() }
+
     fun draft(sessionId: String): String = sp.getString("draft_$sessionId", null).orEmpty()
     fun setDraft(sessionId: String, text: String) {
         sp.edit().apply { if (text.isBlank()) remove("draft_$sessionId") else putString("draft_$sessionId", text) }.apply()

@@ -479,7 +479,8 @@ private fun KimiNavRow(title: String, value: String?, onClick: () -> Unit) {
     val c = Oc.c
     Row(Modifier.fillMaxWidth().tap(scale = 1f, onClick = onClick).padding(horizontal = 28.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Txt(title, Modifier.weight(1f), size = 19.sp, weight = FontWeight.Medium, maxLines = 1)
-        if (value != null) { Txt(value, size = 18.sp, color = c.textDim, maxLines = 1); Spacer(Modifier.width(10.dp)) }
+        // a gap the long Russian titles ("Уровень рассуждений") used to run into the value without
+        if (value != null) { Spacer(Modifier.width(14.dp)); Txt(value, size = 18.sp, color = c.textDim, maxLines = 1); Spacer(Modifier.width(10.dp)) }
         Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp)
     }
 }

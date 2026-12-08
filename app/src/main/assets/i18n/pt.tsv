@@ -1827,3 +1827,17 @@ The largest thinking budget	O maior orçamento de raciocínio
 Drag the corners	Arraste os cantos
 Saving…	Salvando…
 Show your latest photos here	Mostrar aqui suas fotos mais recentes
+Model per chat	Modelo por conversa
+Each chat keeps the model you picked in it	Cada conversa guarda o modelo escolhido nela
+The phone couldn't look up the provider's address. Check the internet, or turn off the VPN or Private DNS for a moment.	O telefone não conseguiu encontrar o endereço do provedor. Verifique a internet ou desligue a VPN ou o DNS privado por um momento.
+No connection to the provider	Sem conexão com o provedor
+OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away. A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	O servidor do OpenCode limita os modelos grátis embutidos, e esperar nem sempre ajuda. Outro modelo grátis ou seu próprio provedor continua na hora. Uma VPN divide o endereço com outras pessoas, e o limite conta todas. Adicione o cl0udly às exceções da VPN (split tunneling) e os modelos grátis saem do seu próprio endereço com a VPN ligada.
+VPN settings	Configurações da VPN
+The provider cut the reply off midway	O provedor cortou a resposta no meio
+This is on the provider's side. It may have charged for the part it sent, so check your balance there before trying again, or pick another model.	Isso é do lado do provedor. Ele pode ter cobrado pela parte enviada, então confira o saldo lá antes de tentar de novo, ou escolha outro modelo.
+Continue after a cut-off	Continuar após um corte
+When the provider drops a reply midway, the agent carries on by itself	Se o provedor cortar a resposta no meio, o agente continua sozinho
+Continue from where you stopped.	Continue de onde parou.
+The provider cut the reply off, continuing	O provedor cortou a resposta, continuando
+Show more	Mostrar mais
+%d more	mais %d

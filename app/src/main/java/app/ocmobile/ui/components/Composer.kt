@@ -830,6 +830,7 @@ internal fun pickModel(providerId: String, m: app.ocmobile.api.ModelInfo) {
     prefs.megaArmed = false
     prefs.providerId = providerId; prefs.modelId = m.id
     if (prefs.variant !in m.variantNames) prefs.variant = ""
+    app.ocmobile.data.ChatModels.picked()
     val key = "$providerId/${m.id}"
     val recent = prefs.recentModels.split(',').filter { it.isNotBlank() }
     // a model already in the short list keeps its place: picking the second one must not make it the first

@@ -134,7 +134,7 @@ class RuntimeController(
             f.delete()
             f.writeText(text)
         }
-        w("/etc/resolv.conf", "nameserver 1.1.1.1\nnameserver 8.8.8.8\n")
+        Dns.write(paths, Dns.servers(app))
         w("/etc/hosts", "127.0.0.1 localhost\n::1 localhost ip6-localhost\n")
         w("/etc/hostname", "opencode-mobile\n")
         // apt inside proot can't drop privileges to the _apt user.
@@ -161,6 +161,7 @@ class RuntimeController(
     suspend fun supervise() = withContext(Dispatchers.IO) {
         stopRequested = false
         Storage.slimApt(paths)
+        Dns.watch(app, paths)
         var failures = 0
         var windowStart = System.currentTimeMillis()
         while (isActive && !stopRequested) {

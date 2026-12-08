@@ -78,7 +78,13 @@ object OutFiles {
     fun find(text: String): List<File> {
         if (Graph.devices.isRemote || '/' !in text) return emptyList()
         val paths = LinkedHashSet<String>()
-        listOf(linkRe, tickRe, lineRe).forEach { re -> re.findAll(text).forEach { paths.add(it.groupValues[1].trimEnd('.', ',', ';', ':')) } }
+        linkRe.findAll(text).forEach { paths.add(it.groupValues[1].trimEnd('.', ',', ';', ':')) }
+        // a path merely named in the text (`/tmp/mkchart.py`, a tool like rsvg-convert) is the agent's own work,
+        // not something for the user: only handouts and what is in the outbox get a card
+        listOf(tickRe, lineRe).forEach { re -> re.findAll(text).forEach { m ->
+            val p = m.groupValues[1].trimEnd('.', ',', ';', ':')
+            if (p.startsWith("$OUTBOX/") || p.substringAfterLast('/').substringAfterLast('.', "").lowercase() in handout) paths.add(p)
+        } }
         return paths.mapNotNull { host(it) }.distinctBy { it.path }.take(8)
     }
 

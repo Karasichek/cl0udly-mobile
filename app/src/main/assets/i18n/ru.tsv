@@ -1830,3 +1830,17 @@ The largest thinking budget	Предельный бюджет размышлен
 Drag the corners	Потяни за углы
 Saving…	Сохраняю…
 Show your latest photos here	Показывать здесь последние фото
+Model per chat	Своя модель в каждом чате
+Each chat keeps the model you picked in it	Чат помнит модель, выбранную в нём
+The phone couldn't look up the provider's address. Check the internet, or turn off the VPN or Private DNS for a moment.	Телефон не смог узнать адрес провайдера. Проверь интернет или ненадолго выключи VPN или частный DNS.
+No connection to the provider	Нет связи с провайдером
+OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away. A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	Сервер OpenCode ограничивает встроенные бесплатные модели, и ожидание помогает не всегда. Другая бесплатная модель или свой провайдер продолжат сразу. VPN делит свой адрес с другими людьми, и лимит считает всех вместе. Добавь cl0udly в исключения VPN (раздельное туннелирование): бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
+VPN settings	Настройки VPN
+The provider cut the reply off midway	Провайдер оборвал ответ на середине
+This is on the provider's side. It may have charged for the part it sent, so check your balance there before trying again, or pick another model.	Это на стороне провайдера. Он мог списать деньги за уже отправленную часть, так что перед повтором проверь баланс у него или выбери другую модель.
+Continue after a cut-off	Продолжать после обрыва
+When the provider drops a reply midway, the agent carries on by itself	Если провайдер оборвал ответ, агент сам продолжит с того же места
+Continue from where you stopped.	Продолжай с того места, где остановился.
+The provider cut the reply off, continuing	Провайдер оборвал ответ, продолжаю
+Show more	Показать ещё
+%d more	ещё %d
