@@ -58,7 +58,7 @@ internal fun GameCard(id: String, name: String, what: String, modifier: Modifier
     }
 }
 
-private fun DrawScope.drawGamePreview(id: String, ink: Color, dim: Color, accent: Color, surface: Color, dark: Boolean) {
+internal fun DrawScope.drawGamePreview(id: String, ink: Color, dim: Color, accent: Color, surface: Color, dark: Boolean) {
     val w = size.width; val h = size.height
     val u = 1.dp.toPx()
     when (id) {
