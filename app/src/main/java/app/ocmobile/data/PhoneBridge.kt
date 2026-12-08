@@ -250,6 +250,9 @@ object PhoneBridge {
         if (required.isNotEmpty()) putJsonArray("required") { required.forEach { add(JsonPrimitive(it)) } }
     }
 
+    /** Dev servers often listen on 127.0.0.1 only; the WebView may resolve localhost to ::1 first. */
+    private fun httpTarget(t: String) = t.replace("://localhost", "://127.0.0.1").replace("://0.0.0.0", "://127.0.0.1")
+
     private fun JsonObject.s(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it.isString || it.content != "null" }?.content
     private fun JsonObject.i(k: String) = (this[k] as? JsonPrimitive)?.intOrNull ?: s(k)?.toDoubleOrNull()?.toInt()
 
@@ -308,16 +311,23 @@ object PhoneBridge {
                 schema(emptyList(), "save_to" to ("string" to "Folder to save into (default /root/outbox/photos)"))) { a -> takePhoto(a.s("save_to") ?: "/root/outbox/photos") },
             Tool("save_to_downloads", "Downloads", "Copy a file from this environment into the phone's Downloads folder so the user can open or share it.",
                 schema(listOf("path"), "path" to ("string" to "Absolute path of the file"))) { a -> saveToDownloads(a.s("path") ?: error("path is required")) },
-            Tool("open_url", "Links", "Open a link on the phone (browser or the app that handles it).",
-                schema(listOf("url"), "url" to ("string" to "http(s), tel:, mailto:, geo: …"))) { a ->
-                needOpen()
-                withContext(Dispatchers.Main) { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.s("url"))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                "Opened."
+            Tool("open_url", "Links", "Open a link for the user. Use it whenever they ask to open, show or visit a link or site. where=\"app\" (default for http/https) shows the page in the app's built-in browser; where=\"browser\" hands it to the phone's browser or the app that handles it (logins, payments, tel:, mailto:, geo:).",
+                schema(listOf("url"), "url" to ("string" to "http(s), tel:, mailto:, geo: …"), "where" to ("string" to "\"app\" (in-app browser) or \"browser\" (system browser / matching app)"))) { a ->
+                val raw = a.s("url") ?: error("url is required")
+                val http = raw.startsWith("http://") || raw.startsWith("https://")
+                if (http && a.s("where")?.lowercase() != "browser") {
+                    Graph.chats.openRequest.value = "route:preview:" + httpTarget(raw)
+                    "Opened in the app's browser."
+                } else {
+                    needOpen()
+                    withContext(Dispatchers.Main) { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(raw)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    "Opened in the browser."
+                }
             },
             Tool("preview", "Preview", "Show a web page you built in the app's preview with live reload: give a local dev server URL (http://localhost:5173) or the absolute path of an .html file.",
                 schema(listOf("target"), "target" to ("string" to "URL or absolute path to an .html file"))) { a ->
                 val t = a.s("target") ?: error("target is required")
-                val url = if (t.startsWith("http")) t.replace("://localhost", "://127.0.0.1").replace("://0.0.0.0", "://127.0.0.1") else previewUrl(t)
+                val url = if (t.startsWith("http")) httpTarget(t) else previewUrl(t)
                 Graph.chats.openRequest.value = "route:preview:$url"
                 "The preview is open in the app."
             },
