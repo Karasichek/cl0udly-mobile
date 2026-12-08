@@ -165,6 +165,12 @@ fun ComposerHost(
         val u = cameraUri
         if (ok && u != null) state.attachments.add(Attachments.describe(ctx, u))
     }
+    // CAMERA is declared (the QR scanner needs it), and Android then refuses the camera intent until it is granted.
+    val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val u = cameraUri
+        if (granted && u != null) runCatching { camera.launch(u) }.onFailure { Graph.chats.toasts.tryEmit("No camera app is available") }
+        else if (!granted) Graph.chats.toasts.tryEmit("Camera permission is needed to take a photo")
+    }
 
     val terminal = Oc.terminal
     fun openPlus() {
@@ -176,7 +182,9 @@ fun ComposerHost(
         val f = File(ctx.cacheDir, "camera").apply { mkdirs() }.let { File(it, "cam-${System.currentTimeMillis()}.jpg") }
         val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
         cameraUri = u
-        camera.launch(u)
+        if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            runCatching { camera.launch(u) }.onFailure { Graph.chats.toasts.tryEmit("No camera app is available") }
+        } else askCamera.launch(android.Manifest.permission.CAMERA)
     }
     val model = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)
     val modelName = model?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Select model" }
@@ -439,12 +447,7 @@ fun ComposerHost(
             onDismiss = { state.showAdd = false },
             sessionId = sessionId,
             nav = nav,
-            onCamera = {
-                val f = File(ctx.cacheDir, "camera").apply { mkdirs() }.let { File(it, "cam-${System.currentTimeMillis()}.jpg") }
-                val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
-                cameraUri = u
-                camera.launch(u)
-            },
+            onCamera = { openCamera() },
             onPhotos = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onFiles = { files.launch(arrayOf("*/*")) },
             onVoice = onVoice,
@@ -456,10 +459,7 @@ fun ComposerHost(
             nav = nav,
             onCamera = {
                 state.showAdd = false
-                val f = File(ctx.cacheDir, "camera").apply { mkdirs() }.let { File(it, "cam-${System.currentTimeMillis()}.jpg") }
-                val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
-                cameraUri = u
-                camera.launch(u)
+                openCamera()
             },
             onPhotos = { state.showAdd = false; photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onFiles = { state.showAdd = false; files.launch(arrayOf("*/*")) },

@@ -1,5 +1,7 @@
 package app.ocmobile.data
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -16,14 +18,29 @@ class PhotoActivity : ComponentActivity() {
         finish()
     }
 
+    // CAMERA is declared (the QR scanner needs it), and Android then refuses the camera intent until it is granted.
+    private val ask = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) shootNow() else fail()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // after a recreate (rotation, low memory) the camera is already open, just remember the file
         savedInstanceState?.getString("file")?.let { file = File(it); return }
         val f = File(File(cacheDir, "camera").apply { mkdirs() }, "agent-${System.currentTimeMillis()}.jpg")
         file = f
+        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) shootNow() else ask.launch(Manifest.permission.CAMERA)
+    }
+
+    private fun shootNow() {
+        val f = file ?: return fail()
         val uri: Uri = FileProvider.getUriForFile(this, "$packageName.files", f)
-        runCatching { shoot.launch(uri) }.onFailure { PhoneBridge.photo?.complete(null); finish() }
+        runCatching { shoot.launch(uri) }.onFailure { fail() }
+    }
+
+    private fun fail() {
+        PhoneBridge.photo?.complete(null)
+        finish()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
