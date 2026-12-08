@@ -251,6 +251,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
 
     private fun handle(e: EventHub.Event) {
         val p = e.props
+        // the app's own sessions (a chess move, a level test) stay out of the chats and the notification
+        if ((e.type == "session.created" || e.type == "session.updated") && HiddenSessions.claim(p.obj("info"), "/tmp")) return
+        if (HiddenSessions.has(p.str("sessionID") ?: p.obj("info")?.str("sessionID") ?: p.obj("part")?.str("sessionID") ?: p.obj("info")?.str("id"))) return
         when (e.type) {
             "session.created", "session.updated" -> p.obj("info")?.let {
                 runCatching { OcJson.decodeFromJsonElement(Session.serializer(), it) }.getOrNull()?.let(::upsert)
