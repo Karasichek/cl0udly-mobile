@@ -1,0 +1,29 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{kt,kts}]
+ktlint_code_style = intellij_idea
+# The house style is deliberately dense: long lines, several statements on one line and
+# compact wrapped argument lists. These rules would rewrite most of the code, so they are off.
+max_line_length = off
+ktlint_standard_statement-wrapping = disabled
+ktlint_standard_multiline-if-else = disabled
+ktlint_standard_argument-list-wrapping = disabled
+# block bodies and continuation lines are indented loosely on purpose
+ktlint_standard_indent = disabled
+ktlint_standard_wrapping = disabled
+ktlint_standard_trailing-comma-on-call-site = disabled
+ktlint_standard_trailing-comma-on-declaration-site = disabled
+ktlint_standard_function-literal = disabled
+ktlint_standard_no-multi-spaces = disabled
+ktlint_standard_spacing-between-declarations-with-comments = disabled
+ktlint_standard_import-ordering = disabled
+# Composable functions are PascalCase by convention.
+ktlint_function_naming_ignore_when_annotated_with = Composable
