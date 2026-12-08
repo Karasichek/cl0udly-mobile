@@ -7,3 +7,6 @@ local.properties
 *.jks
 *.keystore
 dist/
+
+# local ktlint binary for the pre-commit hook
+tools/ktlint/

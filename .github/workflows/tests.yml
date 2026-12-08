@@ -16,11 +16,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Lint changed Kotlin files
+        if: github.event_name == 'pull_request' || github.event.before != '0000000000000000000000000000000000000000'
+        run: |
+          curl -fsSL -o /tmp/ktlint.zip https://github.com/pinterest/ktlint/releases/download/1.7.1/ktlint-1.7.1.zip
+          unzip -q /tmp/ktlint.zip -d /tmp
+          KTLINT=/tmp/ktlint-1.7.1/bin/ktlint tools/ktlint-changed.sh \
+            ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
 
       - uses: gradle/actions/setup-gradle@v4
 
