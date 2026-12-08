@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
@@ -62,6 +63,9 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlin.math.roundToInt
+import app.ocmobile.data.I18n
 import app.ocmobile.Graph
 import app.ocmobile.data.Chess
 import app.ocmobile.data.ChessGame
@@ -94,21 +98,19 @@ fun ChessScreen() {
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 8.dp)) {
-            RivalRow()
-            Spacer(Modifier.height(8.dp))
-            Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+            PlayerStrip(you = false)
+            Box(Modifier.fillMaxWidth()) {
                 Board()
                 if (finished && banner) ResultCard({ banner = false }) { setup = true }
+                SpeechBubble()
             }
-            Spacer(Modifier.height(8.dp))
-            SideRow(you = true)
-            Spacer(Modifier.height(6.dp))
+            PlayerStrip(you = true)
             MoveList(v)
             Spacer(Modifier.weight(1f))
             Controls { setup = true }
         }
         AnimatedVisibility(setup, enter = fadeIn(tween(120)), exit = fadeOut(tween(100))) {
-            NewGamePanel { setup = false }
+            NewGamePage { setup = false }
         }
     }
 }
@@ -162,8 +164,10 @@ private fun Board() {
         val row = if (flip) Chess.rank(sq) else 7 - Chess.rank(sq)
         return Offset(col * side, row * side)
     }
+    // the gesture handler outlives recompositions: read the moves now, not the list from when it started
     fun tryMove(from: Int, to: Int, byDrag: Boolean): Boolean {
-        val m = legal.filter { Chess.from(it) == from && Chess.dest(it) == to }
+        val now = if (ChessGame.yourTurn) ChessGame.pos.legal() else emptyList()
+        val m = now.filter { Chess.from(it) == from && Chess.dest(it) == to }
         if (m.isEmpty()) return false
         selected = -1
         if (m.size > 1) { promo = from to to; return true }
@@ -173,7 +177,7 @@ private fun Board() {
         return true
     }
 
-    Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(Oc.round(10.dp))) {
+    Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
         Canvas(
             Modifier.fillMaxSize().pointerInput(flip) {
                 awaitEachGesture {
@@ -265,7 +269,7 @@ private fun Board() {
         promo?.let { (from, to) ->
             PromoPicker(ChessGame.youBlack, onPick = { kind ->
                 promo = null
-                legal.firstOrNull { Chess.from(it) == from && Chess.dest(it) == to && Chess.promo(it) == kind }?.let { haptic(); ChessGame.play(it) }
+                ChessGame.pos.legal().firstOrNull { Chess.from(it) == from && Chess.dest(it) == to && Chess.promo(it) == kind }?.let { haptic(); ChessGame.play(it) }
             }, onCancel = { promo = null })
         }
     }
@@ -290,55 +294,67 @@ private fun PromoPicker(black: Boolean, onPick: (Int) -> Unit, onCancel: () -> U
 
 // ---------- the rows around the board ----------
 
+/** A player's strip above or below the board, as on chess.com: a picture, the name, what they took. */
 @Composable
-private fun RivalRow() {
+private fun PlayerStrip(you: Boolean) {
     val c = Oc.c
     ChessGame.version
-    val talk = ChessGame.talk
-    val line = ChessGame.line
-    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val mood = when (ChessGame.mood) {
-                "happy" -> CloudMood.Happy; "angry" -> CloudMood.Angry; "surprised" -> CloudMood.Surprised
-                else -> if (ChessGame.thinking) CloudMood.Drowsy else CloudMood.Idle
+    Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).clip(Oc.round(8.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) {
+            if (you) {
+                val photo = remember { Graph.prefs.avatarPath.takeIf { it.isNotBlank() }?.let { runCatching { android.graphics.BitmapFactory.decodeFile(it)?.asImageBitmap() }.getOrNull() } }
+                if (photo != null) androidx.compose.foundation.Image(photo, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                else Ico(Ic.User, tint = c.textDim, size = 24.dp)
+            } else {
+                val mood = when (ChessGame.mood) {
+                    "happy" -> CloudMood.Happy; "angry" -> CloudMood.Angry; "surprised" -> CloudMood.Surprised
+                    else -> if (ChessGame.thinking) CloudMood.Drowsy else CloudMood.Idle
+                }
+                Canvas(Modifier.size(width = 32.dp, height = 19.dp)) { drawIconCloud(0f, 0f, size.width, mood, 0f, 0f, INK, outline = if (c.isDark) null else INK) }
             }
-            Canvas(Modifier.size(width = 48.dp, height = 28.dp)) {
-                drawIconCloud(0f, 0f, size.width, mood, 0f, 0f, INK, outline = if (c.isDark) null else INK)
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Txt(rivalName(), size = 15.sp, weight = FontWeight.Medium, maxLines = 1, raw = true)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (ChessGame.rival == "engine") {
-                        Txt(LEVELS[(ChessGame.level - 1).coerceIn(0, 4)], size = 12.sp, color = c.textDim, maxLines = 1)
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    if (ChessGame.thinking) {
-                        Spinner(10.dp, color = c.textDim, stroke = 1.5.dp)
-                        Spacer(Modifier.width(6.dp))
-                        Txt("Thinking…", size = 12.sp, color = c.textDim)
-                    } else Captured(byYou = false)
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val name = if (you) Graph.prefs.userName.ifBlank { I18n.t("You") } else rivalName()
+                Txt(name, size = 15.sp, weight = FontWeight.SemiBold, maxLines = 1, raw = true, modifier = Modifier.weight(1f, fill = false))
+                if (!you && ChessGame.rival == "engine") {
+                    Spacer(Modifier.width(6.dp))
+                    Txt(LEVELS[(ChessGame.level - 1).coerceIn(0, 4)].first, size = 13.sp, color = c.textDim, maxLines = 1)
                 }
             }
+            Captured(byYou = you)
         }
-        if (talk && line.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            AnimatedContent(line, label = "chess-say", transitionSpec = { (fadeIn(tween(90)) + scaleIn(tween(120), initialScale = 0.94f)) togetherWith fadeOut(tween(60)) }) { t ->
-                Box(
-                    Modifier.fillMaxWidth().clip(Oc.round(14.dp)).background(c.surface).border(1.dp, c.border, Oc.round(14.dp))
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                ) { Txt(t, size = 14.sp, lineHeight = 19.sp, raw = true) }
-            }
-        }
+        if (!you && ChessGame.thinking) Spinner(16.dp, color = c.textDim, stroke = 2.dp)
+        // whose turn it is: a small dot by the one to move
+        if (!ChessGame.finished && !(!you && ChessGame.thinking) && (ChessGame.pos.black == ChessGame.youBlack) == you)
+            Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.accent))
     }
 }
 
+/** What the rival says: a small bubble from its picture over the top of the board, gone after a few seconds. */
 @Composable
-private fun SideRow(you: Boolean) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Txt("You", size = 15.sp, weight = FontWeight.Medium)
-        Spacer(Modifier.width(10.dp))
-        Captured(byYou = you)
+private fun SpeechBubble() {
+    val c = Oc.c
+    val line = ChessGame.line
+    var shown by remember { mutableStateOf("") }
+    LaunchedEffect(line, ChessGame.talk) {
+        if (!ChessGame.talk || line.isEmpty()) { shown = ""; return@LaunchedEffect }
+        shown = line
+        kotlinx.coroutines.delay(5500)
+        shown = ""
+    }
+    AnimatedVisibility(shown.isNotEmpty(), enter = fadeIn(tween(110)) + scaleIn(tween(130), initialScale = 0.92f), exit = fadeOut(tween(100))) {
+        Column(Modifier.padding(start = 20.dp, end = 40.dp).tap(scale = 1f) { shown = "" }) {
+            // the tail points up at the rival's picture
+            Canvas(Modifier.padding(start = 12.dp).size(width = 14.dp, height = 7.dp)) {
+                val path = Path().apply { moveTo(0f, size.height); lineTo(size.width / 2, 0f); lineTo(size.width, size.height); close() }
+                drawPath(path, c.text)
+            }
+            Box(Modifier.widthIn(max = 280.dp).clip(Oc.round(14.dp)).background(c.text).padding(horizontal = 14.dp, vertical = 10.dp)) {
+                Txt(shown, size = 14.sp, color = c.bg, lineHeight = 19.sp, raw = true)
+            }
+        }
     }
 }
 
@@ -357,9 +373,7 @@ private fun Captured(byYou: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (taken.isNotEmpty()) Canvas(Modifier.size(width = (taken.size * 11 + 8).dp, height = 18.dp)) {
             val s = size.height
-            // on a dark screen black pieces get a light edge, or they vanish
-            val edge = if (c.isDark && takenColor) c.textDim else PIECE_LINE
-            taken.forEachIndexed { i, k -> drawPiece(k or (if (takenColor) Chess.BLACK else 0), Offset(i * 11.dp.toPx(), 0f), s, edge) }
+            taken.forEachIndexed { i, k -> drawPiece(k or (if (takenColor) Chess.BLACK else 0), Offset(i * 11.dp.toPx(), 0f), s) }
         }
         if (lead > 0) Txt("+$lead", size = 12.sp, color = c.textDim, raw = true, modifier = Modifier.padding(start = 4.dp))
     }
@@ -372,10 +386,10 @@ private fun MoveList(v: Int) {
     val sans = remember(v) { ChessGame.sans.toList() }
     LaunchedEffect(sans.size) { scroll.animateScrollTo(scroll.maxValue) }
     if (sans.isEmpty()) {
-        Txt(if (ChessGame.youBlack) "You play black" else "You play white", size = 13.sp, color = c.textDim, modifier = Modifier.padding(horizontal = 14.dp))
+        Txt(if (ChessGame.youBlack) "You play black" else "You play white", size = 13.sp, color = c.textDim, modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
         return
     }
-    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = 14.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         sans.chunked(2).forEachIndexed { i, pair ->
             Txt("${i + 1}.", size = 13.sp, color = c.textDim, raw = true)
             Spacer(Modifier.width(4.dp))
@@ -457,7 +471,13 @@ private fun ResultCard(onClose: () -> Unit, onNew: () -> Unit) {
     }
 }
 
-private val LEVELS = listOf("Beginner", "Casual", "Club player", "Strong", "Max")
+private val LEVELS = listOf(
+    "Beginner" to "Makes lots of mistakes",
+    "Casual" to "Plays like a hobbyist",
+    "Club player" to "Spots simple traps",
+    "Strong" to "Calculates a few moves ahead",
+    "Max" to "No mercy",
+)
 
 private fun rivalName(): String {
     val r = ChessGame.rival
@@ -468,8 +488,9 @@ private fun rivalName(): String {
 
 // ---------- a new game ----------
 
+/** A new game on its own page: who you play against, how strong, which color, talk or not. */
 @Composable
-private fun NewGamePanel(onDone: () -> Unit) {
+private fun NewGamePage(onDone: () -> Unit) {
     val c = Oc.c
     val providers by Graph.catalog.providers.collectAsState()
     var side by remember { mutableStateOf(if (ChessGame.youBlack) "black" else "white") }
@@ -477,176 +498,157 @@ private fun NewGamePanel(onDone: () -> Unit) {
     var level by remember { mutableIntStateOf(ChessGame.level) }
     var model by remember { mutableStateOf(ChessGame.rival.takeIf { it != "engine" }) }
     var talk by remember { mutableStateOf(ChessGame.talk) }
-    val started = Graph.prefs.chessGame.isNotEmpty()
+    val ready = engine || model != null
 
-    Box(Modifier.fillMaxSize().background(c.scrim).tap(scale = 1f) { if (started) onDone() }, contentAlignment = Alignment.BottomCenter) {
-        Column(
-            Modifier.fillMaxWidth().clip(Oc.round(22.dp)).background(c.bg).border(1.dp, c.border, Oc.round(22.dp))
-                .tap(scale = 1f) {}.navigationBarsPadding().padding(18.dp).verticalScroll(rememberScrollState()),
-        ) {
-            Txt("New game", size = 20.sp, weight = FontWeight.SemiBold)
-            Spacer(Modifier.height(16.dp))
-            Txt("Play as", size = 13.sp, color = c.textDim)
-            Spacer(Modifier.height(6.dp))
-            Segments(listOf("white" to "White", "random" to "Random", "black" to "Black"), side) { side = it }
-            Spacer(Modifier.height(16.dp))
-            Txt("Rival", size = 13.sp, color = c.textDim)
-            Spacer(Modifier.height(6.dp))
-            Segments(listOf("engine" to "cl0udly", "model" to "A model"), if (engine) "engine" else "model") { engine = it == "engine" }
-            Spacer(Modifier.height(10.dp))
+    Column(Modifier.fillMaxSize().background(c.bg).tap(scale = 1f) {}.navigationBarsPadding()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            Row(Modifier.padding(top = 4.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                Txt("New game", size = 24.sp, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                if (ChessGame.moves.isNotEmpty() && !ChessGame.finished) Box(Modifier.size(40.dp).clip(Oc.round(20.dp)).tap { onDone() }, contentAlignment = Alignment.Center) {
+                    Ico(Ic.Close, tint = c.textDim, size = 22.dp)
+                }
+            }
+
+            Label("Rival")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ChoiceCard("cl0udly", "Built-in engine, answers at once", engine, Modifier.weight(1f), { engine = true }) {
+                    Canvas(Modifier.size(width = 34.dp, height = 20.dp)) { drawIconCloud(0f, 0f, size.width, CloudMood.Happy, 0f, 0f, INK, outline = if (c.isDark) null else INK) }
+                }
+                ChoiceCard("AI model", "Thinks longer, talks better", !engine, Modifier.weight(1f), { engine = false }) {
+                    Ico(Ic.Chat, tint = c.text, size = 24.dp)
+                }
+            }
+
+            Spacer(Modifier.height(22.dp))
             if (engine) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    (1..5).forEach { n ->
-                        val on = n == level
-                        Box(
-                            Modifier.weight(1f).clip(Oc.round(12.dp)).background(if (on) c.text else c.surface).border(1.dp, if (on) c.text else c.border, Oc.round(12.dp))
-                                .tap { level = n }.padding(vertical = 10.dp),
-                            contentAlignment = Alignment.Center,
-                        ) { Txt("$n", size = 15.sp, color = if (on) c.bg else c.text, weight = FontWeight.Medium, raw = true) }
+                Label("Difficulty")
+                Column(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp))) {
+                    LEVELS.forEachIndexed { i, (name, what) ->
+                        val on = level == i + 1
+                        Row(
+                            Modifier.fillMaxWidth().background(if (on) c.surfaceHigh else Color.Transparent).tap(scale = 1f) { level = i + 1 }.padding(horizontal = 14.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(26.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (on) c.text else c.surface), contentAlignment = Alignment.Center) {
+                                Txt("${i + 1}", size = 13.sp, color = if (on) c.bg else c.textDim, weight = FontWeight.SemiBold, raw = true)
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Txt(name, size = 15.sp, weight = if (on) FontWeight.SemiBold else null)
+                                Txt(what, size = 12.sp, color = c.textDim)
+                            }
+                            if (on) Ico(Ic.Check, tint = c.text, size = 18.dp)
+                        }
                     }
                 }
-                Spacer(Modifier.height(6.dp))
-                Txt(LEVELS[level - 1], size = 13.sp, color = c.textDim)
             } else {
+                Label("Model")
                 val all = providers.flatMap { p -> p.models.values.map { "${p.id}/${it.id}" to (it.name.ifBlank { it.id }) } }
                 if (all.isEmpty()) Txt("No models yet: connect a provider in Settings.", size = 13.sp, color = c.textDim)
                 else Column(
-                    Modifier.fillMaxWidth().heightIn(max = 220.dp).clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).verticalScroll(rememberScrollState()),
+                    Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).verticalScroll(rememberScrollState()),
                 ) {
                     all.forEach { (key, name) ->
                         val on = key == model
                         Row(
-                            Modifier.fillMaxWidth().background(if (on) c.surfaceHigh else Color.Transparent).tap(scale = 1f) { model = key }.padding(horizontal = 14.dp, vertical = 11.dp),
+                            Modifier.fillMaxWidth().background(if (on) c.surfaceHigh else Color.Transparent).tap(scale = 1f) { model = key }.padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Txt(name, size = 14.sp, maxLines = 1, raw = true, modifier = Modifier.weight(1f))
-                            if (on) Ico(Ic.Check, tint = c.accent, size = 18.dp)
+                            if (on) Ico(Ic.Check, tint = c.text, size = 18.dp)
                         }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
                 Txt("The model picks its moves itself. It is slower and plays worse than it talks.", size = 12.sp, color = c.textDim, lineHeight = 16.sp)
             }
-            Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+
+            Spacer(Modifier.height(22.dp))
+            Label("Your color")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf("white" to "White", "random" to "Random", "black" to "Black").forEach { (id, label) ->
+                    val on = side == id
+                    Column(
+                        Modifier.weight(1f).clip(Oc.round(14.dp)).background(if (on) c.surfaceHigh else c.surface)
+                            .border(if (on) 2.dp else 1.dp, if (on) c.text else c.border, Oc.round(14.dp)).tap { side = id }.padding(vertical = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Canvas(Modifier.size(44.dp)) {
+                            when (id) {
+                                "white" -> drawPiece(Chess.KING, Offset.Zero, size.width)
+                                "black" -> drawPiece(Chess.KING or Chess.BLACK, Offset.Zero, size.width)
+                                else -> {
+                                    // half white, half black
+                                    clipRect(right = size.width / 2) { drawPiece(Chess.KING, Offset.Zero, size.width) }
+                                    clipRect(left = size.width / 2) { drawPiece(Chess.KING or Chess.BLACK, Offset.Zero, size.width) }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Txt(label, size = 13.sp, weight = if (on) FontWeight.SemiBold else null)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(22.dp))
+            Row(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Txt("Talk during the game", size = 15.sp)
-                    Txt("Off: the rival plays in silence", size = 12.sp, color = c.textDim)
+                    Txt("cl0udly comments on your moves. You can turn it off during the game too.", size = 12.sp, color = c.textDim, lineHeight = 16.sp)
                 }
+                Spacer(Modifier.width(10.dp))
                 OcSwitch(talk) { talk = it }
             }
-            Spacer(Modifier.height(18.dp))
-            val ready = engine || model != null
-            Box(
-                Modifier.fillMaxWidth().clip(Oc.round(14.dp)).background(if (ready) c.accent else c.surfaceHigh).tap(enabled = ready) {
-                    val black = when (side) { "black" -> true; "white" -> false; else -> Math.random() < 0.5 }
-                    ChessGame.talkOn(talk)
-                    ChessGame.newGame(black, if (engine) "engine" else model!!, level)
-                    onDone()
-                }.padding(vertical = 13.dp),
-                contentAlignment = Alignment.Center,
-            ) { Txt("Start", size = 15.sp, color = if (ready) c.bg else c.textDim, weight = FontWeight.Medium) }
+            Spacer(Modifier.height(16.dp))
         }
+        Box(
+            Modifier.padding(16.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(if (ready) c.accent else c.surfaceHigh).tap(enabled = ready) {
+                val black = when (side) { "black" -> true; "white" -> false; else -> Math.random() < 0.5 }
+                ChessGame.talkOn(talk)
+                ChessGame.newGame(black, if (engine) "engine" else model!!, level)
+                onDone()
+            }.padding(vertical = 15.dp),
+            contentAlignment = Alignment.Center,
+        ) { Txt("Play", size = 16.sp, color = if (ready) c.bg else c.textDim, weight = FontWeight.SemiBold) }
     }
 }
 
 @Composable
-private fun Segments(items: List<Pair<String, String>>, value: String, onPick: (String) -> Unit) {
+private fun Label(text: String) {
+    Txt(text, size = 13.sp, color = Oc.c.textDim, weight = FontWeight.Medium, modifier = Modifier.padding(bottom = 8.dp))
+}
+
+@Composable
+private fun ChoiceCard(title: String, sub: String, on: Boolean, modifier: Modifier, onClick: () -> Unit, icon: @Composable () -> Unit) {
     val c = Oc.c
-    Row(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).background(c.surface).border(1.dp, c.border, Oc.round(14.dp)).padding(3.dp)) {
-        items.forEach { (id, label) ->
-            val on = id == value
-            Box(
-                Modifier.weight(1f).clip(Oc.round(11.dp)).background(if (on) c.text else Color.Transparent).tap(scale = 0.98f) { onPick(id) }.padding(vertical = 9.dp),
-                contentAlignment = Alignment.Center,
-            ) { Txt(label, size = 14.sp, color = if (on) c.bg else c.text, weight = if (on) FontWeight.Medium else null) }
-        }
+    Column(
+        modifier.clip(Oc.round(16.dp)).background(if (on) c.surfaceHigh else c.surface)
+            .border(if (on) 2.dp else 1.dp, if (on) c.text else c.border, Oc.round(16.dp)).tap(onClick = onClick).padding(14.dp),
+    ) {
+        Box(Modifier.height(28.dp), contentAlignment = Alignment.CenterStart) { icon() }
+        Spacer(Modifier.height(8.dp))
+        Txt(title, size = 15.sp, weight = FontWeight.SemiBold, maxLines = 1)
+        Txt(sub, size = 12.sp, color = c.textDim, lineHeight = 16.sp)
     }
 }
 
 // ---------- the pieces ----------
 
-private val PIECE_LIGHT = Color(0xFFF6F6F3)
-private val PIECE_DARK = Color(0xFF2B2B30)
-private val PIECE_LINE = Color(0xFF1A1A1D)
+/** The "celtic" set by Maurizio Monge (MIT, see assets/chess/LICENSE.txt), drawn from 200 px pictures. */
+private object PieceArt {
+    private val cache = HashMap<Int, androidx.compose.ui.graphics.ImageBitmap?>()
+    fun of(p: Int): androidx.compose.ui.graphics.ImageBitmap? = cache.getOrPut(p) {
+        val name = (if (Chess.isBlack(p)) "b" else "w") + " PNBRQK"[Chess.kind(p)]
+        runCatching { Graph.app.assets.open("chess/$name.png").use { android.graphics.BitmapFactory.decodeStream(it).asImageBitmap() } }.getOrNull()
+    }
+}
 
-/** A flat piece drawn in a 100-unit box, [s] pixels wide, top left corner at [at]. */
-internal fun DrawScope.drawPiece(p: Int, at: Offset, s: Float, edge: Color = PIECE_LINE) {
+/** A piece [s] pixels wide, top left corner at [at]. */
+internal fun DrawScope.drawPiece(p: Int, at: Offset, s: Float) {
     if (p == 0) return
-    val black = Chess.isBlack(p)
-    val fill = if (black) PIECE_DARK else PIECE_LIGHT
-    val detail = if (black) PIECE_LIGHT else PIECE_LINE
-    val k = s / 100f
-    val line = Stroke(width = 3.2f * k, join = StrokeJoin.Round)
-    fun path(vararg pts: Float, close: Boolean = true) = Path().apply {
-        moveTo(pts[0] * k, pts[1] * k)
-        var i = 2
-        while (i < pts.size) { lineTo(pts[i] * k, pts[i + 1] * k); i += 2 }
-        if (close) close()
-    }
-    fun shape(path: Path) { drawPath(path, fill); drawPath(path, edge, style = line) }
-    fun ball(x: Float, y: Float, r: Float) { drawCircle(fill, r * k, Offset(x * k, y * k)); drawCircle(edge, r * k, Offset(x * k, y * k), style = line) }
-    fun bar(x0: Float, y0: Float, x1: Float, y1: Float) {
-        drawRoundRect(fill, Offset(x0 * k, y0 * k), Size((x1 - x0) * k, (y1 - y0) * k), CornerRadius(2.5f * k))
-        drawRoundRect(edge, Offset(x0 * k, y0 * k), Size((x1 - x0) * k, (y1 - y0) * k), CornerRadius(2.5f * k), style = line)
-    }
-    translate(at.x, at.y) {
-        when (Chess.kind(p)) {
-            Chess.PAWN -> {
-                shape(Path().apply {
-                    moveTo(34 * k, 82 * k); cubicTo(36 * k, 66 * k, 42 * k, 58 * k, 43 * k, 50 * k)
-                    lineTo(57 * k, 50 * k); cubicTo(58 * k, 58 * k, 64 * k, 66 * k, 66 * k, 82 * k); close()
-                })
-                bar(38f, 46f, 62f, 53f)
-                ball(50f, 34f, 13f)
-            }
-            Chess.ROOK -> {
-                shape(path(33f, 82f, 37f, 46f, 63f, 46f, 67f, 82f))
-                shape(path(28f, 46f, 28f, 20f, 37f, 20f, 37f, 28f, 45.5f, 28f, 45.5f, 20f, 54.5f, 20f, 54.5f, 28f, 63f, 28f, 63f, 20f, 72f, 20f, 72f, 46f))
-                bar(31f, 44f, 69f, 51f)
-            }
-            Chess.BISHOP -> {
-                shape(Path().apply {
-                    moveTo(33 * k, 82 * k); cubicTo(39 * k, 70 * k, 42 * k, 64 * k, 43 * k, 58 * k)
-                    lineTo(57 * k, 58 * k); cubicTo(58 * k, 64 * k, 61 * k, 70 * k, 67 * k, 82 * k); close()
-                })
-                shape(Path().apply {
-                    moveTo(50 * k, 18 * k); cubicTo(63 * k, 27 * k, 67 * k, 40 * k, 61 * k, 52 * k)
-                    lineTo(39 * k, 52 * k); cubicTo(33 * k, 40 * k, 37 * k, 27 * k, 50 * k, 18 * k); close()
-                })
-                bar(38f, 51f, 62f, 58f)
-                ball(50f, 14f, 5f)
-                drawLine(detail, Offset(55 * k, 28 * k), Offset(46 * k, 40 * k), 3.2f * k)
-            }
-            Chess.KNIGHT -> {
-                shape(Path().apply {
-                    moveTo(30 * k, 82 * k); lineTo(33 * k, 66 * k)
-                    cubicTo(35 * k, 56 * k, 43 * k, 50 * k, 47 * k, 44 * k)
-                    lineTo(37 * k, 47 * k); cubicTo(30 * k, 49 * k, 23 * k, 47 * k, 22 * k, 41 * k)
-                    lineTo(25 * k, 33 * k); cubicTo(31 * k, 25 * k, 37 * k, 19 * k, 43 * k, 17 * k)
-                    lineTo(45 * k, 9 * k); lineTo(52 * k, 15 * k)
-                    cubicTo(65 * k, 16 * k, 73 * k, 31 * k, 73 * k, 47 * k)
-                    cubicTo(73 * k, 61 * k, 69 * k, 70 * k, 70 * k, 82 * k); close()
-                })
-                drawCircle(detail, 3f * k, Offset(41 * k, 27 * k))
-                drawLine(detail, Offset(56 * k, 24 * k), Offset(62 * k, 46 * k), 2.6f * k)
-            }
-            Chess.QUEEN -> {
-                shape(path(32f, 82f, 38f, 50f, 62f, 50f, 68f, 82f))
-                shape(path(30f, 50f, 24f, 26f, 32f, 38f, 37f, 20f, 44f, 36f, 50f, 16f, 56f, 36f, 63f, 20f, 68f, 38f, 76f, 26f, 70f, 50f))
-                bar(33f, 48f, 67f, 55f)
-                listOf(24f to 24f, 37f to 18f, 50f to 13f, 63f to 18f, 76f to 24f).forEach { (x, y) -> ball(x, y, 4f) }
-            }
-            Chess.KING -> {
-                shape(path(32f, 82f, 38f, 48f, 62f, 48f, 68f, 82f))
-                shape(path(46.5f, 34f, 46.5f, 20f, 41f, 20f, 41f, 13f, 46.5f, 13f, 46.5f, 7f, 53.5f, 7f, 53.5f, 13f, 59f, 13f, 59f, 20f, 53.5f, 20f, 53.5f, 34f))
-                shape(Path().apply {
-                    moveTo(31 * k, 48 * k); cubicTo(24 * k, 34 * k, 36 * k, 26 * k, 50 * k, 33 * k)
-                    cubicTo(64 * k, 26 * k, 76 * k, 34 * k, 69 * k, 48 * k); close()
-                })
-                bar(33f, 46f, 67f, 53f)
-            }
-        }
-        bar(22f, 80f, 78f, 90f)
-    }
+    val img = PieceArt.of(p) ?: return
+    drawImage(
+        img, dstOffset = androidx.compose.ui.unit.IntOffset(at.x.roundToInt(), at.y.roundToInt()),
+        dstSize = androidx.compose.ui.unit.IntSize(s.roundToInt(), s.roundToInt()), filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
+    )
 }
