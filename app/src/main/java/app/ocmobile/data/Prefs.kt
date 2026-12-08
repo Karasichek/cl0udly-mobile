@@ -48,7 +48,6 @@ class Prefs(ctx: Context) {
     var drawerByDay by bool("drawer_by_day", true)
     var replyCards by bool("reply_cards", true)
     var winterIcons by bool("winter_icons", true)        // the winter set of icons
-    var winterBarSnow by bool("winter_bar_snow", true)   // snow lying on the input
     var winterFrost by bool("winter_frost", true)        // frost round the input while the agent works
     var winterSnowfall by bool("winter_snowfall", true)  // snow falling on the home screen
     var winterCountdown by bool("winter_countdown", true) // the New Year countdown, then a day of fireworks

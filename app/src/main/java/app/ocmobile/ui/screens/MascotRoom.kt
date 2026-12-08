@@ -27,6 +27,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -58,6 +62,7 @@ import app.ocmobile.ui.components.CW
 import app.ocmobile.ui.components.CloudMood
 import app.ocmobile.ui.components.CloudTalk
 import app.ocmobile.ui.components.INK
+import app.ocmobile.ui.components.Ico
 import app.ocmobile.ui.components.IconBtn
 import app.ocmobile.ui.components.PixelCloud
 import app.ocmobile.ui.components.TopBar
@@ -96,15 +101,21 @@ fun MascotRoom(nav: Nav) {
             Txt("Your task is running", size = 14.sp, color = c.textDim, modifier = Modifier.weight(1f))
             Txt("Back to chat", size = 14.sp, color = c.accent)
         }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (game) {
+        AnimatedContent(
+            game, Modifier.weight(1f).fillMaxWidth(), label = "game",
+            transitionSpec = {
+                if (targetState != null) (fadeIn(tween(140)) + scaleIn(tween(140), initialScale = 0.97f)) togetherWith fadeOut(tween(90))
+                else fadeIn(tween(120)) togetherWith (fadeOut(tween(90)) + androidx.compose.animation.scaleOut(tween(110), targetScale = 0.97f))
+            },
+        ) { shown ->
+            Box(Modifier.fillMaxSize()) { when (shown) {
                 "pong" -> Pong()
                 "rain" -> RainGame()
                 "cups" -> CupsGame()
                 "echo" -> EchoGame()
                 "chess" -> ChessScreen()
                 else -> Room { if (it == "talk") talking = true else game = it }
-            }
+            } }
         }
     }
     if (talking) VoiceMode(null, forceCloud = true) { sid -> talking = false; sid?.let { nav.openChat(it) } }
@@ -124,46 +135,72 @@ private fun Room(onPlay: (String) -> Unit) {
             if (System.currentTimeMillis() - said > 14_000) say(CloudTalk.idle.random())
         }
     }
-    Column(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Spacer(Modifier.height(12.dp))
         // a line of speech: changes quickly, a bubble above the mascot
         AnimatedContent(line, label = "say", transitionSpec = { (fadeIn(tween(90)) + scaleIn(tween(120), initialScale = 0.9f)) togetherWith fadeOut(tween(60)) }) { t ->
             Box(
-                Modifier.padding(horizontal = 32.dp).widthIn(max = 300.dp).heightIn(min = 48.dp).clip(Oc.round(16.dp)).background(c.surface)
+                Modifier.padding(horizontal = 16.dp).widthIn(max = 300.dp).heightIn(min = 48.dp).clip(Oc.round(16.dp)).background(c.surface)
                     .border(1.dp, c.border, Oc.round(16.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) { Txt(t, size = 16.sp, align = TextAlign.Center, lineHeight = 22.sp) }
         }
-        Spacer(Modifier.height(36.dp))
+        Spacer(Modifier.height(28.dp))
         PixelCloud(Modifier.size(width = 200.dp, height = 136.dp), onReact = { e ->
             if (e == "pet") pets++
             say(CloudTalk.of(e))
         })
-        Spacer(Modifier.height(40.dp))
-        Txt("Petted $pets ${if (pets == 1) "time" else "times"} · best rally ${Graph.prefs.pongBest}", size = 13.sp, color = c.textDim)
-        Spacer(Modifier.height(14.dp))
-        // a voice conversation with the cloud, then the games, two in a row
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.width(310.dp).clip(Oc.round(18.dp)).background(c.accent).tap(scale = 0.96f) { onPlay("talk") }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
-                Txt("Talk with cl0udly", size = 15.sp, color = c.bg, weight = FontWeight.Medium)
-            }
-            GAMES.chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    pair.forEach { (id, name) ->
-                        Box(Modifier.width(150.dp).clip(Oc.round(18.dp)).background(if (id == "pong") c.text else c.surface).border(1.dp, c.border, Oc.round(18.dp))
-                            .tap(scale = 0.96f) { onPlay(id) }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
-                            Txt(name, size = 15.sp, color = if (id == "pong") c.bg else c.text, weight = FontWeight.Medium)
-                        }
-                    }
-                }
-            }
+        Spacer(Modifier.height(16.dp))
+        Txt("Tap, hold, pet or shake the phone", size = 13.sp, color = c.textDim)
+        Spacer(Modifier.height(24.dp))
+
+        // what it remembers: how often it was petted and the best ping-pong rally
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(Oc.round(16.dp)).border(1.dp, c.border, Oc.round(16.dp))) {
+            Stat("$pets", "times petted", Modifier.weight(1f))
+            Box(Modifier.width(1.dp).fillMaxHeight().background(c.border))
+            Stat(Graph.prefs.pongBest.toString(), "best ping-pong rally", Modifier.weight(1f))
         }
         Spacer(Modifier.height(10.dp))
-        Txt("Tap, hold, pet or shake the phone", size = 13.sp, color = c.textDim)
+        Row(
+            Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp))
+                .tap(scale = 0.98f) { onPlay("talk") }.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(40.dp).clip(Oc.round(12.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(Ic.Waveform, tint = c.text, size = 20.dp) }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Txt("Talk with cl0udly", size = 15.sp, weight = FontWeight.SemiBold)
+                Txt("A voice conversation, like a call", size = 12.sp, color = c.textDim)
+            }
+            Ico(Ic.ChevronRight, tint = c.textDim, size = 18.dp)
+        }
+
+        Spacer(Modifier.height(24.dp))
+        Txt("Games", size = 13.sp, color = c.textDim, weight = FontWeight.Medium, modifier = Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 8.dp))
+        val (first, rest) = GAME_CARDS.first() to GAME_CARDS.drop(1)
+        GameCard(first.first, first.second, first.third, Modifier.fillMaxWidth()) { onPlay(first.first) }
+        rest.chunked(2).forEach { pair ->
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                pair.forEach { (id, name, what) -> GameCard(id, name, what, Modifier.weight(1f)) { onPlay(id) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Stat(value: String, label: String, modifier: Modifier) {
+    Column(modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+        Txt(value, size = 22.sp, weight = FontWeight.SemiBold, raw = true)
+        Txt(label, size = 12.sp, color = Oc.c.textDim)
     }
 }
 
 /** The games: id and name. */
-private val GAMES = listOf("pong" to "Ping-pong", "rain" to "Catch the rain", "cups" to "Cups", "echo" to "Echo", "chess" to "Chess")
+private val GAMES = GAME_CARDS.map { it.first to it.second }
 
 /**
  * Ping-pong: the mascot is the top paddle, you are the bottom one (drag with a finger). The ball speeds up with every

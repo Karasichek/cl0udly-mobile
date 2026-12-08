@@ -214,8 +214,6 @@ fun ComposerHost(
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            // winter: a drift lying on the bar's top edge (outside its clip)
-            .then(if (dashed || Oc.terminal) Modifier else Modifier.snowLid(if (compact) (if (look.kimiLike) 34.dp else 28.dp) else 30.dp))
             .then(if (look == "cloud") Modifier else Modifier.animateContentSize(tween(140)))
             .clip(if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(30.dp))
             .background(when { compact -> if (look == "claude" || almost) c.surface else c.surfaceHigh; look == "cloud" -> androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f); else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
