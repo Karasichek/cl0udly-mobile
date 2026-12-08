@@ -150,6 +150,7 @@ class Prefs(ctx: Context) {
     var lastMorning by str("last_morning", "")         // the day the mascot already did its morning stretch
     var pongLevel by str("pong_level", "normal")       // easy, normal, hard: how quick the mascot is at ping-pong
     var pongBest by str("pong_best", "0")              // best ping-pong rally with the mascot
+    var chessGame by str("chess_game", "")            // the chess game in progress with its settings, as JSON
     var navStack by str("nav_stack", "")               // time|screens: bring the user back where they were
     var teamMode by str("team_mode", "off")             // off | manual | auto
     var teamMembers by str("team_members", "[]")        // JSON: [{name, role, provider, model}]

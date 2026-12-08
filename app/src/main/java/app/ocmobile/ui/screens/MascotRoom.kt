@@ -102,6 +102,7 @@ fun MascotRoom(nav: Nav) {
                 "rain" -> RainGame()
                 "cups" -> CupsGame()
                 "echo" -> EchoGame()
+                "chess" -> ChessScreen()
                 else -> Room { if (it == "talk") talking = true else game = it }
             }
         }
@@ -162,7 +163,7 @@ private fun Room(onPlay: (String) -> Unit) {
 }
 
 /** The games: id and name. */
-private val GAMES = listOf("pong" to "Ping-pong", "rain" to "Catch the rain", "cups" to "Cups", "echo" to "Echo")
+private val GAMES = listOf("pong" to "Ping-pong", "rain" to "Catch the rain", "cups" to "Cups", "echo" to "Echo", "chess" to "Chess")
 
 /**
  * Ping-pong: the mascot is the top paddle, you are the bottom one (drag with a finger). The ball speeds up with every
