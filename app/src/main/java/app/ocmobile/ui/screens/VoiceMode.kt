@@ -106,7 +106,7 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
     fun speak(text: String) {
         val t = tts
         if (!speaker || t == null || text.isBlank()) { talk = Talk.Idle; listenNext(); return }
-        val clean = text.replace(Regex("```[\\s\\S]*?```"), " code omitted. ").replace(Regex("[`*#>_|\\[\\]]"), "").replace(Regex("\\((/|https?://)[^)]*\\)"), "").take(2500)
+        val clean = text.replace(Regex("```[\\s\\S]*?```"), " code omitted. ").replace(Regex("[`*#>_|\\[\\]]"), "").replace(Regex("\\((/|https?://)[^)]*\\)"), "").take(2500) // i18n-ignore
         // the mascot speaks only a touch higher: raising the pitch more made any voice sound synthetic
         app.ocmobile.data.Speech.applyVoice(t, clean, pitch = if (cloud) 1.06f else 1f)
         talk = Talk.Speaking

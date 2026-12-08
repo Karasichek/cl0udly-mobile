@@ -67,7 +67,7 @@ object CustomProviders {
         c.connectTimeout = 8000; c.readTimeout = 15000
         if (key.isNotBlank()) {
             if (kind == Kind.Anthropic) { c.setRequestProperty("x-api-key", key); c.setRequestProperty("anthropic-version", "2023-06-01") }
-            else c.setRequestProperty("Authorization", "Bearer $key")
+            else c.setRequestProperty("Authorization", "Bearer $key") // i18n-ignore
         }
         val code = c.responseCode
         val body = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.readText().orEmpty()

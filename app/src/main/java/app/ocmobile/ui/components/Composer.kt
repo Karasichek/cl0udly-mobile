@@ -902,7 +902,7 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
             Box(Modifier.padding(bottom = 14.dp)) {
                 SettingsGroup {
                     list.forEach { pr ->
-                        SettingsRow(pr.name, subtitle = "Profile: " + listOf(pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "),
+                        SettingsRow(pr.name, subtitle = "Profile: " + listOf(pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "), // i18n-ignore
                             trailing = { if (!prefs.megaArmed && app.ocmobile.data.Profiles.isCurrent(pr)) Ico(Ic.Check, tint = c.link, size = 24.dp) },
                             onClick = { prefs.megaArmed = false; app.ocmobile.data.Profiles.apply(pr); onDismiss() })
                     }

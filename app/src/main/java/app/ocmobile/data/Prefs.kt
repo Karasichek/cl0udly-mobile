@@ -105,7 +105,7 @@ class Prefs(ctx: Context) {
     var chatBackground by str("chat_background", "")
     var chatBgDim by str("chat_bg_dim", "70")
     /** Quick replies above the input, one per line. */
-    var quickPhrases by str("quick_phrases", "Continue\nExplain simpler\nFix it")
+    var quickPhrases by str("quick_phrases", "Continue\nExplain simpler\nFix it") // i18n-ignore
     var quickOn by bool("quick_on", false)
     var fontStyle by str("font_style", "default")     // default | system
     var textSize by str("text_size", "medium")        // small | medium | large

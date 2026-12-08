@@ -221,9 +221,9 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
                                 addJavascriptInterface(object {
                                     @JavascriptInterface fun onKey(k: String) { post { accept(k) } }
                                     @JavascriptInterface fun onStage(st: String) { post { webStage = st } }
-                                }, "Android")
+                                }, "Android") // i18n-ignore
                                 webViewClient = object : WebViewClient() {
-                                    override fun onPageFinished(v: WebView, u: String) { v.evaluateJavascript(INJECT.replace("%METHOD%", via), null) }
+                                    override fun onPageFinished(v: WebView, u: String) { v.evaluateJavascript(INJECT.replace("%METHOD%", via), null) } // i18n-ignore
                                 }
                                 loadUrl(CONSOLE_LOGIN)
                             }

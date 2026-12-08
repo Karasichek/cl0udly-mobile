@@ -195,7 +195,7 @@ fun ServerScreen(nav: Nav) {
                 up.previous?.let { v ->
                     SettingsRow("Go back to the previous version", subtitle = "OpenCode $v is kept", icon = Ic.Undo, onClick = { scope.launch { up.rollback() } })
                 }
-                SettingsRow("Space used", subtitle = space?.let { "${mbs(it.total)}" + if (it.freeable > 20_000_000) ", ${mbs(it.freeable)} can be freed" else "" } ?: "Counting…", icon = Ic.Server, onClick = { spaceInfo = true })
+                SettingsRow("Space used", subtitle = space?.let { "${mbs(it.total)}" + if (it.freeable > 20_000_000) ", ${mbs(it.freeable)} can be freed" else "" } ?: "Counting…", icon = Ic.Server, onClick = { spaceInfo = true }) // i18n-ignore
                 fun install(compilers: Boolean) {
                     val lines = mutableStateListOf<String>(); tools = lines
                     scope.launch {
@@ -212,9 +212,9 @@ fun ServerScreen(nav: Nav) {
                 SettingsRow("Reset environment", subtitle = "Deletes Ubuntu and everything inside it", icon = Ic.Trash, titleColor = c.danger, onClick = { reset = true })
             }
             Txt(
-                "Android 12+ may kill background child processes. If the server dies when the screen is off, run once from a computer:\n" +
-                    "adb shell device_config put activity_manager max_phantom_processes 2147483647\n" +
-                    "adb shell settings put global settings_enable_monitor_phantom_procs false",
+                app.ocmobile.data.I18n.t("Android 12+ may kill background child processes. If the server dies when the screen is off, run once from a computer:") + "\n" +
+                    "adb shell device_config put activity_manager max_phantom_processes 2147483647\n" + // i18n-ignore
+                    "adb shell settings put global settings_enable_monitor_phantom_procs false", // i18n-ignore
                 size = 13.sp, color = c.textDim, modifier = Modifier.padding(20.dp), lineHeight = 19.sp, family = Oc.mono,
             )
         }

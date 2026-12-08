@@ -71,7 +71,7 @@ private fun IntegrationSheet(i: Integrations.Integration, onDone: () -> Unit) {
     OcSheet(onDone, i.name, skipHalf = false) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp).heightIn(max = 640.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (i.description.isNotBlank()) Txt(i.description, size = 15.sp, color = c.textDim)
-            Txt("Runs: " + i.command, size = 13.sp, color = c.textDim, family = Oc.mono, raw = true)
+            Txt(app.ocmobile.data.I18n.t("Runs:") + " " + i.command, size = 13.sp, color = c.textDim, family = Oc.mono, raw = true)
             i.settings.forEach { s ->
                 Txt(s.label, size = 14.sp, color = c.textDim)
                 OcTextField(values[s.key].orEmpty(), { values[s.key] = it }, placeholder = s.key, password = s.secret, mono = true)

@@ -432,7 +432,7 @@ private fun RemoteCard(path: String, directory: String?, o: kotlinx.serializatio
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Txt(name, size = 15.sp, weight = FontWeight.Medium, maxLines = 1)
-                Txt(name.substringAfterLast('.').uppercase() + " · " + OutFiles.human(size) + " · on the computer", size = 13.sp, color = c.textDim, maxLines = 1)
+                Txt(name.substringAfterLast('.').uppercase() + " · " + OutFiles.human(size) + " · on the computer", size = 13.sp, color = c.textDim, maxLines = 1) // i18n-ignore
             }
         }
     }

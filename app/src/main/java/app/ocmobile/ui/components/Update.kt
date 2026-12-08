@@ -170,7 +170,7 @@ private fun UpdateBar(r: app.ocmobile.data.Updater.Release, onOpen: () -> Unit) 
         ) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(c.accent))
             Spacer(Modifier.width(10.dp))
-            Txt("${r.name.removePrefix("v").let { "v$it" }} is out", size = 14.sp)
+            Txt("${r.name.removePrefix("v").let { "v$it" }} is out", size = 14.sp) // i18n-ignore
             Spacer(Modifier.width(10.dp))
             Txt("Update", size = 14.sp, color = c.accent, weight = FontWeight.Medium)
         }

@@ -301,7 +301,7 @@ fun MegaPauseButton(id: String) {
             .tap { if (paused) MegaSearch.resumeSearch(id) else MegaSearch.pause(id) },
         contentAlignment = Alignment.Center,
     ) {
-        if (paused) Ico(Ic.Play, size = 20.dp, contentDescription = "Resume") else Spinner(22.dp, c.text)
+        if (paused) Ico(Ic.Play, size = 20.dp, contentDescription = app.ocmobile.data.I18n.t("Resume")) else Spinner(22.dp, c.text)
     }
 }
 
@@ -326,8 +326,8 @@ fun MegaConsentHost(nav: Nav) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf(
                     "The model opens websites on its own, without asking about each one.",
-                    "Pages can contain text written to trick the model. " + if (prefs.megaActions == "read") "It only reads pages unless you allow more in settings." else "You allowed it to do more than read pages.",
-                    "A long search uses a lot of tokens. Your limits now: $time, ${prefs.megaSites} sites, $tokens.",
+                    app.ocmobile.data.I18n.t("Pages can contain text written to trick the model.") + " " + app.ocmobile.data.I18n.t(if (prefs.megaActions == "read") "It only reads pages unless you allow more in settings." else "You allowed it to do more than read pages."),
+                    "A long search uses a lot of tokens. Your limits now: ${app.ocmobile.data.I18n.t(time)}, ${prefs.megaSites} sites, ${app.ocmobile.data.I18n.t(tokens)}.",
                     "You can pause or stop at any moment and keep what it found.",
                 ).forEach { Row { Txt("•", size = 15.sp, color = c.textDim); Spacer(Modifier.width(8.dp)); Txt(it, size = 15.sp, color = c.text, lineHeight = 21.sp) } }
                 Row(Modifier.padding(top = 6.dp).clip(Oc.round(10.dp)).tap(scale = 1f) { ok = !ok }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {

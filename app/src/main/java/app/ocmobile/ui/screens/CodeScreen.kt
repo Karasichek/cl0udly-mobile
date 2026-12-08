@@ -213,7 +213,7 @@ private fun SessionCard(s: Session, status: String?, needInput: Set<String>, que
                     if (remote != null) {
                         Ico(Ic.Laptop, tint = if (connected) c.ok else c.textDim, size = 20.dp); Spacer(Modifier.width(8.dp))
                         Txt(if (connected) "Connected" else "Disconnected", size = 16.sp, color = if (connected) c.ok else c.textDim)
-                        Txt("  •  Remote control", size = 16.sp, color = c.textDim)
+                        Txt("  •  " + app.ocmobile.data.I18n.t("Remote control"), size = 16.sp, color = c.textDim, raw = true)
                     } else {
                         Ico(Ic.Folder, tint = c.textDim, size = 20.dp); Spacer(Modifier.width(8.dp))
                         Txt(dir, size = 16.sp, color = c.textDim, maxLines = 1)
@@ -305,4 +305,4 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
 }
 
 /** Command for the computer: starts OpenCode with a password and shows a QR code for the phone. */
-private const val QR_COMMAND = "curl -fsSL https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/tools/connect-qr.sh | sh"
+private const val QR_COMMAND = "curl -fsSL https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/main/tools/connect-qr.sh | sh" // i18n-ignore

@@ -332,7 +332,7 @@ object PhoneBridge {
     }
 
     class Reminder : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) = notify("Reminder", i.getStringExtra("text").orEmpty(), i.getIntExtra("id", 1))
+        override fun onReceive(c: Context, i: Intent) = notify(app.ocmobile.data.I18n.t("Reminder"), i.getStringExtra("text").orEmpty(), i.getIntExtra("id", 1))
     }
 
     private suspend fun location(): String {

@@ -432,7 +432,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape), contentAlignment = Alignment.Center) {
-                        Ico(Ic.ChevronDown, size = 22.dp, contentDescription = "Scroll down")
+                        Ico(Ic.ChevronDown, size = 22.dp, contentDescription = app.ocmobile.data.I18n.t("Scroll down"))
                     }
                 }
             }
@@ -733,12 +733,12 @@ private fun RetryCard(r: app.ocmobile.data.RetryInfo, nav: Nav, onStop: () -> Un
     val ctx = LocalContext.current
     val free = r.message.contains("Free usage", ignoreCase = true)
     val vpn = free && app.ocmobile.runtime.Dns.onVpn(ctx)
-    val dns = !free && Regex("EAI_AGAIN|ENOTFOUND|getaddrinfo").containsMatchIn(r.message)
+    val dns = !free && Regex("EAI_AGAIN|ENOTFOUND|getaddrinfo").containsMatchIn(r.message) // i18n-ignore
     app.ocmobile.ui.components.Notice(
         if (free) Ic.Clock else Ic.Warning,
         if (free) "The free limit is used up" else if (dns) "No connection to the provider" else r.title ?: "The provider is not answering",
-        if (free) "OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away." +
-            (if (vpn) " A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on." else "")
+        if (free) app.ocmobile.data.I18n.t("OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away.") +
+            (if (vpn) " " + app.ocmobile.data.I18n.t("A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.") else "")
         else if (dns) "The phone couldn't look up the provider's address. Check the internet, or turn off the VPN or Private DNS for a moment."
         else "OpenCode keeps trying by itself. Stop it to send your next message with another model.",
         app.ocmobile.ui.components.Tone.Wait, Modifier.padding(top = 12.dp),

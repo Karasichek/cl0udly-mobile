@@ -192,18 +192,18 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
     val label = androidx.compose.ui.text.buildAnnotatedString {
         fun file(f: String) = withStyle(androidx.compose.ui.text.SpanStyle(color = c.text)) { append(f) }
         when {
-            p.type == "reasoning" -> append(if (live) "Thinking" else "Thought")
+            p.type == "reasoning" -> append(app.ocmobile.data.I18n.t(if (live) "Thinking" else "Thought"))
             name == "bash" -> append(input?.firstStr("description") ?: input?.firstStr("command")?.lineSequence()?.first().orEmpty())
-            name in EDITS -> { append(if (live) "Editing " else "Edited "); file(fileOf(p) ?: toolSummary(input))
+            name in EDITS -> { append(app.ocmobile.data.I18n.t(if (live) "Editing " else "Edited ")); file(fileOf(p) ?: toolSummary(input))
                 val (a, d) = diffCounts(p)
                 if (a > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.ok)) { append(" +$a") }
                 if (d > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.danger)) { append(" −$d") } }
-            name == "write" -> { append(if (live) "Writing " else if (st?.obj("metadata")?.str("exists") == "true") "Rewrote " else "Created "); file(fileOf(p).orEmpty())
+            name == "write" -> { append(app.ocmobile.data.I18n.t(if (live) "Writing " else if (st?.obj("metadata")?.str("exists") == "true") "Rewrote " else "Created ")); file(fileOf(p).orEmpty())
                 input?.str("content")?.lines()?.size?.let { withStyle(androidx.compose.ui.text.SpanStyle(color = c.ok)) { append(" +$it") } } }
-            name == "read" -> { append("Read "); file(fileOf(p).orEmpty()) }
-            name in setOf("grep", "glob", "list", "codesearch") -> { append("Searched "); file(toolSummary(input)) }
-            name.startsWith("web") -> { append("Opened "); file(input?.firstStr("url")?.substringAfter("://")?.substringBefore('/') ?: toolSummary(input)) }
-            name == "task" -> append("Helper: " + input?.firstStr("description").orEmpty())
+            name == "read" -> { append(app.ocmobile.data.I18n.t("Read ")); file(fileOf(p).orEmpty()) }
+            name in setOf("grep", "glob", "list", "codesearch") -> { append(app.ocmobile.data.I18n.t("Searched ")); file(toolSummary(input)) }
+            name.startsWith("web") -> { append(app.ocmobile.data.I18n.t("Opened ")); file(input?.firstStr("url")?.substringAfter("://")?.substringBefore('/') ?: toolSummary(input)) }
+            name == "task" -> append(app.ocmobile.data.I18n.t("Helper: ") + input?.firstStr("description").orEmpty())
             else -> append(name.replaceFirstChar { it.uppercase() } + toolSummary(input).let { if (it.isBlank()) "" else " $it" })
         }
     }
@@ -282,7 +282,7 @@ private fun CommandView(p: Part) {
 private fun OutputBox(text: String, live: Boolean = false, bad: Boolean = false) {
     val c = Oc.c
     val v = rememberScrollState()
-    val shown = remember(text) { text.take(20_000).let { if (text.length > 20_000) "$it\n… (${text.length - 20_000} more chars)" else it } }
+    val shown = remember(text) { text.take(20_000).let { if (text.length > 20_000) "$it\n… (${text.length - 20_000} more chars)" else it } } // i18n-ignore
     LaunchedEffect(shown, live) { if (live) v.animateScrollTo(v.maxValue) }
     Box(
         Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(Oc.round(10.dp)).border(1.dp, c.border, Oc.round(10.dp)).background(c.bg)

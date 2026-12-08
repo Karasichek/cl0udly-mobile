@@ -163,7 +163,7 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                 }
                 // Notebook: no bubble, a label and text with a bar on the left
                 "plain" -> Column(Modifier.fillMaxWidth().longPressAnchored(onLong)) {
-                    Txt("YOU · " + hhmm(m.info.time.created), size = 11.sp, color = c.textDim, family = Oc.label)
+                    Txt("YOU · " + hhmm(m.info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
                     Row(Modifier.padding(top = 4.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
                         Box(Modifier.width(2.dp).fillMaxHeight().background(c.accent)); Spacer(Modifier.width(12.dp))
                         Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Oc.body, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
@@ -259,10 +259,10 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         if (!first && look.reply == "plain") Unit
         else if (look.id == "hairline") Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).background(c.accent)); Spacer(Modifier.width(10.dp))
-            Txt("OPENCODE · " + hhmm(info.time.created), size = 11.sp, color = c.textDim, family = Oc.label)
+            Txt("OPENCODE · " + hhmm(info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
         } else if (look.reply == "card" || look.user == "plain") Row(verticalAlignment = Alignment.CenterVertically) {
             if (look.reply == "card") { Box(Modifier.size(6.dp).clip(CircleShape).background(c.link)); Spacer(Modifier.width(8.dp)) }
-            Txt(if (look.user == "plain") "OPENCODE · " + hhmm(info.time.created) else "OpenCode", size = if (look.user == "plain") 11.sp else 13.sp, color = c.textDim, family = Oc.label, weight = if (look.reply == "card") FontWeight.Medium else null)
+            Txt(if (look.user == "plain") "OPENCODE · " + hhmm(info.time.created) else "OpenCode", size = if (look.user == "plain") 11.sp else 13.sp, color = c.textDim, family = Oc.label, weight = if (look.reply == "card") FontWeight.Medium else null) // i18n-ignore
             if (look.reply == "card") { Spacer(Modifier.width(6.dp)); Txt(hhmm(info.time.created), size = 12.sp, color = c.textDim) }
         }
         // Like in Claude: consecutive steps (thoughts, commands, reads) as one line "Thought, ran 2 commands ›"
@@ -364,7 +364,7 @@ private fun troubleOf(name: String?, message: String): Trouble {
         m.contains("timeout") || m.contains("timed out") || m.contains("network") || m.contains("fetch failed") || m.contains("econn") || m.contains("unable to connect") || m.contains("socket") ->
             Trouble("Couldn't reach the model's server", "Check the connection and try again.", model = false)
         // the new model's provider runs its own filter over the whole chat, pictures included
-        m.contains("content filter") || m.contains("content_filter") || m.contains("content-filter") || m.contains("content management policy") ->
+        m.contains("content filter") || m.contains("content_filter") || m.contains("content-filter") || m.contains("content management policy") -> // i18n-ignore
             Trouble("The model's provider blocked this reply", "Its filter flagged something in this chat, often a picture. Another model may answer, or ask in a new chat.")
         // the provider (often a reseller) dropped the reply midway; it may have charged for the part it sent
         m.contains("stream_interrupted") || m.contains("stream interrupted") || m.contains("поток прерван") ->
@@ -578,7 +578,7 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
                 } else {
                     input?.firstStr("command")?.let { CodeBlock(it, "shell") }
                     if (diff != null && diff.isNotBlank()) DiffView(diff)
-                    else if (output.isNotBlank()) CodeBlock(output.take(6000) + if (output.length > 6000) "\n… (${output.length - 6000} more chars)" else "", if (status == "error") "error" else "output")
+                    else if (output.isNotBlank()) CodeBlock(output.take(6000) + if (output.length > 6000) "\n… (${output.length - 6000} more chars)" else "", if (status == "error") "error" else "output") // i18n-ignore
                     state?.arr("attachments")?.forEach { a ->
                         val o = a as? JsonObject ?: return@forEach
                         if (o.str("mime")?.startsWith("image/") == true) o.str("url")?.let { u -> ImageThumb(u, 200.dp, { onImage(u) }) }

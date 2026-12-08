@@ -59,9 +59,9 @@ import app.ocmobile.ui.theme.rememberMotionEnabled
  * written the card shows a drawing animation over its whole area instead of half a chart.
  */
 object Charts {
-    const val INSTRUCTION = "To show a chart, write a ```chart block: `type: line` (or bar, pie), `title: ...`, " +
-        "`x: label1, label2, ...` (the categories), optional `y: axis name`, then one series per line as `name: 1, 2, 3` " +
-        "(numbers only, as many as the x labels). To show a picture, write it as SVG in a ```svg block (viewBox, flat " +
+    const val INSTRUCTION = "To show a chart, write a ```chart block: `type: line` (or bar, pie), `title: ...`, " + // i18n-ignore
+        "`x: label1, label2, ...` (the categories), optional `y: axis name`, then one series per line as `name: 1, 2, 3` " + // i18n-ignore
+        "(numbers only, as many as the x labels). To show a picture, write it as SVG in a ```svg block (viewBox, flat " + // i18n-ignore
         "shapes, no scripts or external images). The app draws both; don't add code or links to them."
 
     data class Spec(val type: String, val title: String?, val x: List<String>, val yName: String?, val series: List<Pair<String, List<Double>>>)

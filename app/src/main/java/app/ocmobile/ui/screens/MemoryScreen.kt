@@ -306,7 +306,7 @@ private fun ShelfSheet(f: File, onClose: () -> Unit, onChanged: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(4.dp))
-                OcTextField(add, { add = it }, placeholder = "Add a fact to ${pretty(f).lowercase()}", singleLine = false)
+                OcTextField(add, { add = it }, placeholder = "Add a fact to ${app.ocmobile.data.I18n.t(pretty(f)).lowercase()}", singleLine = false)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     if (f.name != "MEMORY.md") SmallButton("Delete shelf", { f.delete(); onChanged(); onClose() }, danger = true)
                     SmallButton("Edit as text", { raw = true })

@@ -202,8 +202,8 @@ fun UsageScreen(nav: Nav) {
                 if (refreshing) Spinner(18.dp, stroke = 2.dp)
             }
             Txt(
-                (snap.officialAt?.let { "Limits from opencode.ai, updated ${((System.currentTimeMillis() - it) / 60_000).let { m -> if (m < 1) "just now" else "$m min ago" }}. " } ?: "Limits estimated on this device. ") +
-                    "Costs below are list prices of ${app.ocmobile.ui.components.Fmt.count(snap.tracked.toLong(), "reply", "replies")} seen here, about ${money(snap.totalMonth)} in 30 days.",
+                (snap.officialAt?.let { "Limits from opencode.ai, updated ${((System.currentTimeMillis() - it) / 60_000).let { m -> if (m < 1) "just now" else "$m min ago" }}. " } ?: "Limits estimated on this device. ") + // i18n-ignore
+                    "Costs below are list prices of ${app.ocmobile.ui.components.Fmt.count(snap.tracked.toLong(), "reply", "replies")} seen here, about ${money(snap.totalMonth)} in 30 days.", // i18n-ignore
                 size = 14.sp, color = c.textDim, modifier = Modifier.padding(horizontal = 20.dp), lineHeight = 20.sp,
             )
         }

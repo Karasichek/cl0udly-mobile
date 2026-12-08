@@ -365,7 +365,7 @@ private fun BugDialog(onDismiss: () -> Unit) {
     var what by remember { mutableStateOf("") }
     var withLog by remember { mutableStateOf(true) }
     OcDialog("Report a bug", onDismiss, confirmText = "Open GitHub", onConfirm = {
-        app.ocmobile.data.BugReport.open(ctx, "Bug: " + what.trim().lineSequence().firstOrNull().orEmpty().take(70), what, withLog)
+        app.ocmobile.data.BugReport.open(ctx, "Bug: " + what.trim().lineSequence().firstOrNull().orEmpty().take(70), what, withLog) // i18n-ignore
         onDismiss()
     }) {
         Column {
@@ -403,11 +403,11 @@ private fun VoicePickerDialog(onDismiss: () -> Unit) {
         }
         onDispose { t?.stop(); t?.shutdown() }
     }
-    fun quality(v: android.speech.tts.Voice) = when {
+    fun quality(v: android.speech.tts.Voice) = app.ocmobile.data.I18n.t(when {
         v.quality >= android.speech.tts.Voice.QUALITY_VERY_HIGH -> "Natural"
         v.quality >= android.speech.tts.Voice.QUALITY_HIGH -> "Clear"
         else -> "Basic"
-    } + if (v.isNetworkConnectionRequired) ", online" else ""
+    }) + if (v.isNetworkConnectionRequired) ", " + app.ocmobile.data.I18n.t("online") else ""
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.clip(Oc.round(32.dp)).background(c.bg).border(1.dp, c.border, Oc.round(32.dp)).heightIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
             Txt("Reading voice", Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp), size = 22.sp)

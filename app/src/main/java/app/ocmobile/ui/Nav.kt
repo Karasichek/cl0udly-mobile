@@ -124,10 +124,10 @@ object NavMemory {
         // an anonymous chat isn't remembered: it's deleted as soon as you leave it
         val parts = stack.mapNotNull { r ->
             when (r) {
-                is Route.Chat -> ("Chat:" + r.id).takeUnless { app.ocmobile.Graph.chats.isIncognito(r.id) }
+                is Route.Chat -> ("Chat:" + r.id).takeUnless { app.ocmobile.Graph.chats.isIncognito(r.id) } // i18n-ignore
                 // sign-in screens too: on some phones (Xiaomi) the app is killed while the browser is open
-                is Route.ConsoleLogin -> "ConsoleLogin:" + r.method
-                is Route.Connect -> "Connect:" + r.providerId
+                is Route.ConsoleLogin -> "ConsoleLogin:" + r.method // i18n-ignore
+                is Route.Connect -> "Connect:" + r.providerId // i18n-ignore
                 else -> r.toString().takeIf { it in objects }
             }
         }

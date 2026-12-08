@@ -243,7 +243,7 @@ private fun Body(l: Loaded) {
 private fun readText(f: File): String {
     val b = f.inputStream().use { head(it, TEXT_LIMIT) }
     val s = String(b, Charsets.UTF_8)
-    return if (f.length() > TEXT_LIMIT) s + "\n\n… (${OutFiles.human(f.length())}: only the first ${OutFiles.human(TEXT_LIMIT.toLong())} are shown)" else s
+    return if (f.length() > TEXT_LIMIT) s + "\n\n… (${OutFiles.human(f.length())}: only the first ${OutFiles.human(TEXT_LIMIT.toLong())} are shown)" else s // i18n-ignore
 }
 
 /** Markdown and web pages: shown rendered, with a switch to their source text. */
@@ -417,7 +417,7 @@ private fun PdfPages(f: File) {
                 val ratio = remember(i) { d.ratio(i) }
                 val bmp by produceState<Bitmap?>(null, i) { value = d.render(i, (widthPx * 1.6f).toInt().coerceAtMost(2200)) }
                 Box(Modifier.fillMaxWidth().aspectRatio(ratio).background(Color.White)) {
-                    bmp?.let { Image(it.asImageBitmap(), "Page ${i + 1}", Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+                    bmp?.let { Image(it.asImageBitmap(), app.ocmobile.data.I18n.t("Page ${i + 1}"), Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
                 }
             }
             item { Txt("${d.count} pages", Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp), size = 12.sp, color = c.textDim, align = androidx.compose.ui.text.style.TextAlign.Center) }

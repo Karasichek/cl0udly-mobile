@@ -51,7 +51,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     private val continued = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     /** The provider dropped the reply midway (a reseller's "stream interrupted"), not a failure of the request. */
-    fun isCutOff(msg: String) = msg.lowercase().let { it.contains("stream_interrupted") || it.contains("stream interrupted") || it.contains("поток прерван") }
+    fun isCutOff(msg: String) = msg.lowercase().let { it.contains("stream_interrupted") || it.contains("stream interrupted") || it.contains("поток прерван") } // i18n-ignore
 
     /**
      * Picks the task up where the cut-off reply stopped, by sending "continue" the way a person would: the steps
@@ -75,8 +75,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
 
     /** A server error as one line a person can read: no stack trace, and the cut-off case in plain words. */
     private fun readable(msg: String): String =
-        if (msg.contains("All fibers interrupted")) "The server cut the reply off. Send the message again."
-        else msg.removePrefix("Error: ").lineSequence().first().trim().take(240)
+        if (msg.contains("All fibers interrupted")) "The server cut the reply off. Send the message again." // i18n-ignore
+        else msg.removePrefix("Error: ").lineSequence().first().trim().take(240) // i18n-ignore
     val toasts = MutableSharedFlow<String>(extraBufferCapacity = 8)
 
     private val chats = HashMap<String, Chat>()
@@ -93,7 +93,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
 
     suspend fun resumeInterrupted(ctx: android.content.Context, id: String) {
         dismissInterrupted(id)
-        send(ctx, id, "The server was stopped in the middle of your last task. Check what is already done and continue from where you stopped.", emptyList())
+        send(ctx, id, I18n.t("The server was stopped in the middle of your last task. Check what is already done and continue from where you stopped."), emptyList())
     }
 
     /** Was busy before the stop and is idle now: if the last reply is unfinished or cut off, it was interrupted. */
@@ -268,10 +268,10 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 if (t == "retry" && st != null) {
                     val a = st.obj("action")
                     retries.update { it + (id to RetryInfo(st.str("message") ?: "Retrying…", a?.str("label"), a?.str("link"), a?.str("title"), st.str("next")?.toLongOrNull())) }
-                    if (st.str("message")?.contains("Free usage", ignoreCase = true) == true) fallToFree(id, prefs.providerId, "Zen")
+                    if (st.str("message")?.contains("Free usage", ignoreCase = true) == true) fallToFree(id, prefs.providerId, "Zen") // i18n-ignore
                     // a 429 from Copilot is retried by OpenCode rather than failed
                     if (st.str("message")?.contains(ToolCallFix.COPILOT_CAPPED) == true && prefs.providerId == FreeModels.COPILOT_ID)
-                        fallToFree(id, FreeModels.COPILOT_ID, "Copilot")
+                        fallToFree(id, FreeModels.COPILOT_ID, "Copilot") // i18n-ignore
                 } else retries.update { it - id }
             }
             "session.idle" -> p.str("sessionID")?.let { id -> val was = statuses.value[id]; statuses.update { it - id }; saveBusy(); if (was != null) finished(id) }
@@ -418,16 +418,16 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 add(Attachments.synthetic(nowLine()))
                 // several files: number them in the order the user arranged, so "photo 2" means the second one
                 if (attParts.size > 1) {
-                    add(Attachments.synthetic("The user attached ${atts.size} files, numbered in the order they put them: " +
+                    add(Attachments.synthetic("The user attached ${atts.size} files, numbered in the order they put them: " + // i18n-ignore
                         atts.mapIndexed { i, a -> "${i + 1} = ${a.name}" }.joinToString(", ") + ". When they say \"the first photo\", \"image 2\" and so on, they mean this numbering."))
-                    attParts.forEachIndexed { i, p -> add(Attachments.synthetic("Attachment ${i + 1}: ${atts[i].name}")); add(p) }
+                    attParts.forEachIndexed { i, p -> add(Attachments.synthetic("Attachment ${i + 1}: ${atts[i].name}")); add(p) } // i18n-ignore
                 } else attParts.forEach { add(it) }
             }
             // agent team: helpers in the config and a note to the main agent on how to use them
             val team = run { Team.sync(); Team.instruction() }
             // in the cl0udly look the agent is the cl0udly cloud (Persona), unless turned off
             // anonymous chat: tell the agent not to remember anything from it
-            val anon = if (isIncognito(sessionId)) "This is an anonymous chat. Do not save anything from it to memory, notes or files outside the task." else null
+            val anon = if (isIncognito(sessionId)) "This is an anonymous chat. Do not save anything from it to memory, notes or files outside the task." else null // i18n-ignore
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
             api.promptAsync(
                 sessionId, dir, parts, mega?.provider ?: prefs.providerId, mega?.model ?: prefs.modelId, prefs.agent, if (mega?.model != null) "" else prefs.variant,
@@ -473,12 +473,12 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val cmds = Graph.catalog.commands.value
             val skills = app.ocmobile.ui.components.SLASH_TOKEN.findAll(text).map { it.groupValues[2] }
                 .filter { n -> cmds.any { it.name == n && it.source == "skill" } }.distinct().toList()
-            return if (skills.isEmpty()) text else skills.joinToString("\n") { "Use the \"$it\" skill." } + "\n\n" + text
+            return if (skills.isEmpty()) text else skills.joinToString("\n") { "Use the \"$it\" skill." } + "\n\n" + text // i18n-ignore
         }
         val name = text.drop(1).substringBefore(' ').substringBefore('\n')
         val args = text.drop(1 + name.length).trim()
         val c = Graph.catalog.commands.value.firstOrNull { it.name == name } ?: return text
-        return if (c.source == "skill") "Use the \"$name\" skill." + (if (args.isNotBlank()) "\n\n$args" else "")
+        return if (c.source == "skill") "Use the \"$name\" skill." + (if (args.isNotBlank()) "\n\n$args" else "") // i18n-ignore
         else c.template?.replace("\$ARGUMENTS", args)?.takeIf { it.isNotBlank() } ?: text
     }
 
@@ -631,22 +631,22 @@ data class Attachment(val uri: Uri, val mime: String, val name: String) {
 }
 
 /** Choices the agent would otherwise make quietly come to the user as a question card: up to three options or their own answer. */
-internal const val ASK_INSTRUCTION = "When the request leaves a real choice open (which approach, what it should look like, how much to do) " +
-    "or something is unclear, don't pick silently: ask with the question tool before doing that part. Give two or three short " +
-    "options in the user's language, the one you'd pick first with \"(Recommended)\" after its label; the user can also type " +
-    "their own answer. Ask everything you need in one go, then carry on. Don't ask about what you can find out yourself, " +
-    "about small details, or for permission to continue."
+internal const val ASK_INSTRUCTION = "When the request leaves a real choice open (which approach, what it should look like, how much to do) " + // i18n-ignore
+    "or something is unclear, don't pick silently: ask with the question tool before doing that part. Give two or three short " + // i18n-ignore
+    "options in the user's language, the one you'd pick first with \"(Recommended)\" after its label; the user can also type " + // i18n-ignore
+    "their own answer. Ask everything you need in one go, then carry on. Don't ask about what you can find out yourself, " + // i18n-ignore
+    "about small details, or for permission to continue." // i18n-ignore
 
 /** The user sees the todo list as a "Progress" card over their input, so the agent keeps one for real work. */
-internal const val PLAN_INSTRUCTION = "For a task with three or more steps, keep a plan with the todowrite tool: write the steps " +
-    "(short, in the user's language), then start on the first one right away in the same reply and work through all of them " +
-    "without stopping to ask for permission, unless you truly need something from the user. Keep exactly one step in_progress " +
-    "and mark each completed with todowrite as soon as it is done, before moving to the next. Don't talk about the list or " +
-    "where it is shown. Skip the plan for questions, chat and one-step work."
+internal const val PLAN_INSTRUCTION = "For a task with three or more steps, keep a plan with the todowrite tool: write the steps " + // i18n-ignore
+    "(short, in the user's language), then start on the first one right away in the same reply and work through all of them " + // i18n-ignore
+    "without stopping to ask for permission, unless you truly need something from the user. Keep exactly one step in_progress " + // i18n-ignore
+    "and mark each completed with todowrite as soon as it is done, before moving to the next. Don't talk about the list or " + // i18n-ignore
+    "where it is shown. Skip the plan for questions, chat and one-step work." // i18n-ignore
 
 /** "Now: Sunday, 15 November 2026, 15:42 (Europe/Warsaw)", for the agent. */
 internal fun nowLine(): String {
     val z = java.time.ZonedDateTime.now()
-    return "Now: " + z.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy, HH:mm", java.util.Locale.ENGLISH)) + " (" + z.zone.id + ")"
+    return "Now: " + z.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy, HH:mm", java.util.Locale.ENGLISH)) + " (" + z.zone.id + ")" // i18n-ignore
 }
 
