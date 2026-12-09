@@ -95,7 +95,6 @@ Colors, fonts and corners switch right away. Light and dark mode work in every i
 Commits as	Commits como
 Compact	Compacto
 Compiling thoughts…	Compilando pensamentos…
-Computer	Computador
 Connected	Conectado
 Connectors	Conectores
 Connectors · MCP	Conectores · MCP
@@ -239,7 +238,6 @@ Launch animation	Animação de abertura
 Let's-a go!	Let's-a go!
 Let's build something	Bora construir algo
 Let's make it work on yours.	Bora fazer funcionar na sua.
-Let's set up	Vamos configurar
 Let's talk	Vamos conversar
 Let the phone connect	Deixe o celular se conectar
 Light	Claro
@@ -438,7 +436,6 @@ Shift+Enter	Shift+Enter
 Shortcuts	Atalhos
 Shorter replies and fewer tokens; re-reads its edits and runs the checks before handing work back.	Respostas mais curtas e menos tokens; relê as edições e executa as verificações antes de devolver o trabalho.
 Show files the agent edits	Mostrar arquivos que o agente edita
-Show me around	Fazer um tour
 Show me the prompt.	Quero ver o prompt.
 Show on the home screen	Mostrar na tela inicial
 Show steps	Mostrar etapas
@@ -874,11 +871,8 @@ Files the agent wrote show up in Artifacts even without git	Arquivos escritos pe
 100% chance of shipping.	100% de chance de ir pra produção.
 5-hour limit	Limite de 5 horas
 99%. Your turn.	99%. Sua vez.
-A bit about you	Um pouco sobre você
 A button to jump down in a chat, and a bar when an update is out	Um botão para pular para o final do chat e uma barra quando sai uma atualização
 A code arrives in your inbox	Um código chega na sua caixa de entrada
-A light tap when you press things	Uma vibração leve quando você toca nas coisas
-A little cloud that lives on your phone. I write code, run it and chat with you, all right here, no computer needed.	Uma nuvenzinha que mora no seu celular. Eu escrevo código, executo e converso com você, tudo aqui mesmo, sem precisar de computador.
 A long web search: the model opens site after site until it has an answer or reaches your limits. The chat shows the planet and a card for each page, and you can steer it while it works. Beta.	Uma pesquisa longa na web: o modelo abre site após site até ter uma resposta ou atingir seus limites. O chat mostra o planeta e um cartão para cada página, e você pode guiar enquanto ele trabalha. Beta.
 API key	Chave de API
 API key (leave empty if none)	Chave de API (deixe vazio se não tiver)
@@ -890,8 +884,6 @@ Add to memory	Adicionar à memória
 Agent at work	Agente em ação
 Agent needs your OK	O agente precisa da sua confirmação
 All of them	Todos eles
-All of this lives in Settings too, change it whenever you like.	Tudo isso também está nas Configurações: mude quando quiser.
-All optional. Each one makes a feature work, and you can change them later in Android settings.	Tudo opcional. Cada um faz um recurso funcionar: você pode mudá-los depois nas configurações do Android.
 All shelves are deleted. This cannot be undone.	Todas as prateleiras são apagadas. Isso não pode ser desfeito.
 All your base	All your base
 Allow installs	Permitir instalações
@@ -1001,7 +993,6 @@ Deletes Ubuntu and everything inside it	Exclui o Ubuntu e tudo que há dentro de
 Deny	Negar
 Describe it, OpenCode writes it	Descreva, o OpenCode escreve
 Developer options → turn on “Disable child process restrictions”	Opções de desenvolvedor → ative “Disable child process restrictions”
-Dictation and voice mode	Ditado e modo de voz
 Directions at once	Direções de uma só vez
 Display size	Tamanho da tela
 Do a barrel roll,	Dá um barrel roll
@@ -1034,7 +1025,6 @@ First rule of cl0udly:	Primeira regra do cl0udly:
 Fit more on the screen	Caiba mais na tela
 Fixed: the "OK" error and the used-up free limit with GitHub Copilot, broken replies from GPT-OSS	Corrigido: o erro “OK” e o limite gratuito esgotado com o GitHub Copilot, respostas quebradas do GPT-OSS
 Folder name	Nome da pasta
-For big tasks I can call helpers and run them in parallel. And I can remember what matters to you, only if you want.	Para tarefas grandes, posso chamar ajudantes e executá-los em paralelo. E posso lembrar o que importa para você: somente se quiser.
 Free access depends on your Copilot plan; GitHub has a free one.	O acesso gratuito depende do seu plano do Copilot; o GitHub tem um plano gratuito.
 Free models share a limit per internet connection. Sign in with GitHub or Google for a free allowance of your own.	Os modelos gratuitos compartilham um limite por conexão de internet. Entre com GitHub ou Google para ter uma cota gratuita própria.
 Free models share one daily limit per network. Connect more providers in Settings → Providers.	Os modelos gratuitos compartilham um limite diário por rede. Conecte mais provedores em Configurações → Provedores.
@@ -1056,34 +1046,27 @@ GitHub didn't accept the sign-in. Sign in to GitHub again in the model list.	O G
 GitHub opened in your browser. Paste or type the code there and approve. This screen continues by itself.	O GitHub abriu no seu navegador. Cole ou digite o código lá e aprove. Esta tela continua sozinha.
 GitHub sign-in failed	O login do GitHub falhou
 GitHub sign-in is for the server on this phone. On a computer, sign in there with gh auth login.	O login do GitHub é para o servidor neste celular. Em um computador, entre lá com gh auth login.
-Give it a hand	Dê uma mãozinha
 Go deeper	Vá mais fundo
 Goes to the inbox; OpenCode files it onto the right shelf in your next chat.	Vai para a caixa de entrada; o OpenCode o arquiva na prateleira certa no seu próximo chat.
 Google AI Studio	Google AI Studio
 Google doesn't allow signing in inside apps, so this one takes a short detour.	O Google não permite login dentro de apps, então este aqui faz um pequeno desvio.
-Got a computer?	Tem um computador?
 Groq Console	Groq Console
 HH:mm	HH:mm
 HH:mm:ss	HH:mm:ss
 Hakuna matata.	Hakuna matata.
 Hand-picked top models, checked to work well with the agent.	Melhores modelos escolhidos a dedo, verificados para funcionar bem com o agente.
 Haptic feedback	Feedback tátil
-Hats, snow and confetti on the right days	Chapéus, neve e confete nos dias certos
 Have you tried turning it off	Já tentou desligar
 Help me choose between two options	Ajude-me a escolher entre duas opções
-Hi! I'm cl0udly.	Oi! Eu sou cl0udly.
 Hi! This is how I'll read replies aloud.	Oi! É assim que vou ler as respostas em voz alta.
 Hi, I'm OpenCode	Oi, eu sou OpenCode
 Higher effort means more thorough responses, but takes longer and uses your limits faster.	Mais esforço significa respostas mais completas, mas leva mais tempo e usa seus limites mais rápido.
-Holiday outfits	Trajes festivos
 How it should work, added to OpenCode's own prompt	Como deve funcionar, adicionado ao prompt do próprio OpenCode
 I already have an API key	Eu já tenho uma chave de API
 I came, I saw,	Vim, vi,
-I don't work alone.	Eu não trabalho sozinho.
 I live in Kraków and work nights	Moro em Cracóvia e trabalho à noite
 I understand	Eu entendo
 Icon by chat kind	Ícone por tipo de chat
-Icon on your home screen	Ícone na sua tela inicial
 Import file	Importar arquivo
 In memory	Em memória
 In messages	Em mensagens
@@ -1094,22 +1077,18 @@ Installs git and the GitHub CLI in Ubuntu, about 30 MB.	Instala o git e a GitHub
 Is this just a prompt?	Ou é só um prompt?
 Is this the real life?	Isso é a vida real?
 It happens with some free models. Try again, or pick another model.	Isso acontece com alguns modelos gratuitos. Tente de novo ou escolha outro modelo.
-It knows its name and where it lives; names its real model when asked	Ele sabe o próprio nome e onde mora; diz o nome do modelo real quando perguntado
 It only reads pages unless you allow more in settings.	Ele só lê páginas, a menos que você permita mais nas configurações.
 Its key or sign-in is removed from the phone, and its models leave the model list. Chats stay.	A chave ou o login dele são removidos do celular, e os modelos dele saem da lista de modelos. Os chats permanecem.
 Just ask in a chat: "clone my repo …", "fix the bug and push", "open a PR".	É só pedir em um chat: “clone meu repo …”, “corrija o bug e faça push”, “abra um PR”.
-Just ask.	É só pedir.
 Keep CPU awake while running	Manter a CPU ativa durante a execução
 Keep it private: it holds your sign-ins.	Mantenha privado: ele guarda seus logins.
 Keep working in the background	Continuar trabalhando em segundo plano
 Keep your friends close	Mantenha seus amigos por perto
-Keeps short notes about you and your projects on this phone, so you don't repeat yourself. You can see and delete everything.	Mantém notas curtas sobre você e seus projetos neste celular, para você não se repetir. Você pode ver e apagar tudo.
 Last lines, passwords and keys removed	Últimas linhas, senhas e chaves removidas
 Let OpenCode choose	Deixe o OpenCode escolher
 Let OpenCode use this phone	Deixe o OpenCode usar este celular
 Let OpenCode work with your repos	Deixe o OpenCode trabalhar com seus repositórios
 Let the model decide	Deixe o modelo decidir
-Let's be friends.	Vamos ser amigos.
 Limits (USD)	Limites (USD)
 Limits estimated on this device.	Limites estimados neste dispositivo.
 Live long	Vida longa
@@ -1123,7 +1102,6 @@ MCP tools	Ferramentas MCP
 Make a packing list for a trip	Faça uma lista de bagagem para uma viagem
 Make a small web page with a button	Faça uma página web pequena com um botão
 Make a tiny game I can play here	Faça um joguinho que eu possa jogar aqui
-Make it yours	Deixe do seu jeito
 Makes changes and runs commands	Faz alterações e executa comandos
 Manage skills	Gerenciar habilidades
 May the source	Que o código-fonte
@@ -1177,7 +1155,6 @@ Not loaded into every chat: OpenCode opens a note when the project comes up.	Nã
 Not signed in	Não conectado
 Not valid JSON object	Objeto JSON inválido
 Nothing here	Nada aqui
-Nothing is saved between chats. You can turn memory on later.	Nada é salvo entre os chats. Você pode ativar a memória depois.
 Nothing picked: OpenCode files facts on any topic.	Nada selecionado: o OpenCode arquiva fatos sobre qualquer assunto.
 Nothing remembered yet	Nada lembrado ainda
 Nothing saved yet.	Nada salvo ainda.
@@ -1233,7 +1210,6 @@ Paste your key	Cole sua chave
 Pay as you go	Pague conforme usar
 Permission needed	Permissão necessária
 Permissions decide what OpenCode may change without asking.	As permissões decidem o que o OpenCode pode mudar sem perguntar.
-Pet me	Faça carinho em mim
 Pick it there before you send	Escolha-o lá antes de enviar
 Pictures/OpenCode	Imagens/OpenCode
 Pinned on top	Fixado no topo
@@ -1256,7 +1232,6 @@ Reads and plans, doesn't change files	Lê e planeja, não altera arquivos
 Recent chats	Chats recentes
 Remember me	Lembre-se de mim
 Remember you across chats	Lembrar de você entre os chats
-Reminders, alarms, clipboard, camera, Downloads	Lembretes, alarmes, área de transferência, câmera, Downloads
 Remove device	Remover dispositivo
 Replies (channel)	Respostas (canal)
 Reply in Russian. Prefer small diffs. Ask before big refactors.	Responda em russo. Prefira diffs pequenos. Pergunte antes de grandes refatorações.
@@ -1268,7 +1243,6 @@ Restore this backup?	Restaurar este backup?
 Restored. Restarting…	Restaurado. Reiniciando…
 Retry setup	Tentar configurar novamente
 Run everything without asking	Executar tudo sem perguntar
-Run one command on it and scan the QR code in Remote devices. Then I work there too, right from this phone.	Execute um comando nele e escaneie o código QR em Dispositivos remotos: então eu trabalho lá também, direto deste celular.
 Run: / Edit / Open / Work outside the project:	Executar: / Editar / Abrir / Trabalhar fora do projeto:
 Same as the chat	Igual ao chat
 Save as file	Salvar como arquivo
@@ -1323,7 +1297,6 @@ Skills teach OpenCode how to do a job your way. It loads one when the task fits,
 Skip site	Pular site
 Skip this version	Pular esta versão
 Snake? Snake?!	Snake? Snake?!
-So I can greet you and, if you want, remember what matters.	Assim eu posso te cumprimentar e, se você quiser, lembrar do que importa.
 So is the deadline.	O prazo também.
 So long tasks don't stop when the screen is off	Para que tarefas longas não parem quando a tela estiver desligada
 Some are just reading the docs.	Alguns só estão lendo a documentação.
@@ -1335,7 +1308,6 @@ Start a session and it will show up here.	Inicie uma sessão e ela aparecerá aq
 Start chatting	Começar a conversar
 Start chatting right away	Comece a conversar agora mesmo
 Start free	Começar grátis
-Start fresh every chat	Começar do zero a cada chat
 Start search	Iniciar busca
 Start the server on this phone first	Inicie o servidor neste celular primeiro
 Start with Model: the rest can wait.	Comece com o modelo: o resto pode esperar.
@@ -1356,7 +1328,6 @@ System prompt	Prompt do sistema
 System tools	Ferramentas do sistema
 Talk is cheap.	Falar é fácil.
 Tap a voice to hear it.	Toque em uma voz para ouvi-la.
-Tap me, hold me, pet me. Waiting for a task? Visit my room, I'm undefeated at ping-pong. Mostly.	Toque em mim, me segure, faça carinho. Esperando uma tarefa? Visite minha sala: sou invicto no pingue-pongue. Na maioria das vezes.
 Tap the key's copy button and come back	Toque no botão de copiar da chave e volte
 Team · 2 working	Equipe · 2 trabalhando
 Tell it something	Diga algo a ele
@@ -1370,7 +1341,6 @@ The archive is too big	O arquivo compactado é grande demais
 The built-in free models are capped by OpenCode's server. The reset is not always applied, so waiting may not help. Switch to another free model below.	Os modelos gratuitos integrados são limitados pelo servidor do OpenCode. A reinicialização nem sempre é aplicada, então esperar talvez não ajude. Troque para outro modelo gratuito abaixo.
 The cake is not a lie.	O bolo não é uma mentira.
 The chat froze after…	O chat travou depois de…
-The cloud that greets you	A nuvem que te recebe
 The code expired. Try again.	O código expirou. Tente novamente.
 The docs might be.	A documentação, talvez.
 The download was cut short, try again	O download foi interrompido, tente novamente
@@ -1445,11 +1415,9 @@ What it's for (shown in the agent list)	Para que serve (mostrado na lista de age
 What personal preferences should OpenCode consider in responses?	Que preferências pessoais o OpenCode deve considerar nas respostas?
 What shall we do today?	O que vamos fazer hoje?
 What should OpenCode do?	O que o OpenCode deve fazer?
-What should it call you?	Como ele deve chamar você?
 What should we call you?	Como devemos chamar você?
 When to use it	Quando usar
 When to use it (optional)	Quando usar (opcional)
-While I work, tap the summary line to see every step: the commands I run, the files I edit, the live terminal.	Enquanto eu trabalho, toque na linha de resumo para ver cada etapa: os comandos que executo, os arquivos que edito, o terminal ao vivo.
 Wingardium Leviosa…	Wingardium Leviosa…
 With an OpenCode Go key, the three limits are read from opencode.ai: the same percents and reset times as opencode.ai/console,	Com uma chave OpenCode Go, os três limites são lidos de opencode.ai: as mesmas porcentagens e horários de reinicialização de opencode.ai/console,
 With no limit it runs until you stop it. Keep an eye on it.	Sem limite, ele roda até você parar. Fique de olho.
@@ -1495,7 +1463,6 @@ by almost	por quase
 can make mistakes. Check important changes.	pode cometer erros. Verifique alterações importantes.
 chat model	modelo de chat
 cl0udly classic	cl0udly classic
-cl0udly on the home screen	cl0udly na tela inicial
 code omitted.	código omitido.
 d MMM	d MMM
 didn't accept the sign-in	não aceitou o login
@@ -2031,3 +1998,26 @@ Bots in messengers	Bots em mensageiros
 Hard	Difícil
 Cost before sending	Custo antes de enviar
 A hint under the message field	Uma dica abaixo do campo de mensagem
+Get started	Começar
+Hi, I'm cl0udly	Oi, eu sou o cl0udly
+An agent that writes and runs code, right on this phone.	Um agente que escreve e roda código aqui mesmo, neste celular.
+An agent that writes and runs code, right on this computer.	Um agente que escreve e roda código aqui mesmo, neste computador.
+Code, files and a terminal	Código, arquivos e um terminal
+No computer needed: OpenCode runs inside the app.	Sem computador: o OpenCode roda dentro do app.
+OpenCode runs inside the app.	O OpenCode roda dentro do app.
+Your computer too	Seu computador também
+Connect it once, then work on it from here.	Conecte uma vez e trabalhe nele daqui.
+Your phone too	Seu celular também
+Pair it once, then follow and steer the work from anywhere.	Conecte uma vez e acompanhe o trabalho de qualquer lugar.
+Remembers what matters	Lembra do que importa
+Only if you want, and you can read every note.	Só se você quiser, e dá para ler cada nota.
+What should I call you?	Como devo te chamar?
+Just a name for greetings. Change it any time in Profile.	Só um nome para a saudação. Dá para mudar no Perfil.
+Just a name for greetings. Change it any time in Settings.	Só um nome para a saudação. Dá para mudar nas Configurações.
+Short notes about you and your projects, kept on this phone. You can see and delete them all.	Notas curtas sobre você e seus projetos, guardadas neste celular. Dá para ver e apagar todas.
+Short notes about you and your projects, kept on this computer. You can see and delete them all.	Notas curtas sobre você e seus projetos, guardadas neste computador. Dá para ver e apagar todas.
+What it may use	O que ele pode usar
+All optional. Each one makes something work, and you can change them later in Android settings.	Tudo opcional. Cada um faz algo funcionar, e dá para mudar depois nas configurações do Android.
+Clipboard, camera, Downloads and links	Área de transferência, câmera, Downloads e links
+Welcome	Boas-vindas
+Free models work without one. Sign in to unlock more: keys stay on this computer.	Modelos gratuitos funcionam sem conta. Entre para liberar mais: as chaves ficam neste computador.

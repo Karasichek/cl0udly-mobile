@@ -128,7 +128,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     Txt("Connect OpenCode Go, Zen or any other provider to unlock stronger models.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
                     Pill("Connect", { nav.push(Route.Providers) })
                 }
-            } else Spacer(Modifier.height(16.dp))
+            }
 
             // Like in Claude: three short groups, the rest on nested screens. Fonts, sizes, the side menu,
             // winter and the mascot's habits live under Appearance.

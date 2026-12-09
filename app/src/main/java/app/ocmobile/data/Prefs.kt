@@ -15,6 +15,14 @@ class Prefs(ctx: Context) {
 
     init {
         // chat background, quick replies, borrowed looks and the mascot's own vibration are gone: drop what they kept
+        // the side menu starts short (Remote devices, Memory, Mini game; Settings sits at the top): a menu nobody
+        // rearranged goes to the new set, one somebody arranged by hand stays
+        if (!sp.getBoolean("menu_2026_12", false)) runCatching {
+            val was = sp.getString("drawer_sections", null)?.split(',')?.filter { it.isNotBlank() }?.toSet()
+            val old = setOf("scheduled", "devices", "projects", "artifacts", "memory", "mascot", "settings")
+            if (was != null && (was == old || was == old + "reflect")) sp.edit().remove("drawer_sections").apply()
+            sp.edit().putBoolean("menu_2026_12", true).apply()
+        }
         if (!sp.getBoolean("trimmed_2026_12b", false)) runCatching {
             sp.getString("chat_background", "")?.takeIf { it.isNotBlank() }?.let { runCatching { java.io.File(it).delete() } }
             val gone = listOf("chat_background", "chat_bg_dim", "quick_on", "quick_phrases", "reflect_period", "reflect_offered", "mascot_haptics") // i18n-ignore
@@ -51,7 +59,7 @@ class Prefs(ctx: Context) {
     }
 
     // Side menu: its sections in order (hidden ones are left out), then what the chat list shows
-    var drawerSections by str("drawer_sections", "scheduled,devices,projects,artifacts,memory,mascot,settings")
+    var drawerSections by str("drawer_sections", "devices,memory,mascot")
     // the last 12, then "Show more" under them, like the Claude app
     var drawerRecent by str("drawer_recent", "12")
     var drawerByDay by bool("drawer_by_day", true)
@@ -71,7 +79,7 @@ class Prefs(ctx: Context) {
     var drawerHeader by bool("drawer_header", true)
 
     // Layout (Settings → Layout): each piece taken from the new Claude app can be turned off or changed
-    var tabBar by bool("tab_bar", true)                   // tabs at the bottom of the main screens
+    var tabBar by bool("tab_bar", false)                  // tabs at the bottom of the main screens, off unless turned on in Appearance
     var tabs by str("tabs", "chats,projects,code,files")  // which tabs, in order
     var tabsInChat by bool("tabs_in_chat", false)         // false: a chat takes the whole screen
     var listGroup by str("list_group", "")                // day | status | folder | none; "" follows drawerByDay
