@@ -1262,7 +1262,6 @@ Searches the web for a long time, up to your limits	Ищет в интернет
 See all →	Смотреть все →
 Send failed	Отправка не удалась
 Send it again whenever you like.	Отправь снова, когда захочешь.
-Sent, done, the mascot	Отправлено, готово, маскот
 Server crashed. Tap to restart	Сервер упал. Нажми, чтобы перезапустить
 Server keeps stopping?	Сервер постоянно останавливается?
 Server password	Пароль сервера
@@ -1975,7 +1974,6 @@ Your year	Ваш год
 Limits and billing	Лимиты и оплата
 App	Приложение
 With progress on the lock screen	С ходом работы на экране блокировки
-Sounds and vibration	Звуки и вибрация
 Interface, fonts, side menu, winter, the cloud	Интерфейс, шрифты, боковое меню, зима, облачко
 What the agent is doing, with Allow and Deny buttons	Что делает агент, с кнопками «Разрешить» и «Запретить»
 System settings	Настройки системы
@@ -2035,3 +2033,6 @@ Setup stopped	Установка остановилась
 Setting up your cloud	Готовлю твоё облачко
 Ubuntu and OpenCode go inside the app, once. About 110 MB, so Wi-Fi is better.	Ubuntu и OpenCode ставятся внутрь приложения один раз. Около 110 МБ, лучше по Wi-Fi.
 Hide details	Скрыть подробности
+OpenCode is still starting, try again in a moment	OpenCode ещё запускается, попробуй через минуту
+OpenCode didn't answer, try again in a moment	OpenCode не ответил, попробуй через минуту
+Taps, sending, the mascot	Нажатия, отправка, облачко

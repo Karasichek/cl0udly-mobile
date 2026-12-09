@@ -307,7 +307,6 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 if (sid != null && msg?.contains(ToolCallFix.COPILOT_CAPPED) == true && prefs.providerId == FreeModels.COPILOT_ID)
                     fallToFree(sid, FreeModels.COPILOT_ID, "Copilot")
                 if (foreground) {
-                    Sounds.play(Sounds.S.Error)
                     // a double knock for a failed reply, unlike the single tick of a finished one
                     Haptics.error()
                 }
@@ -387,7 +386,6 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         lastError.remove(sessionId)
         // a Mega search: the risk notice on the first one, its instructions and web rules on every message
         val mega = MegaSearch.prepare(sessionId, text, internal)
-        Sounds.play(Sounds.S.Send)
         // the bubble first, in the same frame the input empties: the rules below may wait on the network
         val localId = if (keepParts.isEmpty()) chat(sessionId).addLocalUser(mega?.text ?: text, atts) else null
         val dir = session(sessionId)?.directory
@@ -561,7 +559,6 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         if (foreground) {
             // on another screen of the app: a banner from the top, a tap opens the chat
             if (viewing != id) replied.tryEmit(id)
-            Sounds.play(Sounds.S.Done)
             Haptics.done()
             return
         }

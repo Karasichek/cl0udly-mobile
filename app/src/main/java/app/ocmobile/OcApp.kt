@@ -66,6 +66,14 @@ object Graph {
         devices = Devices(prefs)
         api = OpenCodeApi(prefs)
         runtime = RuntimeController(a, paths, prefs, api)
+        // a fresh install gets the welcome even when Android brought the settings back from its backup (they carry
+        // "onboarded" from the old install, so the first launch went straight to the home screen). An update doesn't
+        // count: only an install whose first and last install times are the same. The mark lives outside the backup.
+        val install = a.getSharedPreferences("install", android.content.Context.MODE_PRIVATE)
+        if (!install.getBoolean("seen", false)) {
+            runCatching { a.packageManager.getPackageInfo(a.packageName, 0) }.getOrNull()?.let { if (it.firstInstallTime == it.lastUpdateTime) prefs.onboarded = false }
+            install.edit().putBoolean("seen", true).apply()
+        }
         // people who used the app before the welcome screen existed don't see it again
         if (!prefs.onboarded && paths.rootfsReady && prefs.loginSeen) prefs.onboarded = true
         // no local server on this phone: no sign-in screen for it, but the welcome is shown (it used to be skipped,

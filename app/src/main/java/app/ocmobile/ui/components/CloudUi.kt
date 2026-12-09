@@ -346,7 +346,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
                 val scale = i.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
                 lowBattery = !now && lvl in 0 until scale * 15 / 100
                 if (plugged == false && now) {
-                    lastTouch = System.currentTimeMillis(); haptic(); app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Tap); set(CloudMood.Happy, 1500); boing(0.8f)
+                    lastTouch = System.currentTimeMillis(); haptic(); set(CloudMood.Happy, 1500); boing(0.8f)
                     bit('z', 0.78f); bit('z', 0.78f, 450); bit('z', 0.78f, 900)
                 }
                 plugged = now
@@ -501,7 +501,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
                         if (nd != dir && run > size.width * 0.12f) {
                             turns++; run = 0f
                             if (turns >= 2) {
-                                if (mood != CloudMood.Love) { haptic(); app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Pet); onReact?.invoke("pet"); Graph.prefs.petCount = ((Graph.prefs.petCount.toIntOrNull() ?: 0) + 1).toString() }
+                                if (mood != CloudMood.Love) { haptic(); onReact?.invoke("pet"); Graph.prefs.petCount = ((Graph.prefs.petCount.toIntOrNull() ?: 0) + 1).toString() }
                                 set(CloudMood.Love, 1600); heart()
                             }
                         }

@@ -144,7 +144,6 @@ class Prefs(ctx: Context) {
     var megaNotify by bool("mega_notify", true)
     var megaConsent by bool("mega_consent", false)     // the risk notice was accepted
     var megaIds by str("mega_ids", "")                 // chats that ran one: id@start,…
-    var sounds by bool("sounds", true)
     var limitWarned by str("limit_warned", "")       // the window already warned about, "5-hour@<reset>"
     var language by str("language", "system")         // system | en | ru: the app's own words
     var accessBannerHidden by bool("access_banner_hidden", false)  // dismissed the hint about background work and notifications

@@ -158,7 +158,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     Txt("Language of the app's own words. The agent answers in the language you write to it.", Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                 }
                 SettingsRow("Notifications", subtitle = if (prefs.liveNotify) "With progress on the lock screen" else null, icon = Ic.Bell, onClick = { dialog = "notify" })
-                SettingsRow("Sounds and vibration", subtitle = listOfNotNull("Sounds".takeIf { prefs.sounds }, "Vibration".takeIf { prefs.haptics }).joinToString(", ").ifBlank { "Off" }, icon = Ic.Volume, onClick = { dialog = "sounds" })
+                SettingsRow("Vibration", subtitle = "Taps, sending, the mascot", icon = Ic.Phone, trailing = { var vib by remember { mutableStateOf(prefs.haptics) }; OcSwitch(vib) { vib = it; prefs.haptics = it } })
                 SettingsRow("Voice", subtitle = app.ocmobile.data.Speech.label(), icon = Ic.Waveform, onClick = { dialog = "ttsVoice" })
             }
             app.ocmobile.ui.components.SectionLabel("Appearance")
@@ -204,25 +204,6 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     if (dialog == "ttsVoice") VoicePickerDialog(onLanguage = { dialog = "voice" }) { dialog = null }
     when (dialog) {
         "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = "ttsVoice" }
-        "sounds" -> OcDialog("Sounds and vibration", { dialog = null }) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                var snd by remember { mutableStateOf(prefs.sounds) }
-                var vib by remember { mutableStateOf(prefs.haptics) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Txt("Sounds", size = 16.sp, color = c.text)
-                        Txt("Sent, done, the mascot", size = 14.sp, color = c.textDim)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    OcSwitch(snd) { snd = it; prefs.sounds = it; if (it) app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Done) }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Txt("Haptic feedback", Modifier.weight(1f), size = 16.sp, color = c.text)
-                    Spacer(Modifier.width(12.dp))
-                    OcSwitch(vib) { vib = it; prefs.haptics = it }
-                }
-            }
-        }
         "notify" -> OcDialog("Notifications", { dialog = null }) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {

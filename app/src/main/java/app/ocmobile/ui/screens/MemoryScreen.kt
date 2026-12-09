@@ -118,7 +118,6 @@ fun MemoryScreen(nav: Nav) {
                 Memory.dir(), File(ctx.filesDir, "memory-graph-seen"), rev,
                 app.ocmobile.ui.components.GraphColors(c.border, c.text, c.textDim, c.accent, c.text.copy(alpha = 0.75f), c.bg),
                 onSelect = { picked = it },
-                onNew = { app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Pop) },
             )
             Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 picked?.let { n ->

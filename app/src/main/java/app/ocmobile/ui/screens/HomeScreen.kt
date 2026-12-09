@@ -59,6 +59,7 @@ import app.ocmobile.ui.components.rememberComposerState
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
 import app.ocmobile.ui.theme.lookBackdrop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -192,14 +193,22 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                 onSend = {
                     val text = state.text.trim()
                     val atts = state.attachments.toList()
-                    state.clear(); sending = true; flightText = text
+                    state.clear(); sending = true
                     scope.launch {
                         try {
                             val dir = if (code || Graph.devices.isRemote) Graph.prefs.currentDir else CHAT_DIR
                             if (!Graph.devices.isRemote) Graph.paths.host(dir).mkdirs()
-                            val flight = launch { prog.animateTo(1f, androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) }
+                            // right after setup OpenCode may still be starting: the message waits on the home screen
+                            // (the input shows it's busy) instead of flying off into an empty chat that hangs
+                            if (!Graph.devices.isRemote && Graph.runtime.state.value !is app.ocmobile.runtime.RuntimeState.Running) {
+                                kotlinx.coroutines.withTimeoutOrNull(90_000) { Graph.runtime.state.first { it is app.ocmobile.runtime.RuntimeState.Running } }
+                                    ?: throw IllegalStateException(app.ocmobile.data.I18n.t("OpenCode is still starting, try again in a moment"))
+                            }
                             if (!app.ocmobile.data.MegaSearch.ready(null)) throw app.ocmobile.data.MegaSearch.Cancelled()
-                            val s = Graph.chats.createSession(dir)
+                            val s = kotlinx.coroutines.withTimeoutOrNull(30_000) { Graph.chats.createSession(dir) }
+                                ?: throw IllegalStateException(app.ocmobile.data.I18n.t("OpenCode didn't answer, try again in a moment"))
+                            flightText = text
+                            val flight = launch { prog.animateTo(1f, androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) }
                             if (ghost) Graph.chats.markIncognito(s.id)
                             Graph.chats.send(ctx, s.id, text, atts)
                             flight.join()

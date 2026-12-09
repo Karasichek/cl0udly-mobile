@@ -1262,7 +1262,6 @@ Searches the web for a long time, up to your limits	Pesquisa na web por um longo
 See all →	Ver tudo →
 Send failed	Falha no envio
 Send it again whenever you like.	Envie de novo quando quiser.
-Sent, done, the mascot	Enviado, pronto, o mascote
 Server crashed. Tap to restart	O servidor travou: toque para reiniciar
 Server keeps stopping?	O servidor continua parando?
 Server password	Senha do servidor
@@ -1975,7 +1974,6 @@ Your year	Seu ano
 Limits and billing	Limites e cobrança
 App	App
 With progress on the lock screen	Com o progresso na tela de bloqueio
-Sounds and vibration	Sons e vibração
 Interface, fonts, side menu, winter, the cloud	Interface, fontes, menu lateral, inverno, a nuvem
 What the agent is doing, with Allow and Deny buttons	O que o agente está fazendo, com os botões Permitir e Negar
 System settings	Configurações do sistema
@@ -2035,3 +2033,6 @@ Setup stopped	A instalação parou
 Setting up your cloud	Preparando sua nuvem
 Ubuntu and OpenCode go inside the app, once. About 110 MB, so Wi-Fi is better.	O Ubuntu e o OpenCode são instalados dentro do app uma vez. Cerca de 110 MB, melhor no Wi-Fi.
 Hide details	Ocultar detalhes
+OpenCode is still starting, try again in a moment	O OpenCode ainda está iniciando, tente de novo em instantes
+OpenCode didn't answer, try again in a moment	O OpenCode não respondeu, tente de novo em instantes
+Taps, sending, the mascot	Toques, envio, o mascote
