@@ -60,6 +60,7 @@ import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
 import app.ocmobile.ui.theme.lookBackdrop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -210,7 +211,15 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                             flightText = text
                             val flight = launch { prog.animateTo(1f, androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) }
                             if (ghost) Graph.chats.markIncognito(s.id)
-                            Graph.chats.send(ctx, s.id, text, atts)
+                            // the chat opens when the bubble lands, whatever the send does: with a model that doesn't
+                            // answer, waiting for it here left the home screen faded out with the bubble stuck in the corner.
+                            // A send that fails or hangs shows in the chat as "didn't go, send again".
+                            Graph.scope.launch {
+                                runCatching { kotlinx.coroutines.withTimeout(40_000) { Graph.chats.send(ctx, s.id, text, atts) } }.onFailure { e ->
+                                    val msg = if (e is kotlinx.coroutines.TimeoutCancellationException) app.ocmobile.data.I18n.t("OpenCode didn't answer, try again in a moment") else e.message
+                                    Graph.chats.stalled.update { it + (s.id to app.ocmobile.data.ChatHub.Stall(text, atts, msg)) }
+                                }
+                            }
                             flight.join()
                             nav.openChatInstant(s.id)
                         } catch (e: Exception) {
