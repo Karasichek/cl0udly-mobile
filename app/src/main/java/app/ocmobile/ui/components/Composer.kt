@@ -214,8 +214,15 @@ fun ComposerHost(
     // it opens with the keyboard, as Claude's does: a tap first only focuses, the card grows as the keyboard
     // starts to rise (and folds as it starts to go). With no on-screen keyboard it opens a moment after the tap
     val imeOpening = app.ocmobile.ui.theme.rememberImeOpening()
+    // (it waited for the keyboard to be all the way down before folding, and stood open for a moment: only a
+    // focus that never brought a keyboard up counts as "no keyboard")
     var noKeyboard by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(focused) { noKeyboard = false; if (focused) { kotlinx.coroutines.delay(400); noKeyboard = true } }
+    val imeNow = androidx.compose.runtime.rememberUpdatedState(imeOpening)
+    androidx.compose.runtime.LaunchedEffect(focused) {
+        noKeyboard = false
+        if (focused) { kotlinx.coroutines.delay(400); noKeyboard = !imeNow.value }
+    }
+    androidx.compose.runtime.LaunchedEffect(imeOpening) { if (imeOpening) noKeyboard = false }
     val open = longDraft || (focused && (imeOpening || noKeyboard))
     val morph = androidx.compose.animation.core.animateFloatAsState(if (open) 1f else 0f, tween(MORPH_MS, delayMillis = if (open && !longDraft) MORPH_DELAY else 0, easing = MORPH_EASE), label = "inputMorph")
     val cloudShape = remember { MorphRound { 31f - 7f * morph.value } }
@@ -229,7 +236,7 @@ fun ComposerHost(
     // cl0udly's input is Claude's to the pixel: laid out at the phone's own density and font size, not scaled by
     // the app's Display size and Text size (those made it a tenth larger than Claude's next to it)
     val screen = LocalContext.current.resources.displayMetrics
-    val phoneDensity = androidx.compose.ui.unit.Density(screen.density, androidx.compose.ui.platform.LocalConfiguration.current.fontScale)
+    val phoneDensity = androidx.compose.ui.unit.Density(app.ocmobile.ui.theme.phoneBaseDensity(screen.density), androidx.compose.ui.platform.LocalConfiguration.current.fontScale)
     // its edges line up with the top bar's buttons (8dp in, at the app's own scale), as Claude's input does with its bar
     val barEdge = with(phoneDensity) { with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.toPx() }.toDp() }
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides if (look == "cloud") phoneDensity else androidx.compose.ui.platform.LocalDensity.current) {

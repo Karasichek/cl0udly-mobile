@@ -227,6 +227,10 @@ fun OcTheme(content: @Composable () -> Unit) {
     val scale = when (Graph.prefs.textSize) { "smaller" -> 0.72f; "small" -> 0.8f; "large" -> 1f; "larger" -> 1.12f; "largest" -> 1.25f; else -> 0.88f }
     val ui = (Graph.prefs.uiScale.toFloatOrNull() ?: 100f) / 100f
     val d = LocalDensity.current
+    // laid out at the phone's own density, the one it came with, as the Claude app is: a bigger Display size in
+    // Android's settings made everything here a tenth larger than Claude next to it. Text keeps its size on screen
+    // (it was matched to Claude's already), so the font scale makes up for the smaller density.
+    val base = phoneBaseDensity(d.density)
     val scheme = if (dark) darkColorScheme(
         background = colors.bg, surface = colors.surface, onSurface = colors.text, onBackground = colors.text,
         primary = colors.link, surfaceContainer = colors.bg, surfaceContainerHigh = colors.surface,
@@ -236,8 +240,17 @@ fun OcTheme(content: @Composable () -> Unit) {
     )
     CompositionLocalProvider(
         LocalOc provides colors,
-        LocalDensity provides Density(d.density * ui, d.fontScale * scale),
+        LocalDensity provides Density(base * ui, d.fontScale * scale * d.density / base),
     ) {
         MaterialTheme(colorScheme = scheme, content = content)
     }
+}
+
+/**
+ * The density the phone shipped with, before Display size in Android's settings changed it. Falls back to the
+ * current one where it isn't known (or looks wrong, as in tests).
+ */
+fun phoneBaseDensity(current: Float): Float {
+    val stable = android.util.DisplayMetrics.DENSITY_DEVICE_STABLE / 160f
+    return if (stable >= 1f && stable in current * 0.7f..current * 1.3f) stable else current
 }
