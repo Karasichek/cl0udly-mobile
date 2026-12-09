@@ -162,7 +162,7 @@ object Oc {
     val heading: FontFamily
         @Composable @ReadOnlyComposable get() = cyrillic(when (Graph.prefs.edition) {
             "terminal" -> FontFamily.Monospace
-            "desktop", "chatgpt", "kimi", "cloud" -> InterFamily
+            "desktop", "chatgpt", "kimi", "cloud" -> GoogleSansFlex
             else -> if (Graph.prefs.fontStyle == "default") SerifDisplay else FontFamily.Default
         })
     val body: FontFamily
