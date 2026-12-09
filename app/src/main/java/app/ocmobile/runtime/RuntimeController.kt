@@ -86,6 +86,19 @@ class RuntimeController(
         }
     }
 
+    /**
+     * OpenCode broke (a damaged binary, an update cut off): download it again over the old one. Only the program
+     * is replaced; Ubuntu and everything under /root (chats, projects, sign-ins, memory) stay as they are.
+     */
+    suspend fun reinstallOpencode() = withContext(Dispatchers.IO) {
+        if (installing || !paths.localSupported) return@withContext
+        stopServer()
+        kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
+        logLine("Reinstalling OpenCode, chats and projects stay") // i18n-ignore
+        install()
+        if (state.value is RuntimeState.Stopped) startServer()
+    }
+
     private fun OC_URL_OR(v: String) = ocUrl(v)
 
     private fun installOpencode(version: String, url: String, sha: String?) {

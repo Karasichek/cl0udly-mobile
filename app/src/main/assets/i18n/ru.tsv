@@ -2041,3 +2041,9 @@ Start the dev server for this project again and keep it running, then send me th
 Custom instructions	Свои инструкции
 Sent to the model with every message, in every chat. Say how to answer and what to keep in mind.	Уходят модели с каждым сообщением, во всех чатах. Напиши, как отвечать и что держать в голове.
 For example: answer briefly, in Russian, explain code step by step	Например: отвечай коротко, по-русски, код объясняй по шагам
+Reinstall OpenCode	Переустановить OpenCode
+Downloads the program again. Chats, projects and sign-ins stay	Скачивает программу заново. Чаты, проекты и входы остаются
+Undo history (snapshots)	История для отмены (снимки)
+Reinstall OpenCode?	Переустановить OpenCode?
+Reinstall	Переустановить
+OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	OpenCode скачается заново и заменит повреждённый. Ubuntu, твои чаты, проекты и входы не трогаются.

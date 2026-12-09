@@ -154,6 +154,7 @@ fun ServerScreen(nav: Nav) {
     var showLog by remember { mutableStateOf(false) }
     var tools by remember { mutableStateOf<List<String>?>(null) }
     var reset by remember { mutableStateOf(false) }
+    var reinstall by remember { mutableStateOf(false) }
     var space by remember { mutableStateOf<app.ocmobile.runtime.StorageUse?>(null) }
     var cleaning by remember { mutableStateOf(false) }
     var spaceInfo by remember { mutableStateOf(false) }
@@ -200,6 +201,7 @@ fun ServerScreen(nav: Nav) {
                 up.previous?.let { v ->
                     SettingsRow("Go back to the previous version", subtitle = "OpenCode $v is kept", icon = Ic.Undo, onClick = { scope.launch { up.rollback() } })
                 }
+                SettingsRow("Reinstall OpenCode", subtitle = "Downloads the program again. Chats, projects and sign-ins stay", icon = Ic.Refresh, onClick = { reinstall = true })
                 SettingsRow("Space used", subtitle = space?.let { "${mbs(it.total)}" + if (it.freeable > 20_000_000) ", ${mbs(it.freeable)} can be freed" else "" } ?: "Counting…", icon = Ic.Server, onClick = { spaceInfo = true }) // i18n-ignore
                 fun install(compilers: Boolean) {
                     val lines = mutableStateListOf<String>(); tools = lines
@@ -239,7 +241,7 @@ fun ServerScreen(nav: Nav) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
                     "OpenCode" to u.opencode, "Previous OpenCode" to u.previous, "Package cache" to u.aptCache,
-                    "Your chats and projects" to u.home, "Ubuntu and installed tools" to u.system,
+                    "Your chats and projects" to u.home, "Undo history (snapshots)" to u.snapshots, "Ubuntu and installed tools" to u.system,
                 ).filter { it.second > 0 }.forEach { (name, n) ->
                     Row(Modifier.fillMaxWidth()) {
                         Txt(name, size = 15.sp, modifier = Modifier.weight(1f))
@@ -253,6 +255,9 @@ fun ServerScreen(nav: Nav) {
             }
         }
     }
+    if (reinstall) OcDialog("Reinstall OpenCode?", { reinstall = false }, "Reinstall", {
+        reinstall = false; scope.launch { Graph.runtime.reinstallOpencode() }
+    }) { Txt("OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.", size = 16.sp, color = Oc.c.textDim) }
     if (reset) OcDialog("Reset environment?", { reset = false }, "Reset", {
         reset = false; Graph.runtime.resetRuntime()
     }, danger = true) { Txt("Ubuntu, OpenCode and all projects under /root will be deleted. Sessions history is lost too.", size = 16.sp, color = Oc.c.textDim) }

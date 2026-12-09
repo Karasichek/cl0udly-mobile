@@ -2041,3 +2041,9 @@ Start the dev server for this project again and keep it running, then send me th
 Custom instructions	Instruções personalizadas
 Sent to the model with every message, in every chat. Say how to answer and what to keep in mind.	Enviadas ao modelo com cada mensagem, em todos os chats. Diga como responder e o que levar em conta.
 For example: answer briefly, in Russian, explain code step by step	Por exemplo: responda curto, em português, explique o código passo a passo
+Reinstall OpenCode	Reinstalar o OpenCode
+Downloads the program again. Chats, projects and sign-ins stay	Baixa o programa de novo. Chats, projetos e logins ficam
+Undo history (snapshots)	Histórico para desfazer (snapshots)
+Reinstall OpenCode?	Reinstalar o OpenCode?
+Reinstall	Reinstalar
+OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	O OpenCode é baixado de novo e substitui o danificado. O Ubuntu, seus chats, projetos e logins não são tocados.
