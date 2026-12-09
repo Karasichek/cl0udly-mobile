@@ -280,7 +280,7 @@ private fun Shell(rt: RuntimeState) {
         ) {
           // tabs at the bottom (Settings → Layout): the screen above them ends where they start, and they
           // step aside while the keyboard is up
-          val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+          val imeUp = app.ocmobile.ui.theme.rememberImeUp()
           val tabsShown = app.ocmobile.ui.components.Tabs.showOn(nav.current) && !imeUp && !drawer.isOpen
           // on home and in a chat the tabs float over the screen like the input, the chat running on under both;
           // elsewhere they stand under the screen, so the end of a list never hides behind them

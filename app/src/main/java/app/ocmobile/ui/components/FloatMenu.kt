@@ -137,7 +137,7 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
     }
     // with the keyboard up the menu must not take focus: a focusable popup closes the keyboard, the + under the
     // finger drops away and the menu is left hanging where it was. Then Back is caught here instead.
-    val ime = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val ime = app.ocmobile.ui.theme.rememberImeUp()
     val keepKeyboard = remember { ime }
     if (keepKeyboard) androidx.activity.compose.BackHandler { close() }
     Popup(popupPositionProvider = place, onDismissRequest = close, properties = PopupProperties(focusable = !keepKeyboard, dismissOnClickOutside = true)) {

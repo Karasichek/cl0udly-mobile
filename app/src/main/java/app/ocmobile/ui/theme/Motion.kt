@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -73,4 +74,16 @@ object Mo {
     /** A screen or a tab takes the place of another. */
     const val SCREEN = 240
     val Out = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
+}
+
+/**
+ * Whether the keyboard is up. Read through derivedStateOf, so the caller recomposes only when it opens or closes,
+ * not on each of the frames the keyboard slides in (that redid the whole screen every frame and made it stutter).
+ */
+@Composable
+fun rememberImeUp(): Boolean {
+    val ime = androidx.compose.foundation.layout.WindowInsets.ime
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val up = remember(ime, density) { androidx.compose.runtime.derivedStateOf { ime.getBottom(density) > 0 } }
+    return up.value
 }

@@ -193,7 +193,7 @@ fun ComposerHost(
     // cl0udly: the keyboard going away (back, swipe) ends typing, so a short draft folds back into one line
     if (look == "cloud") {
         val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-        val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+        val imeUp = app.ocmobile.ui.theme.rememberImeUp()
         var imeSeen by remember { mutableStateOf(false) }
         androidx.compose.runtime.LaunchedEffect(imeUp) {
             if (imeUp) imeSeen = true
