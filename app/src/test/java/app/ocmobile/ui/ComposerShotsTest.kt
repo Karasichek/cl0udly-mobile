@@ -80,5 +80,28 @@ class ComposerShotsTest {
 
     @Test fun idle() = shot("composer-idle", "")
 
+    /** The opening, a frame every 16ms (60 Hz), as the Claude app's was taken apart from a screen recording. */
+    @Test fun frames() {
+        wire()
+        val state = ComposerState()
+        compose.setContent {
+            OcTheme {
+                Column(Modifier.fillMaxWidth().background(Oc.c.bg)) {
+                    Spacer(Modifier.height(20.dp))
+                    ComposerHost(state, Nav(), busy = false, onSend = {}, onStop = {}, placeholder = "Ask Claude", onVoice = {})
+                    Spacer(Modifier.height(20.dp))
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        state.input = androidx.compose.ui.text.input.TextFieldValue("Hello")
+        val dir = File("build/shots").apply { mkdirs() }
+        for (i in 0..12) {
+            compose.mainClock.advanceTimeByFrame()
+            File(dir, "frame-%02d.png".format(i)).outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
     @Test fun open() = shot("composer-open", "Hello")
 }

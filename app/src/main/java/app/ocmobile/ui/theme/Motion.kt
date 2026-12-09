@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -85,5 +86,18 @@ fun rememberImeUp(): Boolean {
     val ime = androidx.compose.foundation.layout.WindowInsets.ime
     val density = androidx.compose.ui.platform.LocalDensity.current
     val up = remember(ime, density) { androidx.compose.runtime.derivedStateOf { ime.getBottom(density) > 0 } }
+    return up.value
+}
+
+/**
+ * Where the keyboard is heading: true from the first frame it starts to open, false from the first frame it
+ * starts to close. Lets a change ride along with the keyboard instead of coming before or after it.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun rememberImeOpening(): Boolean {
+    val target = androidx.compose.foundation.layout.WindowInsets.Companion.imeAnimationTarget
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val up = remember(target, density) { androidx.compose.runtime.derivedStateOf { target.getBottom(density) > 0 } }
     return up.value
 }

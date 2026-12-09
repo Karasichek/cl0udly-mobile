@@ -211,7 +211,13 @@ fun ComposerHost(
     // cl0udly: one line while idle, Claude's card while typing. One progress drives the layout inside and the
     // corners outside (a half circle of the 62dp line easing to the card's 24dp)
     val cloudFill = androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f)
-    val morph = androidx.compose.animation.core.animateFloatAsState(if (focused || longDraft) 1f else 0f, tween(MORPH_MS, easing = MORPH_EASE), label = "inputMorph")
+    // it opens with the keyboard, as Claude's does: a tap first only focuses, the card grows as the keyboard
+    // starts to rise (and folds as it starts to go). With no on-screen keyboard it opens a moment after the tap
+    val imeOpening = app.ocmobile.ui.theme.rememberImeOpening()
+    var noKeyboard by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(focused) { noKeyboard = false; if (focused) { kotlinx.coroutines.delay(400); noKeyboard = true } }
+    val open = longDraft || (focused && (imeOpening || noKeyboard))
+    val morph = androidx.compose.animation.core.animateFloatAsState(if (open) 1f else 0f, tween(MORPH_MS, easing = MORPH_EASE), label = "inputMorph")
     val cloudShape = remember { MorphRound { 31f - 7f * morph.value } }
 
     Column(modifier) {
@@ -236,7 +242,7 @@ fun ComposerHost(
                 },
             )
             // winter: frost runs round the edge while the agent works
-            .frostEdge(busy && !dashed && !Oc.terminal, if (look == "cloud") (if (focused || longDraft) 24.dp else 31.dp) else if (compact) (if (look.kimiLike) 34.dp else 28.dp) else 30.dp),
+            .frostEdge(busy && !dashed && !Oc.terminal, if (look == "cloud") (if (open) 24.dp else 31.dp) else if (compact) (if (look.kimiLike) 34.dp else 28.dp) else 30.dp),
     ) {
         // the cl0udly input does not animate its size (typing would lag), so the strip does: on send it folds
         // away instead of snapping, and the chat behind does not jump by its height
@@ -284,7 +290,6 @@ fun ComposerHost(
                     }
                 },
                 plus = { IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, iconSize = 22.dp, bg = androidx.compose.ui.graphics.lerp(cloudFill, c.text, 0.08f)) },
-                chip = { CloudModelChip(androidx.compose.ui.graphics.lerp(cloudFill, c.text, 0.08f)) { haptic(); state.showModel = true } },
                 mic = { HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, androidx.compose.ui.graphics.lerp(cloudFill, c.text, 0.08f), c.text) },
                 send = { CloudSend(ready, stopping, readyCol, voice = onVoice?.let { v -> { haptic(); v() } }, onClick = { if (stopping) { haptic(); onStop() } else { app.ocmobile.data.Haptics.send(); onSend() } }) },
             )
@@ -714,8 +719,8 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
 /**
  * cl0udly input, laid out like the Claude app (measured off its screen at 1080px, 2.625 per dp).
  * One line, 62dp: +, the text, mic, send, 11dp in from every edge. Typing, a card: the text on top, under it
- * + with the model chip, mic and send, 8.75dp from the edges. The same pieces move, so the field keeps its
- * focus; the chip slides out from under the + while it fades in, the text goes up and left.
+ * + on the left, mic and send on the right, 8.75dp from the edges (no model chip: the model is in the top bar).
+ * The same pieces move, so the field keeps its focus; the text goes up and left.
  */
 @Composable
 private fun CloudInput(
@@ -723,15 +728,14 @@ private fun CloudInput(
     micShown: Boolean,
     field: @Composable () -> Unit,
     plus: @Composable () -> Unit,
-    chip: @Composable () -> Unit,
     mic: @Composable () -> Unit,
     send: @Composable () -> Unit,
 ) {
     val m = androidx.compose.animation.core.animateFloatAsState(if (micShown) 1f else 0f, tween(Mo.SMALL, easing = Mo.Out), label = "micIn")
     androidx.compose.ui.layout.Layout(
-        contents = listOf(field, plus, chip, mic, send),
+        contents = listOf(field, plus, mic, send),
         modifier = Modifier.fillMaxWidth(),
-    ) { (fieldM, plusM, chipM, micM, sendM), cons ->
+    ) { (fieldM, plusM, micM, sendM), cons ->
         val p = t.value
         fun lerp(a: Float, b: Float) = a + (b - a) * p
         val w = cons.maxWidth
@@ -752,35 +756,14 @@ private fun CloudInput(
         val fieldY = lerp((h - f.height) / 2f, top)
         val bc = androidx.compose.ui.unit.Constraints.fixed(btn.toInt(), btn.toInt())
         val pl = plusM.first().measure(bc); val mi = micM.first().measure(bc); val se = sendM.first().measure(bc)
-        val chipRoom = (micX - 12.dp.toPx() - (pad + btn + 8.75.dp.toPx())).toInt().coerceAtLeast(0)
-        val ch = chipM.first().measure(androidx.compose.ui.unit.Constraints(maxWidth = chipRoom, minHeight = btn.toInt(), maxHeight = btn.toInt()))
         layout(w, h.toInt()) {
             f.place(fieldX.toInt(), fieldY.toInt())
-            // under the +, so it comes out from behind it
-            if (p > 0.01f) ch.placeWithLayer(lerp(pad, pad + btn + 8.75.dp.toPx()).toInt(), btnY.toInt()) { alpha = p }
             pl.place(pad.toInt(), btnY.toInt())
             val mv = m.value
             // the mic hides under send (placed after it, so send takes the taps)
             mi.placeWithLayer((sendX + (micX - sendX) * mv).toInt(), btnY.toInt()) { alpha = mv; scaleX = 0.7f + 0.3f * mv; scaleY = scaleX }
             se.place(sendX.toInt(), btnY.toInt())
         }
-    }
-}
-
-/** The model under the text of the open input, as in the Claude app: "Sonnet 5.5 Medium", the level dimmer. */
-@Composable
-private fun CloudModelChip(bg: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
-    val c = Oc.c
-    val providers by Graph.catalog.providers.collectAsState()
-    val prefs = Graph.prefs
-    val mega = prefs.megaEnabled && prefs.megaArmed
-    val name = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Model" }
-    Row(
-        Modifier.height(40.dp).clip(CircleShape).background(bg).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Txt(if (mega) "Mega search" else name, size = 16.sp, maxLines = 1, raw = !mega, modifier = Modifier.weight(1f, fill = false))
-        if (prefs.variant.isNotBlank() && !mega) { Spacer(Modifier.width(5.dp)); Txt(app.ocmobile.data.Levels.title(prefs.variant), size = 16.sp, color = c.textDim, maxLines = 1) }
     }
 }
 
@@ -791,14 +774,14 @@ private class MorphRound(private val radius: () -> Float) : androidx.compose.ui.
 }
 
 /**
- * The input opening into the card and folding back: one timing for the shape and the field. Claude's grows in
- * about six frames at 60 Hz as the keyboard starts, fast at first and settling softly.
+ * The input opening into the card and folding back: one timing for the shape and the field. Taken off a 60 Hz
+ * recording of the Claude app: about a fifth, then three fifths, then nine tenths, then done, with no long tail.
  */
-private const val MORPH_MS = 140
+private const val MORPH_MS = 100
+private val MORPH_EASE = androidx.compose.animation.core.CubicBezierEasing(0.4f, 0f, 0.3f, 1f)
 
 /** Claude's 18sp; the theme draws text at 0.88 of its size at the default text size, so it is asked for larger. */
 private val CLOUD_TEXT = 20.5.sp
-private val MORPH_EASE = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 /**
  * cl0udly's send button. Idle: an ink circle with the arrow. While the agent works it is a quiet circle with a
