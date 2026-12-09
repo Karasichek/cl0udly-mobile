@@ -482,6 +482,12 @@ private fun AttachmentStrip(list: androidx.compose.runtime.snapshots.SnapshotSta
     var dx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val widths = remember { androidx.compose.runtime.mutableStateMapOf<Attachment, Int>() }
     var editing by remember { mutableStateOf<Attachment?>(null) }
+    // a tap on a picture opens it full screen, the other attached pictures a swipe away
+    var viewing by remember { mutableStateOf<Attachment?>(null) }
+    viewing?.let { v ->
+        val pics = list.filter { it.isImage }
+        ImageViewer(pics.map { it.uri.toString() }, pics.indexOf(v).coerceAtLeast(0)) { viewing = null }
+    }
     editing?.let { e ->
         PhotoEditor(e, onDone = { n -> list.indexOf(e).takeIf { it >= 0 }?.let { list[it] = n }; editing = null }, onCancel = { editing = null })
     }
@@ -513,20 +519,20 @@ private fun AttachmentStrip(list: androidx.compose.runtime.snapshots.SnapshotSta
                             onDragCancel = { held = null; dx = 0f },
                         )
                     },
-            ) { AttachmentChip(a, if (list.size > 1) i + 1 else null, onEdit = { editing = a }) { list.remove(a) } }
+            ) { AttachmentChip(a, if (list.size > 1) i + 1 else null, onOpen = { viewing = a }, onEdit = { editing = a }) { list.remove(a) } }
         }
     }
 }
 
 @Composable
-private fun AttachmentChip(a: Attachment, number: Int?, onEdit: () -> Unit, onRemove: () -> Unit) {
+private fun AttachmentChip(a: Attachment, number: Int?, onOpen: () -> Unit, onEdit: () -> Unit, onRemove: () -> Unit) {
     val c = Oc.c
     Box {
         if (a.isImage) {
-            AsyncImage(a.uri, null, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh))
+            AsyncImage(a.uri, null, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh).tap(scale = 0.97f, onClick = onOpen))
         } else {
-            Row(Modifier.height(72.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Ico(Ic.File, tint = c.textDim, size = 24.dp); Spacer(Modifier.width(8.dp))
+            Row(Modifier.height(72.dp).clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(start = 10.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                ExtBadge(a.name, 36.dp); Spacer(Modifier.width(10.dp))
                 Txt(a.name, size = 14.sp, maxLines = 2, modifier = Modifier.width(96.dp))
             }
         }

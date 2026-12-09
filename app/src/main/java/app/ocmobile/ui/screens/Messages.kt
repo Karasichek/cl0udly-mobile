@@ -131,22 +131,12 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
     val userDir = remember(text) { if (app.ocmobile.ui.components.isRtl(text)) androidx.compose.ui.text.style.TextDirection.Rtl else androidx.compose.ui.text.style.TextDirection.Ltr }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.End) {
-        if (images.isNotEmpty()) {
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                images.forEach { p -> p.raw.str("url")?.let { u -> ImageThumb(p.raw.str("preview") ?: u, 132.dp, { onImage(u) }) } }
-            }
-        }
+        if (images.isNotEmpty()) SentImages(images, onImage)
         files.forEach { (name, src) ->
-            val host = (src as? app.ocmobile.ui.components.ViewSrc.Local)?.file
-            Row(
-                Modifier.padding(bottom = 8.dp).clip(Oc.round(14.dp)).background(c.userBubble)
-                    .then(if (src != null) Modifier.clickable { app.ocmobile.ui.components.FileView.open(src) } else Modifier)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Ico(Ic.File, tint = c.textDim, size = 20.dp); Spacer(Modifier.width(8.dp)); Txt(name, size = 15.sp, maxLines = 1)
-                host?.let { Spacer(Modifier.width(8.dp)); Txt(app.ocmobile.data.Attachments.human(it.length()), size = 13.sp, color = c.textDim) }
-            }
+            app.ocmobile.ui.components.FileChip(
+                name, srcSize(src), src?.let { s -> { app.ocmobile.ui.components.FileView.open(s) } },
+                Modifier.padding(bottom = 8.dp),
+            )
         }
         if (text.isNotBlank()) {
             if (Oc.terminal) {
@@ -291,7 +281,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
                 }
                 "reasoning" -> if (p.text.isNotBlank()) ReasoningBlock(p)
                 "tool" -> ToolCard(p, onImage)
-                "file" -> if (isImagePart(p)) p.raw.str("url")?.let { u -> ImageThumb(u, app.ocmobile.ui.components.TILE, { onImage(u) }, Modifier.clip(Oc.round(18.dp))) }
+                "file" -> if (isImagePart(p)) p.raw.str("url")?.let { u -> app.ocmobile.ui.components.ChatImage(u, { onImage(u) }) }
                     else PartFileChip(p)
                 "subtask" -> InfoLine(Ic.Bot, "Subtask: " + (p.raw.str("description") ?: p.raw.str("prompt") ?: ""))
                 "patch" -> InfoLine(Ic.Diff, "Patch · ${p.raw.arr("files")?.size ?: 0} files")
@@ -588,7 +578,7 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
                     else if (output.isNotBlank()) CodeBlock(output.take(6000) + if (output.length > 6000) "\n… (${output.length - 6000} more chars)" else "", if (status == "error") "error" else "output") // i18n-ignore
                     state?.arr("attachments")?.forEach { a ->
                         val o = a as? JsonObject ?: return@forEach
-                        if (o.str("mime")?.startsWith("image/") == true) o.str("url")?.let { u -> ImageThumb(u, 200.dp, { onImage(u) }) }
+                        if (o.str("mime")?.startsWith("image/") == true) o.str("url")?.let { u -> app.ocmobile.ui.components.ChatImage(u, { onImage(u) }) }
                     }
                 }
             }
@@ -825,7 +815,6 @@ private fun smoothText(target: String, live: Boolean): String {
 /** A file the agent put into its reply (not a picture): its name; a tap opens it in the app's viewer. */
 @Composable
 private fun PartFileChip(p: Part) {
-    val c = Oc.c
     val name = p.raw.str("filename") ?: "file"
     val url = p.raw.str("url").orEmpty()
     val src = when {
@@ -834,12 +823,35 @@ private fun PartFileChip(p: Part) {
         url.startsWith("file:") -> app.ocmobile.ui.components.OutFiles.host(Uri.parse(url).path ?: "")?.let { app.ocmobile.ui.components.ViewSrc.Local(it) }
         else -> null
     }
-    Row(
-        Modifier.clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp))
-            .then(if (src != null) Modifier.clickable { app.ocmobile.ui.components.FileView.open(src) } else Modifier)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) { Ico(Ic.File, tint = c.textDim, size = 20.dp); Spacer(Modifier.width(8.dp)); Txt(name, size = 15.sp, maxLines = 1) }
+    app.ocmobile.ui.components.FileChip(name, srcSize(src), src?.let { s -> { app.ocmobile.ui.components.FileView.open(s) } })
+}
+
+/** How big a file is when that's known without a trip to the computer. */
+private fun srcSize(src: app.ocmobile.ui.components.ViewSrc?): Long? = when (src) {
+    is app.ocmobile.ui.components.ViewSrc.Local -> src.file.length()
+    is app.ocmobile.ui.components.ViewSrc.Data -> src.url.substringAfter(',').length * 3L / 4
+    else -> null
+}
+
+/**
+ * Pictures you sent, on the right: one at its own shape; two side by side; more as a grid of squares
+ * three to a row, so a handful of photos doesn't run off the screen.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun SentImages(images: List<Part>, onImage: (String) -> Unit) {
+    val pics = images.mapNotNull { p -> p.raw.str("url")?.let { u -> (p.raw.str("preview") ?: u) to u } }
+    if (pics.size == 1) {
+        val (shown, full) = pics[0]
+        app.ocmobile.ui.components.ChatImage(shown, { onImage(full) }, Modifier.padding(bottom = 8.dp))
+        return
+    }
+    val side = if (pics.size == 2) 118.dp else 84.dp
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.padding(bottom = 8.dp).widthIn(max = side * 3 + 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) { pics.forEach { (shown, full) -> ImageThumb(shown, side, { onImage(full) }) } }
 }
 
 /**

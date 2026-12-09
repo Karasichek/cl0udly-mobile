@@ -14,6 +14,7 @@ import android.webkit.WebViewClient
 import android.widget.MediaController
 import android.widget.VideoView
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -61,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -186,16 +188,18 @@ fun FileViewerHost() {
     LaunchedEffect(s) { shown.animateTo(1f, tween(Mo.SMALL, easing = Mo.Out)) }
     fun close() = scope.launch { if (motion) shown.animateTo(0f, tween(Mo.TAP, easing = Mo.Out)); FileView.src = null }
     val state by produceState<Result<Loaded>?>(null, s) { value = runCatching { load(ctx, s) } }
+    // a picture is pulled down (or up) to close, like in the chat's own viewer
+    val pull = remember(s) { Animatable(0f) }
     Dialog(onDismissRequest = { close() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val c = Oc.c
         val dark = state?.getOrNull()?.kind.let { it == Kind.Image || it == Kind.Video }
         Column(
             Modifier.fillMaxSize()
                 .graphicsLayer { alpha = shown.value; val k = 0.96f + 0.04f * shown.value; scaleX = k; scaleY = k }
-                .background(if (dark) Color.Black else c.bg),
+                .drawBehind { drawRect(if (dark) Color.Black.copy(alpha = 1f - 0.9f * pullProgress(pull.value, size.height)) else c.bg) },
         ) {
             val loaded = state?.getOrNull()
-            Row(Modifier.fillMaxWidth().statusBarsPadding().height(60.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().graphicsLayer { alpha = 1f - (kotlin.math.abs(pull.value) / 400f).coerceIn(0f, 1f) }.statusBarsPadding().height(60.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 val tint = if (dark) Color.White else c.text
                 IconBtn(Ic.Close, { close() }, tint = tint)
                 Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
@@ -215,7 +219,7 @@ fun FileViewerHost() {
                         Spacer(Modifier.height(6.dp))
                         Txt(state!!.exceptionOrNull()?.message ?: "", size = 14.sp, color = c.textDim, align = androidx.compose.ui.text.style.TextAlign.Center)
                     }
-                    else -> Body(loaded!!)
+                    else -> Body(loaded!!, pull) { FileView.src = null }
                 }
             }
         }
@@ -228,9 +232,9 @@ private fun typeLabel(l: Loaded) = when (l.kind) {
 }
 
 @Composable
-private fun Body(l: Loaded) {
+private fun Body(l: Loaded, pull: Animatable<Float, AnimationVector1D>, onClose: () -> Unit) {
     when (l.kind) {
-        Kind.Image -> ZoomImage(l.file)
+        Kind.Image -> ZoomImage(l.file, pull, onClose)
         Kind.Pdf -> PdfPages(l.file)
         Kind.Video -> VideoPlayer(l.file)
         Kind.Audio -> Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) { AudioCard(l.file) }
@@ -364,7 +368,7 @@ internal fun parseCsv(s: String, sep: Char): List<List<String>> {
 }
 
 @Composable
-private fun ZoomImage(f: File) {
+private fun ZoomImage(f: File, pull: Animatable<Float, AnimationVector1D>, onClose: () -> Unit) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     val t = rememberTransformableState { zoom, pan, _ ->
@@ -373,9 +377,13 @@ private fun ZoomImage(f: File) {
     }
     Box(
         Modifier.fillMaxSize()
+            .pullToClose(pull, enabled = { scale == 1f }, onClose = onClose)
             .pointerInput(Unit) { detectTapGestures(onDoubleTap = { if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f }) }
             .transformable(t, canPan = { scale > 1f })
-            .graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y },
+            .graphicsLayer {
+                val k = scale * (1f - 0.08f * pullProgress(pull.value, size.height))
+                scaleX = k; scaleY = k; translationX = offset.x; translationY = offset.y + pull.value
+            },
         contentAlignment = Alignment.Center,
     ) { AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
 }

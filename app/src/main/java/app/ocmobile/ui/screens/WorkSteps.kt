@@ -238,7 +238,7 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
                         OutputBox(st?.str("output").orEmpty())
                         st?.arr("attachments")?.forEach { a ->
                             val o = a as? JsonObject ?: return@forEach
-                            if (o.str("mime")?.startsWith("image/") == true) o.str("url")?.let { u -> app.ocmobile.ui.components.ImageThumb(u, 200.dp, { onImage(u) }) }
+                            if (o.str("mime")?.startsWith("image/") == true) o.str("url")?.let { u -> app.ocmobile.ui.components.ChatImage(u, { onImage(u) }) }
                         }
                     }
                 }
