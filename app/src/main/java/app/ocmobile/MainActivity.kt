@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
         }
         // debug build only: adb am start --es dev_edition kimi --es dev_route settings|home|drawer
         if (BuildConfig.DEBUG) {
+            i?.getStringExtra("dev_edition")?.let { Graph.prefs.edition = it }
             i?.getStringExtra("dev_route")?.let { Graph.chats.openRequest.value = "route:$it" }
             i?.getStringExtra("dev_holiday")?.let { app.ocmobile.ui.components.MascotSignals.forced = app.ocmobile.ui.components.Holiday.parse(it) }
         }

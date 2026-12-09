@@ -212,6 +212,11 @@ private fun Modifier.widthIn85(): Modifier {
 fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onLong: () -> Unit, onRetry: (() -> Unit)?, first: Boolean = true, parts: List<Part> = m.parts) {
     // the hidden notes that ride with a message of ours (the time, the attachment numbering) are never shown
     @Suppress("NAME_SHADOWING") val parts = parts.filter { !(it.type == "text" && it.raw.str("synthetic") == "true") }
+    // the summary of a compacted chat is a line across the chat, like Claude's; its text opens on a tap
+    if (m.info.summary == true || m.info.mode == "compaction") {
+        CompactedLine(parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }, m.info.time.completed != null)
+        return
+    }
     val c = Oc.c
     val clip = LocalClipboardManager.current
     val info = m.info
@@ -896,6 +901,34 @@ private fun RememberCard(p: Part) {
                 Graph.prefs.answerMemory(call, true)
             }, filled = true)
             SmallButton("No", { Graph.prefs.answerMemory(call, false) })
+        }
+    }
+}
+
+/** "Compacted conversation" between two lines; a tap shows the summary the model kept. */
+@Composable
+private fun CompactedLine(summary: String, done: Boolean) {
+    val c = Oc.c
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(Oc.round(12.dp)).clickable(enabled = done && summary.isNotBlank()) { open = !open }.padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f).height(1.dp).background(c.border))
+            Txt(if (done) "Compacted conversation" else "Compacting the conversation…", Modifier.padding(horizontal = 14.dp), size = 15.sp, color = c.textDim)
+            Box(Modifier.weight(1f).height(1.dp).background(c.border))
+        }
+        AnimatedVisibility(
+            open,
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)),
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)),
+        ) {
+            Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).border(1.dp, c.border, Oc.round(16.dp)).padding(16.dp)) {
+                Txt("What the model kept", size = 13.sp, color = c.textDim)
+                Spacer(Modifier.height(8.dp))
+                Txt(summary, size = 14.sp, color = c.textDim, lineHeight = 20.sp, raw = true)
+            }
         }
     }
 }

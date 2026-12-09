@@ -528,17 +528,6 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             }
             app.ocmobile.ui.components.InterruptedCard(id)
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.PreviewChips(chat, id, nav)
-            // quick replies: one tap sends a phrase you use often
-            if (Graph.prefs.quickOn && !busy && editing == null && myQuestion == null && myPerm == null && chat.messages.isNotEmpty()) {
-                val phrases = Graph.prefs.quickPhrases.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                if (phrases.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    phrases.forEach { ph ->
-                        Txt(ph, Modifier.clip(Oc.round(16.dp)).background(c.surface.copy(alpha = 0.9f)).border(1.dp, c.border, Oc.round(16.dp))
-                            .clickable { stick = true; scope.launch { runCatching { hub.send(ctx, id, ph, emptyList()) }.onFailure { hub.toasts.tryEmit(it.message ?: "Send failed") } } }
-                            .padding(horizontal = 14.dp, vertical = 8.dp), size = 14.sp, raw = true)
-                    }
-                }
-            }
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.HelperClouds(id)
             // folder · branch of a code chat, a tap opens Git (Settings → Layout)
             val dir = chat.directory

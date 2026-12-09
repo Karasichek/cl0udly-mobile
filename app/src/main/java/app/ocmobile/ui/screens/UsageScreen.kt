@@ -208,6 +208,10 @@ fun UsageScreen(nav: Nav) {
                     "Costs below are list prices of ${app.ocmobile.ui.components.Fmt.count(snap.tracked.toLong(), "reply", "replies")} seen here, about ${money(snap.totalMonth)} in 30 days.", // i18n-ignore
                 size = 14.sp, color = c.textDim, modifier = Modifier.padding(horizontal = 20.dp), lineHeight = 20.sp,
             )
+            Spacer(Modifier.height(16.dp))
+            app.ocmobile.ui.components.SettingsGroup {
+                app.ocmobile.ui.components.SettingsRow("Your year with cl0udly", subtitle = "Days, hours and what you talked about", icon = Ic.Clock, chevron = true, onClick = { nav.push(app.ocmobile.ui.Route.Reflect) })
+            }
         }
     }
 

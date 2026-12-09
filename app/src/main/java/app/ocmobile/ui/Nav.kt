@@ -7,6 +7,8 @@ sealed interface Route {
     data class Chat(val id: String) : Route
     data object NewCode : Route
     data object Memory : Route
+    data object Edition : Route
+    data object Winter : Route
     data object Login : Route
     data class ConsoleLogin(val method: String) : Route
     data class Connect(val providerId: String) : Route
@@ -31,13 +33,18 @@ sealed interface Route {
     data object About : Route
     data object Capabilities : Route
     data object OcSettings : Route
+    data object Appearance : Route
+    data object SideMenu : Route
     data object PhoneTools : Route
     data object GitHub : Route
     data object Backup : Route
     data object Team : Route
     data object Integrations : Route
     data object Mascot : Route
+    data object Reflect : Route
+    data object MascotSettings : Route
     data object MegaSettings : Route
+    data object Layout : Route
     data class Preview(val url: String, val sessionId: String?) : Route
 }
 
@@ -77,6 +84,8 @@ object NavMemory {
         Route.Home,
         Route.NewCode,
         Route.Memory,
+        Route.Edition,
+        Route.Reflect,
         Route.Login,
         Route.Code,
         Route.Artifacts,
@@ -97,13 +106,17 @@ object NavMemory {
         Route.About,
         Route.Capabilities,
         Route.OcSettings,
+        Route.Appearance,
+        Route.SideMenu,
         Route.PhoneTools,
         Route.GitHub,
         Route.Backup,
         Route.Team,
         Route.Mascot,
+        Route.MascotSettings,
         Route.MegaSettings,
         Route.Integrations,
+        Route.Layout,
         ).associateBy { it.toString() }
     }
 

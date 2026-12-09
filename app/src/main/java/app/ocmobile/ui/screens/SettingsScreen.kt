@@ -130,24 +130,21 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 }
             } else Spacer(Modifier.height(16.dp))
 
-            // Like in Claude: a few short groups, the rest on nested screens. Everything that is only taste
-            // (looks, fonts, the side menu, the mascot's habits) is decided for everyone and has no switch.
+            // Like in Claude: three short groups, the rest on nested screens. Fonts, sizes, the side menu,
+            // winter and the mascot's habits live under Appearance.
+            app.ocmobile.ui.components.SectionLabel("Account")
             SettingsGroup {
                 SettingsRow("Profile", icon = Ic.User, onClick = { nav.push(Route.Profile) })
                 SettingsRow("Usage", subtitle = "Limits and billing", icon = Ic.Chart, onClick = { nav.push(Route.Usage) })
+                SettingsRow("GitHub", subtitle = if (app.ocmobile.data.GitHub.signedIn) "@" + prefs.githubLogin else "Let OpenCode work with your repos", icon = Ic.GitHub, onClick = { nav.push(Route.GitHub) })
             }
-            Spacer(Modifier.height(16.dp))
+            app.ocmobile.ui.components.SectionLabel("App")
             SettingsGroup {
                 SettingsRow("Capabilities", subtitle = listOfNotNull("Memory".takeIf { prefs.memoryEnabled }, modelLabel.takeIf { it.isNotBlank() }).joinToString(", "), icon = Ic.Sliders, onClick = { nav.push(Route.Capabilities) })
                 SettingsRow("Permissions", subtitle = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")[prefs.permissionMode], icon = Ic.Shield, onClick = { nav.push(Route.PermissionsCfg) })
                 SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
                 SettingsRow("Connectors", subtitle = "MCP servers", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
-                SettingsRow("GitHub", subtitle = if (app.ocmobile.data.GitHub.signedIn) "@" + prefs.githubLogin else "Let OpenCode work with your repos", icon = Ic.GitHub, onClick = { nav.push(Route.GitHub) })
                 SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
-            }
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup {
-                ColorModeCards()
                 // the language opens in its own small window: three choices, the current one ticked
                 var lang by remember { mutableStateOf(prefs.language) }
                 var langOpen by remember { mutableStateOf(false) }
@@ -160,13 +157,14 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     }
                     Txt("Language of the app's own words. The agent answers in the language you write to it.", Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                 }
+                SettingsRow("Notifications", subtitle = if (prefs.liveNotify) "With progress on the lock screen" else null, icon = Ic.Bell, onClick = { dialog = "notify" })
+                SettingsRow("Sounds and vibration", subtitle = listOfNotNull("Sounds".takeIf { prefs.sounds }, "Vibration".takeIf { prefs.haptics }).joinToString(", ").ifBlank { "Off" }, icon = Ic.Volume, onClick = { dialog = "sounds" })
                 SettingsRow("Voice", subtitle = app.ocmobile.data.Speech.label(), icon = Ic.Waveform, onClick = { dialog = "ttsVoice" })
             }
-            Spacer(Modifier.height(16.dp))
+            app.ocmobile.ui.components.SectionLabel("Appearance")
             SettingsGroup {
-                SettingsRow("Notifications", subtitle = if (prefs.liveNotify) "With progress on the lock screen" else null, icon = Ic.Bell, onClick = { dialog = "notify" })
-                SettingsRow("Sounds", subtitle = "Sent, done, the mascot", icon = Ic.Volume, trailing = { OcSwitch(prefs.sounds) { prefs.sounds = it; if (it) app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Done) } })
-                SettingsRow("Haptic feedback", icon = Ic.Vibrate, trailing = { OcSwitch(prefs.haptics) { prefs.haptics = it } })
+                ColorModeCards()
+                SettingsRow("Appearance", subtitle = "Interface, fonts, side menu, winter, the cloud", icon = Ic.Palette, onClick = { nav.push(Route.Appearance) })
                 SettingsRow("App icon", subtitle = AppIcons.all.firstOrNull { it.id == AppIcons.current(prefs.appIcon) }?.label, icon = Ic.Image, onClick = { iconSheet = true })
             }
             Spacer(Modifier.height(16.dp))
@@ -193,6 +191,25 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     if (dialog == "ttsVoice") VoicePickerDialog(onLanguage = { dialog = "voice" }) { dialog = null }
     when (dialog) {
         "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = "ttsVoice" }
+        "sounds" -> OcDialog("Sounds and vibration", { dialog = null }) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                var snd by remember { mutableStateOf(prefs.sounds) }
+                var vib by remember { mutableStateOf(prefs.haptics) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Txt("Sounds", size = 16.sp, color = c.text)
+                        Txt("Sent, done, the mascot", size = 14.sp, color = c.textDim)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    OcSwitch(snd) { snd = it; prefs.sounds = it; if (it) app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Done) }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Txt("Haptic feedback", Modifier.weight(1f), size = 16.sp, color = c.text)
+                    Spacer(Modifier.width(12.dp))
+                    OcSwitch(vib) { vib = it; prefs.haptics = it }
+                }
+            }
+        }
         "notify" -> OcDialog("Notifications", { dialog = null }) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -233,7 +250,6 @@ fun CapabilitiesScreen(nav: Nav) {
                 SettingsRow("Memory", subtitle = if (prefs.memoryEnabled) "${app.ocmobile.data.Memory.shelves().size} shelves" else "Off", icon = Ic.Scroll, onClick = { nav.push(Route.Memory) })
                 SettingsRow("Agents", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, onClick = { nav.push(Route.Agents) })
                 SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team · ${app.ocmobile.data.Team.members.size} helpers"; "auto" -> "Automatic · up to ${app.ocmobile.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })
-                SettingsRow("Integrations", subtitle = "Telegram, Discord and other bots", icon = Ic.Bot, onClick = { nav.push(Route.Integrations) })
                 SettingsRow("Mega search", subtitle = if (prefs.megaEnabled) "Beta · in the model menu" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
                 SettingsRow("Skills", subtitle = "${app.ocmobile.data.Skills.local().size} skills · type / in a chat", icon = Ic.Scroll, onClick = { nav.push(Route.Skills) })
             }
@@ -269,7 +285,66 @@ fun OcSettingsScreen(nav: Nav) {
     }
 }
 
-/** "Font style": font, text and interface size, code, one screen instead of five rows. */
+/** "Appearance": everything that is only taste, out of the way of the main settings, like Claude's own page. */
+@Composable
+fun AppearanceScreen(nav: Nav) {
+    val c = Oc.c
+    val prefs = Graph.prefs
+    var dialog by remember { mutableStateOf<String?>(null) }
+    Column(Modifier.fillMaxSize().screenBackdrop("SettingsScreen4")) {
+        TopBar("Appearance", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
+        Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("AppearanceScreen")).navigationBarsPadding().padding(bottom = 32.dp)) {
+            SettingsGroup {
+                ColorModeCards()
+                SettingsRow("Interface", subtitle = app.ocmobile.ui.theme.Looks.of(prefs.edition).title, icon = Ic.Palette, onClick = { nav.push(Route.Edition) })
+                if (prefs.colorMode != "light") SettingsRow("AMOLED black", subtitle = "Pure black in the dark theme", icon = Ic.Moon, trailing = { OcSwitch(prefs.amoled) { prefs.amoled = it } })
+                SettingsRow(
+                    "Accent color", subtitle = app.ocmobile.ui.theme.ACCENTS.firstOrNull { it.first == prefs.accentColor }?.second ?: "Default",
+                    icon = Ic.Palette, onClick = { dialog = "accent" },
+                    trailing = { Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.accent)) },
+                )
+            }
+            app.ocmobile.ui.components.SectionLabel("Text")
+            SettingsGroup {
+                SettingsRow("Font", subtitle = if (prefs.fontStyle == "default") "Default (serif replies)" else "System", icon = Ic.FontSize, onClick = { dialog = "font" })
+                SettingsRow("Text size", subtitle = TEXT_SIZES.firstOrNull { it.first == prefs.textSize }?.second ?: "Medium", icon = Ic.File, onClick = { dialog = "size" })
+                SettingsRow("Display size", subtitle = when (prefs.uiScale) { "90" -> "Compact"; "110" -> "Large"; "120" -> "Extra large"; else -> "Default" }, icon = Ic.Expand, onClick = { dialog = "scale" })
+            }
+            app.ocmobile.ui.components.SectionLabel("Replies")
+            SettingsGroup {
+                SettingsRow("Reply font", subtitle = mapOf("sans" to "Sans", "serif" to "Serif", "mono" to "Monospace")[prefs.replyFont] ?: "The look's own", icon = Ic.FontSize, onClick = { dialog = "replyFont" })
+                SettingsRow("Line spacing", subtitle = mapOf("tight" to "Tight", "loose" to "Loose")[prefs.lineSpacing] ?: "Normal", icon = Ic.Menu, onClick = { dialog = "lines" })
+                SettingsRow("Space between messages", subtitle = mapOf("compact" to "Compact", "roomy" to "Roomy")[prefs.chatDensity] ?: "Normal", icon = Ic.Expand, onClick = { dialog = "density" })
+            }
+            app.ocmobile.ui.components.SectionLabel("Code")
+            SettingsGroup {
+                SettingsRow("Code font", subtitle = if (prefs.codeFont == "mono") "Monospace" else "System", icon = Ic.Terminal, onClick = { dialog = "code" })
+                SettingsRow("Code text size", subtitle = CODE_SIZES.first { it.first == prefs.codeSize }.second, icon = Ic.FontSize, onClick = { dialog = "codeSize" })
+                SettingsRow("Wrap long lines", icon = Ic.Diff, trailing = { OcSwitch(prefs.wrapLines) { prefs.wrapLines = it } })
+                SettingsRow("+ and − in changes", icon = Ic.Diff, trailing = { OcSwitch(prefs.diffSigns) { prefs.diffSigns = it } })
+            }
+            app.ocmobile.ui.components.SectionLabel("More")
+            SettingsGroup {
+                SettingsRow("Side menu and layout", subtitle = "Sections, tabs, chat groups, the + menu", icon = Ic.Menu, chevron = true, onClick = { nav.push(Route.Layout) })
+                SettingsRow("Winter", subtitle = if (prefs.winter) "Snow, frost and the New Year, 1 December to 15 January" else "Off", icon = Ic.Sparkle, chevron = true, onClick = { nav.push(Route.Winter) })
+                SettingsRow("cl0udly", subtitle = "How the cloud reacts, outfits", icon = Ic.Cloud, chevron = true, onClick = { nav.push(Route.MascotSettings) })
+            }
+        }
+    }
+    when (dialog) {
+        "accent" -> ChoiceDialog("Accent color", app.ocmobile.ui.theme.ACCENTS.map { (hex, name) -> Triple(hex, name, null) }, prefs.accentColor, { prefs.accentColor = it }) { dialog = null }
+        "font" -> ChoiceDialog("Font", listOf(Triple("default", "Default (serif replies)", null), Triple("system", "System", Ic.Phone)), prefs.fontStyle, { prefs.fontStyle = it }) { dialog = null }
+        "size" -> ChoiceDialog("Text size", TEXT_SIZES, prefs.textSize, { prefs.textSize = it }) { dialog = null }
+        "scale" -> ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
+        "replyFont" -> ChoiceDialog("Reply font", listOf(Triple("", "The look's own", null), Triple("sans", "Sans", null), Triple("serif", "Serif", null), Triple("mono", "Monospace", null)), prefs.replyFont, { prefs.replyFont = it }) { dialog = null }
+        "lines" -> ChoiceDialog("Line spacing", listOf(Triple("tight", "Tight", null), Triple("", "Normal", null), Triple("loose", "Loose", null)), prefs.lineSpacing, { prefs.lineSpacing = it }) { dialog = null }
+        "density" -> ChoiceDialog("Space between messages", listOf(Triple("compact", "Compact", null), Triple("", "Normal", null), Triple("roomy", "Roomy", null)), prefs.chatDensity, { prefs.chatDensity = it }) { dialog = null }
+        "code" -> ChoiceDialog("Code font", listOf(Triple("mono", "Monospace", null), Triple("system", "System", null)), prefs.codeFont, { prefs.codeFont = it }) { dialog = null }
+        "codeSize" -> ChoiceDialog("Code text size", CODE_SIZES.map { Triple(it.first, it.second, null) }, prefs.codeSize, { prefs.codeSize = it }) { dialog = null }
+    }
+}
+
+/** What happened: a couple of lines and, optionally, the tail of the server log; then GitHub opens. */
 @Composable
 private fun BugDialog(onDismiss: () -> Unit) {
     val c = Oc.c

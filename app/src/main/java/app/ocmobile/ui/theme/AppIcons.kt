@@ -12,9 +12,10 @@ class AppIcon(val id: String, val label: String, val component: String, val bg: 
 object AppIcons {
     // only cl0udly's own: plain on black and on white, and the winter pair, which is picked by hand and never switched to by itself
     val all = listOf(
-        AppIcon("cloud_dark", "cl0udly", "app.ocmobile.IconCloudDark", Color(0xFF000000), R.drawable.ic_fg_look_cloud),
+        // the alias everyone starts with shows the plain cloud; "cloud_dark" is the winter one (the ids stay, the pictures swapped)
+        AppIcon("look_cloud", "cl0udly", "app.ocmobile.IconLookCloud", Color(0xFF000000), R.drawable.ic_fg_look_cloud),
         AppIcon("cloud_light", "cl0udly · light", "app.ocmobile.IconCloudLight", Color(0xFFF4F5F7), R.drawable.ic_fg_cloud_light),
-        AppIcon("look_cloud", "cl0udly · winter", "app.ocmobile.IconLookCloud", Color(0xFF000000), R.drawable.ic_fg_look_cloud_winter),
+        AppIcon("cloud_dark", "cl0udly · winter", "app.ocmobile.IconCloudDark", Color(0xFF000000), R.drawable.ic_fg_look_cloud_winter),
         AppIcon("cloud_light_winter", "cl0udly · winter light", "app.ocmobile.IconCloudLightWinter", Color(0xFFF4F5F7), R.drawable.ic_fg_cloud_light_winter),
     )
 
@@ -22,7 +23,7 @@ object AppIcons {
      * An icon that was taken out reads as plain cl0udly. Its alias stays in the manifest showing the cl0udly
      * icon, so the launcher entry keeps working and nothing is switched (switching drops shortcuts on some launchers).
      */
-    fun current(id: String): String = if (all.any { it.id == id }) id else "cloud_dark"
+    fun current(id: String): String = if (all.any { it.id == id }) id else "look_cloud"
 
     const val DEFAULT = "look_cloud"
 

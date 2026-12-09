@@ -65,6 +65,18 @@ fun TeamScreen(nav: Nav) {
         TopBar("Sub-agents", left = { IconBtn(Ic.Back, { nav.pop() }) })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
             TeamPanel(addNow = Team.addRequested.also { Team.addRequested = false })
+            SectionLabel("Working style")
+            SettingsGroup {
+                var brief by remember { mutableStateOf(prefs.brainStyle) }
+                SettingsRow("Brief, and checks every step", subtitle = "Shorter replies and fewer tokens; re-reads its edits and runs the checks before handing work back.", trailing = {
+                    OcSwitch(brief) { brief = it; prefs.brainStyle = it; app.ocmobile.data.Brain.writeSettings() }
+                })
+            }
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                var prune by remember { mutableStateOf(prefs.brainPrune) }
+                Txt("Long tool output is cut to its beginning and end; the whole text goes to a file it reads in parts.", Modifier.padding(start = 4.dp, bottom = 8.dp), size = 13.sp, color = c.textDim, lineHeight = 18.sp)
+                Segmented(listOf("0" to "Keep", "8000" to "8k", "12000" to "12k", "20000" to "20k"), prune, { prune = it; prefs.brainPrune = it; app.ocmobile.data.Brain.writeSettings() })
+            }
         }
     }
 }

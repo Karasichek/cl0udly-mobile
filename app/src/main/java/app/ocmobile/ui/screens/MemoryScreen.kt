@@ -83,6 +83,7 @@ fun MemoryScreen(nav: Nav) {
     var rev by remember { mutableStateOf(0) }
     var enabled by remember { mutableStateOf(prefs.memoryEnabled) }
     var mode by remember { mutableStateOf(prefs.memoryMode) }
+    var topics by remember { mutableStateOf(prefs.memoryTopics.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()) }
     var note by remember { mutableStateOf("") }
     var custom by remember { mutableStateOf(prefs.memoryCustom) }
     var customSaved by remember { mutableStateOf(true) }
@@ -166,6 +167,30 @@ fun MemoryScreen(nav: Nav) {
             Txt(
                 when (mode) { "ask" -> "Offers what it heard about you as a card, you tap Remember"; "auto" -> "Notices lasting facts and saves them"; else -> "Only when you say \"remember…\"" },
                 size = 13.sp, color = c.textDim, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            )
+
+            SectionLabel("What to remember")
+            FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Memory.topics.forEach { (id, title, _) ->
+                    val on = id in topics
+                    Row(
+                        Modifier.clip(Oc.pill).background(if (on) c.accent else c.surface).border(1.dp, if (on) c.accent else c.border, Oc.pill)
+                            .tap(scale = 0.96f) {
+                                topics = if (on) topics - id else topics + id
+                                prefs.memoryTopics = Memory.topics.map { it.first }.filter { it in topics }.joinToString(",")
+                                Memory.sync()
+                            }.padding(horizontal = 14.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Ico(shelfIcon(id), tint = if (on) androidx.compose.ui.graphics.Color.White else c.textDim, size = 16.dp)
+                        Spacer(Modifier.width(7.dp))
+                        Txt(title, size = 14.sp, color = if (on) androidx.compose.ui.graphics.Color.White else c.text)
+                    }
+                }
+            }
+            Txt(
+                if (topics.isEmpty()) "Nothing picked: OpenCode files facts on any topic." else "OpenCode keeps only these shelves.",
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp), size = 13.sp, color = c.textDim,
             )
 
             SectionLabel("Shelves")

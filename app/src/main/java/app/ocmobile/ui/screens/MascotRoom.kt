@@ -355,6 +355,18 @@ private fun Pong() {
         Column(Modifier.align(Alignment.CenterEnd).padding(end = 20.dp), horizontalAlignment = Alignment.End) {
             Txt("rally $rally", size = 13.sp, color = c.textDim)
         }
+        // the level, along the top: a tap switches it and starts the score again
+        Row(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf("easy" to "Easy", "normal" to "Normal", "hard" to "Hard").forEach { (k, label) ->
+                val on = Graph.prefs.pongLevel == k
+                Txt(
+                    label,
+                    Modifier.clip(androidx.compose.foundation.shape.CircleShape).then(if (on) Modifier.background(c.text.copy(alpha = 0.1f)) else Modifier)
+                        .clickable { Graph.prefs.pongLevel = k; you = 0; him = 0; rally = 0 }.padding(horizontal = 10.dp, vertical = 6.dp),
+                    size = 13.sp, color = if (on) c.text else c.textDim, weight = if (on) FontWeight.Medium else null,
+                )
+            }
+        }
         AnimatedContent(line, label = "pong-say", modifier = Modifier.align(Alignment.Center).padding(top = 120.dp), transitionSpec = { fadeIn(tween(Mo.TAP, easing = Mo.Out)) togetherWith fadeOut(tween(Mo.TAP, easing = Mo.Out)) }) { t ->
             Txt(t, size = 15.sp, color = c.textDim)
         }
