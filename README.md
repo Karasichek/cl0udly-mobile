@@ -1,164 +1,104 @@
-<p align="center">
-  <img src="docs/readme/banner.webp" width="100%" alt="cl0udly, OpenCode on your phone and computer">
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
+  <img alt="cl0udly mobile — OpenCode on Android" src="docs/banner-light.svg" width="100%">
+</picture>
+<h3>Свободный OpenCode-сервер прямо на телефоне.</h3>
+<p>Запускай OpenCode локально на Android (без root и ПК) или подключайся к серверу на компьютере.</p>
+<p>
+<a href="https://github.com/Karasichek/cl0udly-mobile/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/release-dark.svg"><img alt="Latest release" src="docs/badges/release-light.svg" height="32"></picture></a>
+<a href="https://github.com/Karasichek/cl0udly-mobile/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/downloads-dark.svg"><img alt="Downloads" src="docs/badges/downloads-light.svg" height="32"></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/android-dark.svg"><img alt="Android 8 or newer" src="docs/badges/android-light.svg" height="32"></picture>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/license-dark.svg"><img alt="MIT license" src="docs/badges/license-light.svg" height="32"></picture></a>
 </p>
-
-<p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Karasichek/cl0udly-mobile?include_prereleases&style=flat-square&label=release&labelColor=141413&color=4a7dfb" alt="Latest release"></a>
-  <a href="../../releases"><img src="https://img.shields.io/github/downloads/Karasichek/cl0udly-mobile/total?style=flat-square&label=downloads&labelColor=141413&color=3fb98b" alt="Downloads"></a>
-  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/Karasichek/cl0udly-mobile?style=flat-square&label=stars&labelColor=141413&color=e0a33a" alt="Stars"></a>
-  <img src="https://img.shields.io/badge/Android-8%2B-F0EEE6?style=flat-square&labelColor=141413" alt="Android 8+">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/mistqkw/cl0udly-mobile?style=flat-square&labelColor=141413&color=F0EEE6" alt="MIT license"></a>
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/kotlin-dark.svg"><img alt="Kotlin" src="docs/badges/kotlin-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/compose-dark.svg"><img alt="Jetpack Compose" src="docs/badges/compose-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/opencode-dark.svg"><img alt="OpenCode" src="docs/badges/opencode-light.svg" height="32"></picture>
 </p>
+</div>
 
-<p align="center">
-  <a href="../../releases/latest"><b>Download</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://almost-apps.vercel.app/en/download/cl0udly"><b>Website</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://almost-apps.vercel.app/en"><b>almost</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/mistqkw/cl0udly-desktop"><b>Computer version</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="../../issues/new"><b>Report a bug</b></a>
-</p>
+**cl0udly** — неофициальный Android-клиент и хост для [OpenCode](https://opencode.ai/). На 64-битном телефоне он поднимает Ubuntu 24.04 в [proot](https://github.com/termux/proot) и запускает `opencode serve` локально. Можно и как удалённый клиент к OpenCode на компьютере.
 
-cl0udly runs a full OpenCode server on your Android phone. It unpacks Ubuntu 24.04 in proot (no root), starts `opencode serve` on the phone and gives it an app built for a touch screen. The agent writes and runs code, builds sites you can open right away, answers with charts and pictures, and can act on the phone itself. You don't need a computer, but you can connect to OpenCode on one too.
+> ⚠️ **Release candidate:** проект в активной разработке. Баги и идеи — в [Issues](https://github.com/Karasichek/cl0udly-mobile/issues).
 
-> **Release candidate:** cl0udly is still in active development. Please report bugs and suggestions in [GitHub Issues](https://github.com/Karasichek/cl0udly-mobile/issues).
+## ✨ Возможности
 
-<p align="center">
-  <a href="https://almost-apps.vercel.app/video/cl0udly-film.mp4">
-    <img src="docs/readme/film.webp" width="100%" alt="The cl0udly film: a sketch comes to life, then the app's features over a painted sky">
-  </a>
-  <br>
-  <sub><a href="https://almost-apps.vercel.app/video/cl0udly-film.mp4">Watch the film with sound</a></sub>
-</p>
+- 💬 **Чат с агентом** — проекты, сессии, live-вывод, работа с файлами прямо с телефона.
+- 🤖 **Субагенты и ревью** — параллельные агенты, шаги/терминал, просмотр diff и keep/undo по файлам.
+- 🔌 **Провайдеры и модели** — интеграции OpenCode, вход где поддерживается, свои OpenAI/Anthropic-compatible endpoint’ы.
+- 📱 **Инструменты телефона** — уведомления, напоминания, буфер обмена, локация, камера, загрузки, ссылки (можно отключать).
+- 🧠 **Память и usage** — память в Markdown, токены/стоимость/лимиты провайдера (где доступно).
+- 🗂️ **Проекты и превью** — организация работы и просмотр локальных файлов проекта.
+- 💾 **Бэкап и перенос** — экспорт чатов, логинов, памяти, навыков, проектов и настроек. Архив держи в секрете.
+- 🎨 **Интерфейс** — темы/looks, включая cl0udly-маскота, и подходящая иконка лаунчера.
 
-<p align="center">
-  <img src="docs/readme/home.webp" width="24%" alt="Home with the cloud">
-  <img src="docs/readme/chat-plot.webp" width="24%" alt="A reply with a graph">
-  <img src="docs/readme/usage.webp" width="24%" alt="Usage and context">
-  <img src="docs/readme/providers.webp" width="24%" alt="Providers">
-</p>
-<p align="center">
-  <img src="docs/readme/settings.webp" width="24%" alt="Settings">
-  <img src="docs/readme/reflect.webp" width="24%" alt="Reflect">
-  <img src="docs/readme/devices.webp" width="24%" alt="Remote devices">
-</p>
+## 🖼️ Скриншоты
 
-## Download
-
-The project's site: [almost-apps.vercel.app/en/download/cl0udly](https://almost-apps.vercel.app/en/download/cl0udly). cl0udly is made by [almost](https://almost-apps.vercel.app/en), a small family of apps.
-
-| Where | What you get | File |
+| Personal assistant | Chat | Agent output |
 |---|---|---|
-| Android 8+, arm64 | The full app with its own OpenCode server on the phone | `cl0udly-mobile-<version>.apk` |
-| Android, 32-bit (armv7) | Connects to OpenCode on a computer, no server on the phone | `cl0udly-mobile-<version>-armv7.apk.zip` |
-| Windows, macOS, Linux | [cl0udly desktop](https://github.com/mistqkw/cl0udly-desktop/releases), the same app for the computer | `.msi`, `.dmg`, `.tar.gz` |
+| <img src="docs/screenshots/1.jpg" width="240" alt="Personal assistant in the light theme"> | <img src="docs/screenshots/2.jpg" width="240" alt="Chat screen in the dark theme"> | <img src="docs/screenshots/3.jpg" width="240" alt="Agent response in the dark theme"> |
 
-1. Download the APK from [Releases](../../releases/latest) and install it. Android asks to allow installs from this source.
-2. On first launch the app downloads Ubuntu Base and OpenCode, so it needs internet and some free space.
-3. Pick a model and start a chat. Later updates arrive inside the app.
+| Customisable | Can use GitHub | Deep research |
+|---|---|---|
+| <img src="docs/screenshots/4.jpg" width="240" alt="Appearance customization screen"> | <img src="docs/screenshots/5.jpg" width="240" alt="GitHub integration screen"> | <img src="docs/screenshots/6.jpg" width="240" alt="Deep research screen"> |
 
-## What it can do
+| Projects | Subagent settings | Phone tools |
+|---|---|---|
+| <img src="docs/screenshots/7.jpg" width="240" alt="Projects screen"> | <img src="docs/screenshots/8.jpg" width="240" alt="Subagent settings screen in Russian"> | <img src="docs/screenshots/9.jpg" width="240" alt="Phone tools screen"> |
 
-**Chat like in Claude.** Replies type out smoothly, long ones split into cards at each heading (switch it in the chat's menu), and the agent's steps fold into one line you can open. When the agent asks something, a card pops up with numbered answers, your own answer by text or voice, and Skip.
+## 📦 Установка
 
-**Charts and pictures.** Ask for a graph of your numbers or a drawing: line, bar and pie charts, math plots and SVG pictures are drawn right in the reply, with a small animation while they're being written.
+1. Скачай APK под своё устройство из [GitHub Releases](https://github.com/Karasichek/cl0udly-mobile/releases/latest).
+2. Установи APK (разреши установку из источника, если попросит Android).
+3. Открой cl0udly и пройди setup. Первый локальный запуск скачает Ubuntu и OpenCode — нужен интернет и свободное место.
+4. Войди в провайдер / настрой модель и начинай чат.
 
-**Artifacts.** Files the agent writes collect in one place. Pages and pictures run as soon as you open them; the code, full screen, the browser, Share and Downloads are in the menu. Sites the agent builds open in a live preview that reloads on every edit.
+- 📱 **arm64-v8a** — полный локальный runtime (Android 8.0+ / API 26+).
+- 🧩 **armv7** — только удалённый клиент к OpenCode на другом устройстве.
 
-**A team of agents.** Helpers with their own name, role and model work in parallel as OpenCode subagents, and the chat shows what each one is doing. Or let the main agent decide how many it needs.
+## 🔗 Подключение к компьютеру
 
-**Review what changed.** Every command, diff and thought is one tap away, command output shows while it runs, and after a task you keep or undo each edited file.
-
-**Skills and commands.** Type `/` to pick a skill. Skills are ordinary `SKILL.md` folders, so the ones from Claude or ChatGPT import as they are, and the agent can write new ones.
-
-**GitHub.** Sign in once with a device code. The agent can clone, commit, push and open pull requests as you, with your name and noreply email and no AI attribution.
-
-**Phone tools.** Notifications, reminders, alarms, clipboard, camera, location, Downloads and Share, through an MCP server the app gives the agent. Each tool can be turned off.
-
-**Any model.** OpenCode Zen and Go, the free models, GitHub Copilot, a key for any provider OpenCode supports, or your own server: Ollama, vLLM, LM Studio or anything that speaks the OpenAI or Anthropic API.
-
-**Usage at a glance.** The 5-hour, weekly and monthly limits, and what fills the context window, from one ring in the top bar.
-
-**Long tasks.** If Android stops the server in the middle of a task, the chat offers to continue, or the task continues by itself when the server is back. Progress can show on the lock screen with Allow and Deny right there.
-
-**Your computer.** Scan a QR code to connect to OpenCode on your computer; chats and memory move between the phone and the computer on the same network.
-
-**Memory.** The agent keeps what it learns about you in markdown files, sorted by topic, and you see and edit all of it.
-
-**The cloud.** A small pixel cloud lives in the app: it acts out what the agent is doing, reacts to taps and petting, dresses up for holidays and has its own room with games. The new look is calm and paper-colored in light and dark; the old night sky with pixel clouds is still in Settings, along with other looks.
-
-**Languages.** English, Russian and Brazilian Portuguese.
-
-## How it works
-
-- `runtime/` downloads and unpacks the rootfs and OpenCode and runs them through proot (from Termux, shipped as `libproot.so` in `jniLibs`). `ServerService` is a foreground service that keeps the server alive.
-- `api/` is a REST and SSE client for OpenCode 1.x.
-- `data/` holds chat state, the model catalog, usage, memory, skills, GitHub sign-in, the phone MCP server (`PhoneBridge`), translations, backup and updates.
-- `ui/` is the Compose app. Looks live in `ui/theme/Looks.kt`, the chart and picture blocks in `ui/components/RichBlocks.kt`.
-- `tools/connect-qr.sh` starts OpenCode on a computer and prints the QR code for the app.
-- `tools/promo/` has the scripts for the promo videos and banners.
-
-OpenCode is pinned to 1.19.4 (`RuntimeController.OC_VERSION`), the version the app is tested against.
-
-`targetSdk` is 28 on purpose: from 29 on, Android doesn't allow running binaries from the app's data folder, and proot needs that (Termux does the same). That is also why the app ships as an APK and not through Google Play.
-
-### Connect to a computer
-
-1. Put the phone and computer on the same trusted local network.
-2. On the computer, run:
+1. Телефон и ПК — в одной доверенной локальной сети.
+2. На ПК запусти:
 
    ```sh
    curl -fsSL https://raw.githubusercontent.com/Karasichek/cl0udly-mobile/main/tools/connect-qr.sh | sh
    ```
 
-3. In cl0udly, open **Remote devices → Add device → Scan QR code** and scan the code shown in the computer's terminal.
-4. Keep the script running while connected. Press **Ctrl+C** in the terminal when you are done.
+3. В cl0udly: **Remote devices → Add device → Scan QR code** и отсканируй QR из терминала.
+4. Держи скрипт запущенным во время работы; завершение — **Ctrl+C**.
 
-The script starts OpenCode on the local network and generates a connection password for that run. Use it only on a network you trust. If the phone cannot connect, check that both devices are on the same network and that the computer's firewall allows the server port. You can also add a device manually using the address and password printed by the script.
+Скрипт поднимает OpenCode в локальной сети и генерирует пароль на сессию. Используй только в доверенной сети; если не подключается — проверь сеть и firewall порта.
 
-## Build and test
+## 🛠️ Сборка
 
-To build cl0udly locally, you need **JDK 21** and **Android SDK Platform 37.1**.
+Нужно: **JDK 21** и **Android SDK Platform 37.1**.
 
 ```sh
-# Run the JVM unit tests
 ./gradlew :app:testDebugUnitTest
-
-# Build a debug APK
 ./gradlew :app:assembleDebug
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions runs the tests on pushes and pull requests to `main`, and builds release APKs for version tags. See the [developer guide](docs/DEVELOPERS.md) for release builds, architecture details and runtime notes.
+APK: `app/build/outputs/apk/debug/app-debug.apk`. CI гоняет тесты на push/PR в `main` и собирает релизы по тегам. Подробнее: [docs/DEVELOPERS.md](docs/DEVELOPERS.md).
 
-## Project documentation
+## 📚 Документация
 
-- [Developer guide](docs/DEVELOPERS.md) — build requirements, source layout, runtime, API and testing.
-- [Versioning and releases](docs/VERSIONING.md) — tag format, release stages and release checklist.
-- [Release notes](docs/releases/) — changes included in each published version.
-- [Third-party notices](THIRD_PARTY_NOTICES.md) — bundled components and their licenses.
+- [Developer guide](docs/DEVELOPERS.md) — архитектура, runtime, API, тесты.
+- [Versioning and releases](docs/VERSIONING.md) — теги и релизный процесс.
+- [Release notes](docs/releases/) — изменения по версиям.
+- [Third-party notices](THIRD_PARTY_NOTICES.md) — сторонние компоненты и лицензии.
 
-## Contributing
+## ⚠️ Ограничения и безопасность
 
-Bugs and ideas go to [Issues](../../issues). Translations live in `app/src/main/assets/i18n/` as plain tab-separated files, one per language, so fixing a line is a small pull request.
+- 🧱 Локальный runtime только для **arm64**; armv7 — remote-only.
+- 📌 OpenCode закреплён на **1.19.4** (под эту версию заточен API-клиент).
+- 🔐 `targetSdk 28` намеренно: proot должен запускать бинарники из app storage (APK вне Google Play).
+- 🌐 Удалённый pairing открывает сервер в локальной сети — только доверенная сеть, останавливай скрипт после работы.
+- 🗄️ Архивы бэкапа приватны: в них могут быть данные авторизации.
 
-This is a beta and there are bugs. It's mostly tested on a Pixel; reports from other phones help a lot.
+## 📄 Лицензия
 
-## Limitations and security
+Код приложения — [MIT](LICENSE). Сторонние bundled-компоненты (PRoot GPL-2.0-or-later, talloc LGPL-3.0-or-later, libandroid-shmem BSD-3-Clause, AndroidX/Compose/OkHttp/Coil Apache-2.0, шрифты SIL OFL 1.1, CA bundle MPL-2.0) перечислены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Ubuntu Base 24.04 и OpenCode (MIT) скачиваются в рантайме, не распространяются в APK.
 
-- Local execution is **arm64-only**. The armv7 APK is a remote client, not a local runtime.
-- OpenCode is pinned to **1.19.4** because the app's API client targets that version.
-- `targetSdk` is intentionally **28**: the local proot runtime needs to execute binaries from app storage. The APK is distributed outside Google Play.
-- cl0udly is an **unofficial** OpenCode client and is not affiliated with the OpenCode developers.
-- Remote pairing uses a server exposed on your local network. Only pair over a network you trust, and stop the connection script when finished.
-- Keep backup archives private; they may include sign-in and other account data.
-
-## License
-
-The app's own code is licensed under the [MIT License](LICENSE). Bundled third-party components are listed with their license texts in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Ubuntu Base 24.04 and OpenCode (MIT) are downloaded at runtime, not redistributed.
-
-cl0udly is an unofficial client and is not affiliated with the OpenCode developers. "OpenCode" is the name of their project (MIT). The app includes proot and libtalloc from Termux (GPL-2.0 / LGPL-3.0), whose sources are in the Termux project, and downloads Ubuntu Base 24.04 and OpenCode on first launch; those keep their own licenses. Provider icons come from [@lobehub/icons](https://github.com/lobehub/lobe-icons) (MIT); the logos belong to their owners. Fonts: Inter, Source Serif 4, Red Hat Display and JetBrains Mono, all SIL OFL 1.1.
-
-<p align="center"><sub>made by <a href="https://almost-apps.vercel.app/en">almost</a></sub></p>
+cl0udly — неофициальный клиент и не связан с разработчиками OpenCode.
