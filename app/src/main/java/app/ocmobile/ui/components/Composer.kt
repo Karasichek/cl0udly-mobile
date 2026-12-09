@@ -230,9 +230,11 @@ fun ComposerHost(
     // the app's Display size and Text size (those made it a tenth larger than Claude's next to it)
     val screen = LocalContext.current.resources.displayMetrics
     val phoneDensity = androidx.compose.ui.unit.Density(screen.density, androidx.compose.ui.platform.LocalConfiguration.current.fontScale)
+    // its edges line up with the top bar's buttons (8dp in, at the app's own scale), as Claude's input does with its bar
+    val barEdge = with(phoneDensity) { with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.toPx() }.toDp() }
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides if (look == "cloud") phoneDensity else androidx.compose.ui.platform.LocalDensity.current) {
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = if (look == "cloud") 17.5.dp else 12.dp, vertical = 8.dp)
+        Modifier.fillMaxWidth().padding(horizontal = if (look == "cloud") barEdge else 12.dp, vertical = 8.dp)
             .then(if (look == "cloud") Modifier else Modifier.animateContentSize(tween(Mo.SMALL, easing = Mo.Out)))
             .clip(if (look == "cloud") cloudShape else if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(30.dp))
             .background(when { look == "cloud" -> cloudFill; compact -> if (look == "claude" || almost) c.surface else c.surfaceHigh; else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
@@ -273,7 +275,7 @@ fun ComposerHost(
                     // grows line by line instead of jumping; past six lines it scrolls inside
                     // the whole line takes the tap, not just the 24dp of text in it
                     // the same height in both shapes (a jump of it under the morph read as a stutter), and the same timing
-                    Box(Modifier.animateContentSize(tween(MORPH_MS, easing = MORPH_EASE)).heightIn(min = 40.dp).pointerInput(Unit) {
+                    Box(Modifier.heightIn(min = 40.dp).pointerInput(Unit) {
                         detectTapGestures { fieldFocus.requestFocus(); kb?.show() }
                     }, contentAlignment = Alignment.CenterStart) {
                         if (state.text.isEmpty()) {
@@ -282,7 +284,7 @@ fun ComposerHost(
                         BasicTextField(
                             value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                             textStyle = TextStyle(color = c.text, fontSize = CLOUD_TEXT, fontFamily = Oc.body),
-                            cursorBrush = SolidColor(c.text), maxLines = if (focused || longDraft) 6 else 1,
+                            cursorBrush = SolidColor(c.text), maxLines = 6,
                             modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
                                 // a tap on a field that kept its focus with the keyboard down brings the keyboard back
                                 .pointerInput(Unit) {
@@ -725,8 +727,12 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
 /**
  * cl0udly input, laid out like the Claude app (measured off its screen at 1080px, 2.625 per dp).
  * One line, 62dp: +, the text, mic, send, 11dp in from every edge. Typing, a card: the text on top, under it
- * + on the left, mic and send on the right, 8.75dp from the edges (no model chip: the model is in the top bar).
- * The same pieces move, so the field keeps its focus; the text goes up and left.
+ * + on the left, mic and send on the right, 8.75dp from the edges.
+ *
+ * The opening only moves things. Every piece is measured once, at the same size in both shapes (the text field
+ * always at the card's full width; folded it is empty, so nothing shows past the mic), and each frame of [t]
+ * places them and sets the card's height. Nothing is laid out again while it moves, so it keeps pace with the
+ * keyboard frame by frame.
  */
 @Composable
 private fun CloudInput(
@@ -742,28 +748,24 @@ private fun CloudInput(
         contents = listOf(field, plus, mic, send),
         modifier = Modifier.fillMaxWidth(),
     ) { (fieldM, plusM, micM, sendM), cons ->
-        val p = t.value
-        fun lerp(a: Float, b: Float) = a + (b - a) * p
         val w = cons.maxWidth
-        val btn = 40.dp.toPx()
-        val pad = lerp(11.dp.toPx(), 8.75.dp.toPx())
+        val btn = 40.dp.roundToPx()
+        val f = fieldM.first().measure(androidx.compose.ui.unit.Constraints.fixedWidth((w - 29.dp.toPx()).toInt().coerceAtLeast(0)))
+        val bc = androidx.compose.ui.unit.Constraints.fixed(btn, btn)
+        val pl = plusM.first().measure(bc); val mi = micM.first().measure(bc); val se = sendM.first().measure(bc)
+        // the two shapes, then the frame between them
+        val lineH = maxOf(62.dp.toPx(), f.height + 22.dp.toPx())
+        val rowY = 9.75.dp.toPx() + f.height + 11.6.dp.toPx()
+        val cardH = rowY + btn + 8.75.dp.toPx()
+        val p = t.value
+        fun mix(a: Float, b: Float) = a + (b - a) * p
+        val h = mix(lineH, cardH)
+        val pad = mix(11.dp.toPx(), 8.75.dp.toPx())
+        val btnY = mix((lineH - btn) / 2f, rowY)
         val sendX = w - pad - btn
         val micX = sendX - 13.5.dp.toPx() - btn
-        // one line: 14dp after "+" up to the mic; card: across the top
-        val lineX = pad + btn + 14.dp.toPx()
-        val fieldX = lerp(lineX, 14.5.dp.toPx())
-        val fieldW = lerp(micX - 10.dp.toPx() - lineX, w - 29.dp.toPx()).toInt().coerceAtLeast(0)
-        val f = fieldM.first().measure(androidx.compose.ui.unit.Constraints(minWidth = fieldW, maxWidth = fieldW))
-        val lineH = btn + pad * 2
-        val top = 9.75.dp.toPx()
-        val rowY = top + f.height + 11.6.dp.toPx()
-        val h = lerp(maxOf(lineH, f.height + pad * 2), rowY + btn + pad)
-        val btnY = lerp((h - btn) / 2f, rowY)
-        val fieldY = lerp((h - f.height) / 2f, top)
-        val bc = androidx.compose.ui.unit.Constraints.fixed(btn.toInt(), btn.toInt())
-        val pl = plusM.first().measure(bc); val mi = micM.first().measure(bc); val se = sendM.first().measure(bc)
         layout(w, h.toInt()) {
-            f.place(fieldX.toInt(), fieldY.toInt())
+            f.place(mix(pad + btn + 14.dp.toPx(), 14.5.dp.toPx()).toInt(), mix((lineH - f.height) / 2f, 9.75.dp.toPx()).toInt())
             pl.place(pad.toInt(), btnY.toInt())
             val mv = m.value
             // the mic hides under send (placed after it, so send takes the taps)
