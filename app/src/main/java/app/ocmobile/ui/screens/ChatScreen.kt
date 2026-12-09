@@ -836,22 +836,22 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
 
 /** Above the input in a code chat: the folder and, in a git repo, its branch. A tap opens the Git panel. */
 @Composable
-private fun ComposerChips(dir: String, git: Boolean, onGit: () -> Unit) {
+internal fun ComposerChips(dir: String, git: Boolean, onGit: () -> Unit) {
     val c = Oc.c
     val branch by androidx.compose.runtime.produceState<String?>(null, dir, git) {
         value = if (git) runCatching { app.ocmobile.data.Git.status(dir).takeIf { it.repo }?.branch }.getOrNull() else null
     }
     Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip(Ic.Folder, dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, onGit)
-        branch?.let { Chip(Ic.Branch, it, onGit) }
+        Chip(Ic.Folder, dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, Modifier.weight(1f, fill = false), onGit)
+        branch?.let { Chip(Ic.Branch, it, Modifier.weight(1f, fill = false), onGit) }
     }
 }
 
 @Composable
-private fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, onClick: () -> Unit) {
+private fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier, onClick: () -> Unit) {
     val c = Oc.c
     Row(
-        Modifier.clip(Oc.pill).background(c.surface.copy(alpha = 0.9f)).border(1.dp, c.border, Oc.pill).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
+        modifier.clip(Oc.pill).background(c.surface.copy(alpha = 0.9f)).border(1.dp, c.border, Oc.pill).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Ico(icon, tint = c.textDim, size = 15.dp); Spacer(Modifier.width(7.dp))

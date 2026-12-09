@@ -38,7 +38,6 @@ Artifacts	Artefatos
 Ask	Perguntar
 Ask first	Perguntar primeiro
 Ask from anywhere in the window.	Pergunte de qualquer lugar na janela.
-Ask me. Give me a task.	Me pergunte. Me dê uma tarefa.
 A soft note when a message goes, when a reply is done, when you pet the mascot.	Um som suave quando uma mensagem é enviada, quando uma resposta fica pronta, quando você faz carinho no mascote.
 A task	Uma tarefa
 At most	No máximo
@@ -120,7 +119,6 @@ Default mode	Modo padrão
 Delete	Excluir
 Delete message	Excluir mensagem
 Delete session?	Excluir sessão?
-Describe a task…	Descreva uma tarefa…
 Desktop app	App para desktop
 Desktop notifications while the window is in the background.	Notificações na área de trabalho enquanto a janela estiver em segundo plano.
 Dictate	Ditar
@@ -817,7 +815,6 @@ Your own server, agent editing, profiles, integrations, plots, edit or undo a me
 All of it is in Settings → Layout, each one can be turned off	Tudo isso está em Configurações → Layout, cada item pode ser desativado
 Alternative Claude	Claude alternativo
 The new Claude app, one to one	O novo app Claude, de um para um
-Type or hold to talk	Digite ou segure para falar
 Reply or hold to talk	Responda ou segure para falar
 Let's noodle	Vamos pensar
 What needs fixing?	O que precisa ser corrigido?
@@ -2021,3 +2018,4 @@ All optional. Each one makes something work, and you can change them later in An
 Clipboard, camera, Downloads and links	Área de transferência, câmera, Downloads e links
 Welcome	Boas-vindas
 Free models work without one. Sign in to unlock more: keys stay on this computer.	Modelos gratuitos funcionam sem conta. Entre para liberar mais: as chaves ficam neste computador.
+Describe a task	Descreva uma tarefa

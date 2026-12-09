@@ -52,7 +52,11 @@ android {
         resources.excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin")
     }
 
-    testOptions { unitTests.isReturnDefaultValues = true }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        // the screen shots tests (Robolectric) draw with the app's own fonts and pictures
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -72,4 +76,9 @@ dependencies {
     implementation(libs.androidx.fragment)
 
     testImplementation(libs.junit)
+    // pictures of screens without a phone: build/shots (TopBarShotsTest)
+    testImplementation("org.robolectric:robolectric:4.17")
+    testImplementation(platform(libs.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

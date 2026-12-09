@@ -38,7 +38,6 @@ Artifacts	Артефакты
 Ask	Спросить
 Ask first	Спрашивать
 Ask from anywhere in the window.	Спросите из любого места окна.
-Ask me. Give me a task.	Спроси меня. Дай задачу.
 A soft note when a message goes, when a reply is done, when you pet the mascot.	Тихий звук, когда сообщение ушло, ответ готов или вы гладите маскота.
 A task	Задача
 At most	Не больше
@@ -120,7 +119,6 @@ Default mode	Режим по умолчанию
 Delete	Удалить
 Delete message	Удалить сообщение
 Delete session?	Удалить сессию?
-Describe a task…	Опишите задачу…
 Desktop app	Приложение для ПК
 Desktop notifications while the window is in the background.	Уведомления на рабочем столе, пока окно в фоне.
 Dictate	Диктовать
@@ -817,7 +815,6 @@ Your own server, agent editing, profiles, integrations, plots, edit or undo a me
 All of it is in Settings → Layout, each one can be turned off	Всё это в Настройки → Раскладка, любое можно выключить
 Alternative Claude	Alternative Claude
 The new Claude app, one to one	Новое приложение Claude один в один
-Type or hold to talk	Пиши или удерживай, чтобы говорить
 Reply or hold to talk	Ответь или удерживай, чтобы говорить
 Let's noodle	Давай подумаем
 What needs fixing?	Что починить?
@@ -2021,3 +2018,4 @@ All optional. Each one makes something work, and you can change them later in An
 Clipboard, camera, Downloads and links	Буфер обмена, камера, Загрузки и ссылки
 Welcome	Добро пожаловать
 Free models work without one. Sign in to unlock more: keys stay on this computer.	Бесплатные модели работают и без него. Войдите, чтобы открыть больше: ключи остаются на этом компьютере.
+Describe a task	Опишите задачу

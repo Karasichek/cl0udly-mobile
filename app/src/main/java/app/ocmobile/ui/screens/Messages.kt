@@ -213,7 +213,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
     // the hidden notes that ride with a message of ours (the time, the attachment numbering) are never shown
     @Suppress("NAME_SHADOWING") val parts = parts.filter { !(it.type == "text" && it.raw.str("synthetic") == "true") }
     // the summary of a compacted chat is a line across the chat, like Claude's; its text opens on a tap
-    if (m.info.summary == true || m.info.mode == "compaction") {
+    if (m.info.isSummary) {
         CompactedLine(parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }, m.info.time.completed != null)
         return
     }
