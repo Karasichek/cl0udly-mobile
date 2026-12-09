@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -272,7 +273,10 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     // no edge the text stops at, and the padding keeps the first and last lines clear of both
     val dens = androidx.compose.ui.platform.LocalDensity.current
     var topPad by remember { mutableStateOf(0.dp) }
-    var bottomPad by remember { mutableStateOf(0.dp) }
+    // the input's height: it changes on every frame while the input opens and folds, so the list and the
+    // "to the end" button read it while laying out, not while composing (that rebuilt the whole chat each frame)
+    val bottomPadState = remember { mutableStateOf(0.dp) }
+    var bottomPad by bottomPadState
     Box(Modifier.fillMaxSize().lookBackdrop().imePadding()) {
         Box(Modifier.fillMaxSize()) {
             val skeleton = chat.loading && chat.messages.isEmpty()
@@ -361,7 +365,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                             touching = e.changes.any { it.pressed }
                         }
                     }
-                }, state = listState, verticalArrangement = Arrangement.spacedBy(when (Graph.prefs.chatDensity) { "compact" -> 8.dp; "roomy" -> 30.dp; else -> 18.dp }), contentPadding = PaddingValues(top = topPad + 8.dp + (if (megaRun != null) megaBand else 0.dp), bottom = bottomPad + 12.dp)) {
+                }, state = listState, verticalArrangement = Arrangement.spacedBy(when (Graph.prefs.chatDensity) { "compact" -> 8.dp; "roomy" -> 30.dp; else -> 18.dp }), contentPadding = remember(topPad, megaRun != null, megaBand) { LivePadding(topPad + 8.dp + (if (megaRun != null) megaBand else 0.dp)) { bottomPadState.value + 12.dp } }) {
                     items(turns, key = { it.first().key }) { turn ->
                         val m = turn.last()
                         val head = turn.first()
@@ -428,7 +432,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 info.totalItemsCount == 0 || info.visibleItemsInfo.lastOrNull()?.index == info.totalItemsCount - 1
             } }
             androidx.compose.animation.AnimatedVisibility(
-                !stick && !endSeen, Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = bottomPad + 8.dp),
+                !stick && !endSeen, Modifier.align(Alignment.BottomEnd).padding(end = 12.dp).offset { androidx.compose.ui.unit.IntOffset(0, -(bottomPadState.value + 8.dp).roundToPx()) },
                 enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.8f),
                 exit = androidx.compose.animation.fadeOut(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.scaleOut(tween(Mo.SMALL, easing = Mo.Out), targetScale = 0.8f),
             ) {
@@ -857,4 +861,12 @@ private fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: St
         Ico(icon, tint = c.textDim, size = 15.dp); Spacer(Modifier.width(7.dp))
         Txt(text, size = 14.sp, maxLines = 1)
     }
+}
+
+/** Content padding whose bottom is read while the list lays out, so a moving input only moves the list. */
+private class LivePadding(private val top: androidx.compose.ui.unit.Dp, private val bottom: () -> androidx.compose.ui.unit.Dp) : PaddingValues {
+    override fun calculateTopPadding() = top
+    override fun calculateBottomPadding() = bottom()
+    override fun calculateLeftPadding(layoutDirection: androidx.compose.ui.unit.LayoutDirection) = 0.dp
+    override fun calculateRightPadding(layoutDirection: androidx.compose.ui.unit.LayoutDirection) = 0.dp
 }

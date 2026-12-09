@@ -217,7 +217,7 @@ fun ComposerHost(
     var noKeyboard by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(focused) { noKeyboard = false; if (focused) { kotlinx.coroutines.delay(400); noKeyboard = true } }
     val open = longDraft || (focused && (imeOpening || noKeyboard))
-    val morph = androidx.compose.animation.core.animateFloatAsState(if (open) 1f else 0f, tween(MORPH_MS, easing = MORPH_EASE), label = "inputMorph")
+    val morph = androidx.compose.animation.core.animateFloatAsState(if (open) 1f else 0f, tween(MORPH_MS, delayMillis = if (open && !longDraft) MORPH_DELAY else 0, easing = MORPH_EASE), label = "inputMorph")
     val cloudShape = remember { MorphRound { 31f - 7f * morph.value } }
 
     Column(modifier) {
@@ -780,11 +780,13 @@ private class MorphRound(private val radius: () -> Float) : androidx.compose.ui.
 }
 
 /**
- * The input opening into the card and folding back: one timing for the shape and the field. Taken off a 60 Hz
- * recording of the Claude app: about a fifth, then three fifths, then nine tenths, then done, with no long tail.
+ * The input opening into the card and folding back: one timing for the shape and the field. Measured frame by
+ * frame off a 120 Hz recording of the Claude app: it starts about 30ms after the keyboard, covers 84% of the way
+ * in the first 50ms and settles over the next 90, about 145ms in all.
  */
-private const val MORPH_MS = 100
-private val MORPH_EASE = androidx.compose.animation.core.CubicBezierEasing(0.4f, 0f, 0.3f, 1f)
+private const val MORPH_MS = 145
+private const val MORPH_DELAY = 30
+private val MORPH_EASE = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.6f, 0.2f, 1f)
 
 /** Claude's 18sp, at the phone's own font size (see the density note in [ComposerHost]). */
 private val CLOUD_TEXT = 18.sp
