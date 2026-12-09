@@ -46,7 +46,7 @@ object Tabs {
         Tab("memory", "Memory", Ic.Sparkle, Route.Memory),
     )
 
-    private fun order() = Graph.prefs.tabs.split(',').filter { it.isNotBlank() }
+    private fun order() = Graph.prefs.tabs.split(',').filter { k -> all.any { it.key == k } }
     fun shown(): List<Tab> { val byKey = all.associateBy { it.key }; return order().mapNotNull { byKey[it] } }
     fun toggle(key: String) { val o = order(); Graph.prefs.tabs = (if (key in o) o - key else o + key).joinToString(",") }
     fun move(key: String, by: Int) {

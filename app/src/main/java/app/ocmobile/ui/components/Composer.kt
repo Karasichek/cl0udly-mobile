@@ -251,7 +251,7 @@ fun ComposerHost(
             CloudInput(
                 // while typing, and while a draft longer than a line waits with the keyboard down
                 expanded = focused || longDraft,
-                hint = costHintText(sessionId?.let { Graph.chats.chat(it) }, state.text, state.attachments.size),
+                hint = null,
                 micShown = true,
                 field = {
                     // grows line by line instead of jumping; past six lines it scrolls inside
@@ -394,9 +394,6 @@ fun ComposerHost(
         }
     }
 
-    // message price before sending
-    // cl0udly shows it inside the input, so the input doesn't jump up when typing starts
-    if (!dict.active && look != "cloud") CostHint(sessionId?.let { Graph.chats.chat(it) }, state.text, state.attachments.size)
     }
 
     if (state.showPlus) FloatMenu({ state.showPlus = false }, listOf(

@@ -179,7 +179,6 @@ class Prefs(ctx: Context) {
     var phoneToken by str("phone_token", "")
     var phoneToolsOff by str("phone_tools_off", "")      // disabled tools, comma-separated
     var liveNotify by bool("live_notify", true)          // notification with work progress and permission buttons
-    var costHint by bool("cost_hint", true)              // price hint under the input
     var busyIds by str("busy_ids", "")                   // sessions that were running at the last known state
     var interruptedIds by str("interrupted_ids", "")     // tasks cut off by a server stop
     var updateCheckedAt by lng("update_checked_at", 0L)

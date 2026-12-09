@@ -51,8 +51,9 @@ object DrawerSections {
     )
 
     private fun order(): List<String> {
-        val o = Graph.prefs.drawerSections.split(',').filter { it.isNotBlank() }
-        return o
+        // a section that was taken out (Reflect) drops out of the order, or the arrows would trip over it
+        val keys = all.map { it.key }.toSet()
+        return Graph.prefs.drawerSections.split(',').filter { it in keys }
     }
 
     fun shown(): List<Section> { val byKey = all.associateBy { it.key }; return order().mapNotNull { byKey[it] } }
