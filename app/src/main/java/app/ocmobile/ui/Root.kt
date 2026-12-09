@@ -427,6 +427,7 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.ConfigEditor -> ConfigEditorScreen(nav)
         Route.About -> AboutScreen(nav)
         Route.Capabilities -> CapabilitiesScreen(nav)
+        Route.Instructions -> app.ocmobile.ui.screens.InstructionsScreen(nav)
         Route.OcSettings -> OcSettingsScreen(nav)
         Route.Appearance -> AppearanceScreen(nav)
         Route.SideMenu -> app.ocmobile.ui.screens.SideMenuScreen(nav)

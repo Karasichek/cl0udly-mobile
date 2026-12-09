@@ -30,6 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.imePadding
+import app.ocmobile.ui.components.tap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -242,6 +244,7 @@ fun CapabilitiesScreen(nav: Nav) {
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
                 SettingsRow("Memory", subtitle = if (prefs.memoryEnabled) "${app.ocmobile.data.Memory.shelves().size} shelves" else "Off", icon = Ic.Scroll, onClick = { nav.push(Route.Memory) })
+                SettingsRow("Custom instructions", subtitle = if (prefs.customInstructions.isBlank()) "Off" else "On", icon = Ic.Edit, onClick = { nav.push(Route.Instructions) })
                 SettingsRow("Agents", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, onClick = { nav.push(Route.Agents) })
                 SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team · ${app.ocmobile.data.Team.members.size} helpers"; "auto" -> "Automatic · up to ${app.ocmobile.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })
                 SettingsRow("Mega search", subtitle = if (prefs.megaEnabled) "Beta · in the model menu" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
@@ -256,6 +259,32 @@ fun CapabilitiesScreen(nav: Nav) {
         }
     }
     if (modelSheet) ModelSheet { modelSheet = false }
+}
+
+/**
+ * Custom instructions, like "personal preferences" in Claude: the user's own words that go to the model with
+ * every message (how to answer, what to keep in mind). Saved as they type; empty means off.
+ */
+@Composable
+fun InstructionsScreen(nav: Nav) {
+    val c = Oc.c
+    val prefs = Graph.prefs
+    var text by remember { mutableStateOf(prefs.customInstructions) }
+    Column(Modifier.fillMaxSize().screenBackdrop("InstructionsScreen").imePadding()) {
+        TopBar("Custom instructions", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
+        Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
+            Txt("Sent to the model with every message, in every chat. Say how to answer and what to keep in mind.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+            Spacer(Modifier.height(16.dp))
+            app.ocmobile.ui.components.OcTextField(
+                text, { text = it; prefs.customInstructions = it },
+                placeholder = "For example: answer briefly, in Russian, explain code step by step", singleLine = false, minLines = 8,
+            )
+            if (text.isNotBlank()) {
+                Spacer(Modifier.height(12.dp))
+                Txt("Clear", Modifier.clip(Oc.pill).tap { text = ""; prefs.customInstructions = "" }.padding(vertical = 6.dp), size = 14.sp, color = c.textDim)
+            }
+        }
+    }
 }
 
 /** "OpenCode": the server on the phone, providers, config, like the Claude Code section in Claude. */

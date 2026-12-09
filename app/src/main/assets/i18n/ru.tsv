@@ -2038,3 +2038,6 @@ OpenCode didn't answer, try again in a moment	OpenCode не ответил, по
 Taps, sending, the mascot	Нажатия, отправка, облачко
 Ask to start it	Попросить запустить
 Start the dev server for this project again and keep it running, then send me the address.	Запусти снова сервер разработки для этого проекта, не выключай его и пришли мне адрес.
+Custom instructions	Свои инструкции
+Sent to the model with every message, in every chat. Say how to answer and what to keep in mind.	Уходят модели с каждым сообщением, во всех чатах. Напиши, как отвечать и что держать в голове.
+For example: answer briefly, in Russian, explain code step by step	Например: отвечай коротко, по-русски, код объясняй по шагам

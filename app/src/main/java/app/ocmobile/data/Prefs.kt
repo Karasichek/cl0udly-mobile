@@ -100,6 +100,7 @@ class Prefs(ctx: Context) {
         val l = hiddenProviders.split(',').filter { it.isNotBlank() && it != id }
         hiddenProviders = (if (hide) l + id else l).joinToString(",")
     }
+    var customInstructions by str("custom_instructions", "")  // the user's own words to the model, sent with every message
     var recentModels by str("recent_models", "")      // provider/model, comma-separated, most recent first
     /** The interface: only cl0udly's own looks stay; one borrowed from another app reads as cl0udly. */
     var edition: String
