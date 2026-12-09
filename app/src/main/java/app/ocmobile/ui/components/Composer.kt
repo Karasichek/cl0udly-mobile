@@ -43,6 +43,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -217,7 +221,11 @@ fun ComposerHost(
     }
     // the field folds back into one line only when it's empty: any draft or attachment keeps it open when the keyboard goes away
     val longDraft = state.text.isNotEmpty() || state.attachments.isNotEmpty()
-    val cloudEdge by animateColorAsState(if (focused) c.textDim.copy(alpha = 0.6f) else c.border, tween(120), label = "edge")
+    // new design: the frame turns ink while typing, like the fields on the almost site
+    val almost = Oc.almost
+    val kb = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val fieldFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val cloudEdge by animateColorAsState(if (focused) (if (almost) c.text else c.textDim.copy(alpha = 0.6f)) else c.border, tween(120), label = "edge")
 
     Column(modifier) {
     SlashMenu(state, nav)
@@ -229,22 +237,23 @@ fun ComposerHost(
     val fieldRadius = if (look.kimiLike) 34.dp else if (compact) 28.dp else 30.dp
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+            // winter: a drift lying on the bar's top edge (outside its clip)
+            .then(if (dashed || Oc.terminal) Modifier else Modifier.snowLid(if (compact) (if (look.kimiLike) 34.dp else 28.dp) else 30.dp))
             .then(if (look == "cloud") Modifier else Modifier.animateContentSize(OcMotion.spatial()))
-            .clip(if (compact) RoundedCornerShape(fieldRadius) else Oc.round(fieldRadius))
-            .background(when { compact -> if (look == "claude") c.surface else c.surfaceHigh; look == "hairline" || look == "notebook" -> c.bg; else -> c.surface })
+            .clip(if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(30.dp))
+            .background(when { compact -> if (look == "claude" || almost) c.surface else c.surfaceHigh; look == "cloud" -> androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f); else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
             .then(
                 when {
-                    dashed -> Modifier.dashedBorder(c.textDim, fieldRadius)
-                    // Hairline: an empty 1px frame; Notebook: no frame, just a rule on top, like a line in a notebook
-                    look == "hairline" -> Modifier.border(1.dp, c.border, Oc.round(fieldRadius))
-                    look == "notebook" -> Modifier.drawBehind { drawRect(c.accent.copy(alpha = 0.55f), size = androidx.compose.ui.geometry.Size(size.width, 1.5.dp.toPx())) }
-                    compact -> Modifier.border(1.dp, c.border, RoundedCornerShape(fieldRadius))
+                    dashed -> Modifier.dashedBorder(c.textDim, 30.dp)
+                    compact -> Modifier.border(1.dp, c.border, RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp))
                     Oc.terminal -> Modifier.drawBehind { drawRect(c.link, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
                     Oc.desktop -> Modifier.border(1.dp, c.border, Oc.round(fieldRadius))
                     look == "cloud" -> Modifier.border(1.dp, cloudEdge, Oc.round(fieldRadius))
                     else -> Modifier.border(1.5.dp, c.border, Oc.round(fieldRadius))
                 },
-            ),
+            )
+            // winter: frost runs round the edge while the agent works
+            .frostEdge(busy && !dashed && !Oc.terminal, if (compact) (if (look.kimiLike) 34.dp else 28.dp) else 30.dp),
     ) {
         // the cl0udly input does not animate its size (typing would lag), so the strip does: on send it folds
         // away instead of snapping, and the chat behind does not jump by its height
@@ -261,7 +270,6 @@ fun ComposerHost(
         if (look == "cloud" && !dict.active) {
             val ready = busy || state.canSend
             // the call lives in + → Call; here the button only sends or stops
-            val voice = false
             val stopping = busy && !state.canSend
             CloudInput(
                 // while typing, and while a draft longer than a line waits with the keyboard down
@@ -270,45 +278,32 @@ fun ComposerHost(
                 micShown = true,
                 field = {
                     // grows line by line instead of jumping; past six lines it scrolls inside
-                    Box(Modifier.animateContentSize(OcMotion.spatial()), contentAlignment = Alignment.CenterStart) {
-                        if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim, maxLines = 1)
+                    // the whole line takes the tap, not just the 24dp of text in it
+                    // the same height in both shapes (a jump of it under the morph read as a stutter), and the same timing
+                    Box(Modifier.animateContentSize(tween(MORPH_MS, easing = androidx.compose.animation.core.FastOutSlowInEasing)).heightIn(min = 40.dp).pointerInput(Unit) {
+                        detectTapGestures { fieldFocus.requestFocus(); kb?.show() }
+                    }, contentAlignment = Alignment.CenterStart) {
+                        if (state.text.isEmpty()) {
+                            if (stopping && !focused) WorkingFor(sessionId) else Txt(placeholder, size = 19.sp, color = c.textDim, maxLines = 1)
+                        }
                         BasicTextField(
                             value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
-                            textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
+                            textStyle = TextStyle(color = c.text, fontSize = 19.sp, fontFamily = Oc.body),
                             cursorBrush = SolidColor(c.text), maxLines = if (focused || longDraft) 6 else 1,
-                            modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+                            modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
+                                // a tap on a field that kept its focus with the keyboard down brings the keyboard back
+                                .pointerInput(Unit) {
+                                    awaitEachGesture {
+                                        awaitFirstDown(pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                        if (waitForUpOrCancellation(androidx.compose.ui.input.pointer.PointerEventPass.Initial) != null) kb?.show()
+                                    }
+                                },
                         )
                     }
                 },
-                plus = { IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 44.dp, bg = c.surfaceHigh) },
-                mic = { HoldMic({ haptic(); startDict() }, { takeDictation() }, 44.dp, null, c.text) },
-                send = {
-                    val bg by animateColorAsState(if (ready) readyCol ?: c.text else if (voice) sendCol ?: c.border else c.border, tween(120), label = "sendBg")
-                    val ink = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else c.text
-                    // Material 3 Expressive: the send circle morphs into a rounded stop square while the answer comes
-                    val shape by animateDpAsState(if (stopping) 12.dp else 22.dp, OcMotion.fast(), label = "sendShape")
-                    Box(
-                        Modifier.size(44.dp).clip(RoundedCornerShape(shape)).background(bg)
-                            .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (stopping) onStop() else onSend() },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        androidx.compose.animation.AnimatedContent(
-                            if (voice) 2 else if (stopping) 1 else 0, label = "sendIcon",
-                            transitionSpec = {
-                                // the arrow comes up from below, the others grow in place
-                                val enter = if (targetState == 0) androidx.compose.animation.slideInVertically(tween(140)) { it / 2 } + androidx.compose.animation.fadeIn(tween(100))
-                                else androidx.compose.animation.scaleIn(tween(140), 0.6f) + androidx.compose.animation.fadeIn(tween(100))
-                                enter togetherWith (androidx.compose.animation.fadeOut(tween(70)) + androidx.compose.animation.scaleOut(tween(70), 0.8f))
-                            },
-                        ) { k ->
-                            if (k == 1) androidx.compose.material3.ContainedLoadingIndicator(
-                                modifier = Modifier.matchParentSize(), containerColor = bg, indicatorColor = c.accent,
-                                containerShape = RoundedCornerShape(shape),
-                            )
-                            else Ico(if (k == 2) Ic.Waveform else Ic.ArrowUp, tint = ink, size = 20.dp)
-                        }
-                    }
-                },
+                plus = { IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, iconSize = 22.dp, bg = c.text.copy(alpha = 0.08f)) },
+                mic = { HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, c.text.copy(alpha = 0.08f), c.text) },
+                send = { CloudSend(ready, stopping, readyCol, onClick = { haptic(); if (stopping) onStop() else onSend() }) },
             )
         } else if (compact && !dict.active) Row(Modifier.fillMaxWidth().padding(if (look.kimiLike) 9.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 44.dp, bg = if (look.kimiLike || look == "claude") c.surfaceHigh else androidx.compose.ui.graphics.Color.Transparent)
@@ -345,14 +340,10 @@ fun ComposerHost(
                 // what's been said goes right into the input, like in Claude
                 Txt(listOf(state.text, dict.text).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Listening…" }, size = 17.sp, color = if (dict.text.isBlank()) c.textDim else c.text, maxLines = 8)
             } else {
-            if (state.text.isEmpty()) when (look) {
-                "hairline" -> Txt(app.ocmobile.data.I18n.t(placeholder).uppercase().removeSuffix("…") + " _", size = 13.sp, color = c.textDim, family = Oc.label, modifier = Modifier.padding(top = 2.dp))
-                "notebook" -> androidx.compose.material3.Text(app.ocmobile.data.I18n.t(placeholder), fontSize = 18.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
-                else -> Txt(placeholder, size = 17.sp, color = c.textDim)
-            }
+            if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim)
             BasicTextField(
                 value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
-                textStyle = TextStyle(color = c.text, fontSize = if (look == "notebook") 18.sp else 17.sp, fontFamily = if (look == "notebook") Oc.reply else Oc.body),
+                textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
                 cursorBrush = SolidColor(c.text), maxLines = 8,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -363,14 +354,18 @@ fun ComposerHost(
             if (Oc.claudeLike) {
                 IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, bg = c.surfaceHigh)
                 Spacer(Modifier.width(8.dp))
-                Row(
-                    Modifier.widthIn(max = 230.dp).height(40.dp).clip(Oc.pill).background(c.surfaceHigh)
-                        .tap(scale = 0.97f) { haptic(); state.showModel = true }.padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Txt(modelName, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                    if (prefs.variant.isNotBlank()) { Spacer(Modifier.width(6.dp)); Txt(prefs.variant.replaceFirstChar { it.uppercase() }, size = 15.sp, color = c.textDim, maxLines = 1) }
+                // the chip takes only the room left: a long model name is cut short, it never squeezes mic and send
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f, fill = false).widthIn(max = 230.dp).height(40.dp).clip(Oc.pill).background(c.surfaceHigh)
+                            .tap(scale = 0.97f) { haptic(); state.showModel = true }.padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Txt(modelName, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                        if (prefs.variant.isNotBlank()) { Spacer(Modifier.width(6.dp)); Txt(app.ocmobile.data.Levels.title(prefs.variant), size = 15.sp, color = c.textDim, maxLines = 1) }
+                    }
                 }
+                Spacer(Modifier.width(8.dp))
             } else {
                 IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 36.dp)
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -394,13 +389,12 @@ fun ComposerHost(
                             Modifier.clip(Oc.round(10.dp)).tap(scale = 0.96f) { haptic(); state.showModel = true }.padding(horizontal = 8.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Txt(prefs.variant.replaceFirstChar { it.uppercase() }, size = 14.sp, maxLines = 1)
+                            Txt(app.ocmobile.data.Levels.title(prefs.variant), size = 14.sp, maxLines = 1)
                             Spacer(Modifier.width(2.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp)
                         }
                     }
                 }
             }
-            if (Oc.claudeLike) Spacer(Modifier.weight(1f))
             // the mic is always at hand: add by voice to what's typed and send even while the agent works
             HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, c.surfaceHigh, c.textDim)
             Spacer(Modifier.width(8.dp))
@@ -451,6 +445,7 @@ fun ComposerHost(
             onPhotos = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onFiles = { files.launch(arrayOf("*/*")) },
             onVoice = onVoice,
+            fromMenu = prefs.plusStyle == "popover" && !terminal,
         )
     } else if (state.showAdd) {
         AddSheet(
@@ -464,6 +459,8 @@ fun ComposerHost(
             onPhotos = { state.showAdd = false; photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onFiles = { state.showAdd = false; files.launch(arrayOf("*/*")) },
             onVoice = onVoice,
+            attached = state.attachments.map { it.uri }.toSet(),
+            onToggle = { u -> state.attachments.firstOrNull { it.uri == u }?.let { state.attachments.remove(it) } ?: state.attachments.add(Attachments.describe(ctx, u)) },
         )
     }
     var allModels by remember { mutableStateOf(false) }
@@ -481,6 +478,10 @@ private fun AttachmentStrip(list: androidx.compose.runtime.snapshots.SnapshotSta
     var held by remember { mutableStateOf<Attachment?>(null) }
     var dx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val widths = remember { androidx.compose.runtime.mutableStateMapOf<Attachment, Int>() }
+    var editing by remember { mutableStateOf<Attachment?>(null) }
+    editing?.let { e ->
+        PhotoEditor(e, onDone = { n -> list.indexOf(e).takeIf { it >= 0 }?.let { list[it] = n }; editing = null }, onCancel = { editing = null })
+    }
     val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.toPx() }
     list.toList().forEachIndexed { i, a ->
         androidx.compose.runtime.key(a) {
@@ -509,13 +510,13 @@ private fun AttachmentStrip(list: androidx.compose.runtime.snapshots.SnapshotSta
                             onDragCancel = { held = null; dx = 0f },
                         )
                     },
-            ) { AttachmentChip(a, if (list.size > 1) i + 1 else null) { list.remove(a) } }
+            ) { AttachmentChip(a, if (list.size > 1) i + 1 else null, onEdit = { editing = a }) { list.remove(a) } }
         }
     }
 }
 
 @Composable
-private fun AttachmentChip(a: Attachment, number: Int?, onRemove: () -> Unit) {
+private fun AttachmentChip(a: Attachment, number: Int?, onEdit: () -> Unit, onRemove: () -> Unit) {
     val c = Oc.c
     Box {
         if (a.isImage) {
@@ -535,6 +536,11 @@ private fun AttachmentChip(a: Attachment, number: Int?, onRemove: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) { Ico(Ic.Close, tint = c.text, size = 14.dp) }
         }
+        // a pencil beside the cross: draw on the photo to show what you mean, or crop it, before it goes
+        if (a.isImage) Box(
+            Modifier.align(Alignment.BottomEnd).padding(4.dp).size(22.dp).clip(CircleShape).background(c.bg.copy(alpha = .85f)).clickable(onClick = onEdit),
+            contentAlignment = Alignment.Center,
+        ) { Ico(Ic.Edit, tint = c.text, size = 13.dp) }
         // the same number the agent is told
         if (number != null) Box(
             Modifier.align(Alignment.TopStart).padding(4.dp).size(22.dp).clip(CircleShape).background(c.text),
@@ -552,6 +558,8 @@ private fun AddSheet(
     onPhotos: () -> Unit,
     onFiles: () -> Unit,
     onVoice: (() -> Unit)? = null,
+    attached: Set<android.net.Uri> = emptySet(),
+    onToggle: ((android.net.Uri) -> Unit)? = null,
 ) {
     val c = Oc.c
     val prefs = Graph.prefs
@@ -593,6 +601,7 @@ private fun AddSheet(
                     val close = LocalSheetClose.current
                     fun go(to: () -> Unit) = close(to)
                     var memHere by remember { mutableStateOf(prefs.memoryOn(sessionId)) }
+                    if (onToggle != null) { Spacer(Modifier.height(6.dp)); RecentPhotos(attached, onToggle); Spacer(Modifier.height(4.dp)) }
                     Row(Modifier.padding(horizontal = 16.dp).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Tile("Camera", Ic.Camera, Modifier.weight(1f), onCamera)
                         Tile("Photos", Ic.Image, Modifier.weight(1f), onPhotos)
@@ -677,12 +686,8 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
             return@PickerFrame
         }
         if (page == "effort") {
-            val names = current?.variantNames.orEmpty()
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-                PickRow("Default", { prefs.variant = ""; page = "main" }, selected = prefs.variant.isBlank())
-                names.forEach { n ->
-                    PickRow(n.replaceFirstChar { it.uppercase() }, { prefs.variant = n; page = "main" }, selected = prefs.variant == n, badge = if (n == "medium") "Recommended" else null)
-                }
+                EffortMenu(onPicked = { page = "main" }, pad = 20.dp) { Ico(Ic.Check, tint = c.link, size = 24.dp) }
                 Txt("Higher effort means more thorough responses, but takes longer and uses your limits faster.", size = 15.sp, color = c.textDim, modifier = Modifier.padding(24.dp))
             }
             return@PickerFrame
@@ -694,14 +699,14 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
         }
         PickSearch(query, { query = it }, "Search models")
         LazyColumn(Modifier.heightIn(max = 520.dp).padding(bottom = if (claudeEd) 24.dp else 8.dp)) {
-            if (!claudeEd && current != null && current.variantNames.isNotEmpty()) item {
-                PickRow("Effort", { page = "effort" }, trailing = prefs.variant.ifBlank { "Default" }.replaceFirstChar { it.uppercase() }, chevron = true)
+            if (!claudeEd && current != null && (current.variantNames.isNotEmpty() || current.reasoning)) item {
+                PickRow("Effort", { page = "effort" }, trailing = app.ocmobile.data.Levels.title(prefs.variant), chevron = true)
             }
-            providers.forEach { p ->
+            providers.filter { !prefs.providerHidden(it.id) || it.id == prefs.providerId }.forEach { p ->
                 val ms = p.models.values.filter { query.isBlank() || it.name.contains(query, true) || it.id.contains(query, true) }
                     .sortedWith(compareByDescending<app.ocmobile.api.ModelInfo> { it.release_date ?: "" }.thenBy { it.name })
                 if (ms.isNotEmpty()) {
-                    item(key = "h-${p.id}") { PickHeader(p.name.ifBlank { p.id }) }
+                    item(key = "h-${p.id}") { ProviderHeader(p.id, p.name.ifBlank { p.id }) }
                     items(ms, key = { p.id + "/" + it.id }) { m ->
                         val sel = prefs.providerId == p.id && prefs.modelId == m.id
                         val meta = buildList {
@@ -716,11 +721,12 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
                     }
                 }
             }
+            item { HiddenProvidersRow() }
             if (providers.isEmpty()) item { Txt("No connected providers yet. Connect one in Settings → Providers.", color = c.textDim, modifier = Modifier.padding(24.dp)) }
-            if (claudeEd && current != null && current.variantNames.isNotEmpty()) item {
+            if (claudeEd && current != null && (current.variantNames.isNotEmpty() || current.reasoning)) item {
                 Box(Modifier.padding(16.dp)) {
                     SettingsGroup {
-                        SettingsRow("Effort", subtitle = prefs.variant.ifBlank { "Default" }.replaceFirstChar { it.uppercase() }, chevron = true, onClick = { page = "effort" })
+                        SettingsRow("Effort", subtitle = app.ocmobile.data.Levels.title(prefs.variant), chevron = true, onClick = { page = "effort" })
                     }
                 }
             }
@@ -744,7 +750,7 @@ private fun CloudInput(
 ) {
     val c = Oc.c
     val t = androidx.compose.animation.core.animateFloatAsState(
-        if (expanded) 1f else 0f, tween(210, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "inputMorph",
+        if (expanded) 1f else 0f, tween(MORPH_MS, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "inputMorph",
     )
     val m = androidx.compose.animation.core.animateFloatAsState(if (micShown) 1f else 0f, tween(140), label = "micIn")
     // the price fades with the card and keeps its last text while it fades out
@@ -757,21 +763,25 @@ private fun CloudInput(
         val p = t.value
         fun lerp(a: Float, b: Float) = a + (b - a) * p
         val w = cons.maxWidth
-        val pad = 9.dp.toPx(); val btn = 44.dp.toPx()
+        // measured off the Claude app: 40dp buttons, 10dp from the edge on every side (so one line is 60dp and
+        // the ends are true half circles), text 15dp after "+", 14dp between mic and send
+        val pad = 10.dp.toPx(); val btn = 40.dp.toPx()
         val sendX = w - pad - btn
-        val micX = sendX - 4.dp.toPx() - btn
-        // one line: between plus and mic; card: across the top
-        val fieldX = lerp(pad + btn + 8.dp.toPx(), 20.dp.toPx())
-        val fieldW = lerp(micX - 8.dp.toPx() - (pad + btn + 8.dp.toPx()), w - 40.dp.toPx()).toInt().coerceAtLeast(0)
-        val f = fieldM.first().measure(androidx.compose.ui.unit.Constraints(minWidth = fieldW, maxWidth = fieldW, minHeight = 24.dp.roundToPx()))
+        val micX = sendX - 14.dp.toPx() - btn
+        // one line: between plus and mic; card: across the top, a little in from the buttons' edge
+        val lineX = pad + btn + 15.dp.toPx()
+        val fieldX = lerp(lineX, 16.dp.toPx())
+        val fieldW = lerp(micX - 10.dp.toPx() - lineX, w - 32.dp.toPx()).toInt().coerceAtLeast(0)
+        val f = fieldM.first().measure(androidx.compose.ui.unit.Constraints(minWidth = fieldW, maxWidth = fieldW))
         val lineH = btn + pad * 2
-        val rowY = 16.dp.toPx() + f.height + 6.dp.toPx()
+        val top = 18.dp.toPx()
+        val rowY = top + f.height + 14.dp.toPx()
         val h = lerp(maxOf(lineH, f.height + pad * 2), rowY + btn + pad)
         val btnY = lerp((h - btn) / 2f, rowY)
-        val fieldY = lerp((lineH - f.height) / 2f, 16.dp.toPx())
+        val fieldY = lerp((h - f.height) / 2f, top)
         val bc = androidx.compose.ui.unit.Constraints.fixed(btn.toInt(), btn.toInt())
         val pl = plusM.first().measure(bc); val mi = micM.first().measure(bc); val se = sendM.first().measure(bc)
-        val hintX = pad + btn + 12.dp.toPx()
+        val hintX = pad + btn + 15.dp.toPx()
         val hi = hintM.first().measure(androidx.compose.ui.unit.Constraints(maxWidth = (micX - 12.dp.toPx() - hintX).toInt().coerceAtLeast(0)))
         layout(w, h.toInt()) {
             f.place(fieldX.toInt(), fieldY.toInt())
@@ -782,6 +792,57 @@ private fun CloudInput(
             se.place(sendX.toInt(), btnY.toInt())
             if (p > 0f) hi.placeWithLayer(hintX.toInt(), (btnY + (btn - hi.height) / 2f).toInt()) { alpha = if (hint != null) p else 0f }
         }
+    }
+}
+
+/** The cl0udly input opening into the card and folding back: one timing for the shape and the field. */
+private const val MORPH_MS = 180
+
+/**
+ * cl0udly's send button. Idle: an ink circle with the arrow. While the agent works it is a quiet circle with a
+ * rounded square to stop; the work itself shows as the frost running round the input.
+ */
+@Composable
+private fun CloudSend(ready: Boolean, stopping: Boolean, readyCol: androidx.compose.ui.graphics.Color?, onClick: () -> Unit) {
+    val c = Oc.c
+    val fill by animateColorAsState(
+        when { stopping -> c.text.copy(alpha = 0.08f); ready -> readyCol ?: c.text; else -> c.border }, tween(120), label = "sendBg",
+    )
+    val arrowInk = if (ready && readyCol != null) androidx.compose.ui.graphics.Color.White else if (ready) c.bg else c.text
+    Box(
+        Modifier.size(40.dp).clip(CircleShape).background(fill)
+            .tap(enabled = ready) { onClick() },
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.animation.AnimatedContent(
+            stopping, label = "sendIcon",
+            transitionSpec = {
+                val enter = if (!targetState) androidx.compose.animation.slideInVertically(tween(140)) { it / 2 } + androidx.compose.animation.fadeIn(tween(100))
+                else androidx.compose.animation.scaleIn(tween(140), 0.4f) + androidx.compose.animation.fadeIn(tween(100))
+                enter togetherWith (androidx.compose.animation.fadeOut(tween(70)) + androidx.compose.animation.scaleOut(tween(70), 0.8f))
+            },
+        ) { stop ->
+            if (stop) Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(c.text))
+            else Ico(Ic.ArrowUp, tint = arrowInk, size = 20.dp)
+        }
+    }
+}
+
+/** In the empty input while the agent works: how long it has been at it, so the wait has a shape. */
+@Composable
+private fun WorkingFor(sessionId: String?) {
+    val c = Oc.c
+    // from the message it answers, so a chat opened mid-task shows the real time
+    val since = remember(sessionId) {
+        sessionId?.let { Graph.chats.chat(it).messages.lastOrNull { m -> m.info.isUser }?.info?.time?.created }?.takeIf { it > 0 } ?: System.currentTimeMillis()
+    }
+    var now by remember { mutableStateOf(since) }
+    androidx.compose.runtime.LaunchedEffect(sessionId) { while (true) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
+    val sec = ((now - since) / 1000).toInt()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Txt("Working", size = 19.sp, color = c.textDim, maxLines = 1)
+        Spacer(Modifier.width(10.dp))
+        Txt("%d:%02d".format(sec / 60, sec % 60), size = 15.sp, color = c.textDim.copy(alpha = 0.7f), family = Oc.mono, maxLines = 1, raw = true)
     }
 }
 
@@ -848,14 +909,14 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
             }
         }
         Txt("Free models share one daily limit per network. Connect more providers in Settings → Providers.", size = 15.sp, color = c.textDim, lineHeight = 21.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp))
-        if (current != null && current.variantNames.isNotEmpty()) {
+        if (current != null && (current.variantNames.isNotEmpty() || current.reasoning)) {
             Box(Modifier.padding(bottom = 14.dp)) {
                 SettingsGroup {
                     Row(Modifier.fillMaxWidth().then(if (Oc.look.id == "cloud") Modifier.clip(Oc.round(20.dp)) else Modifier).background(c.surface).tap(scale = 1f, onClick = onEffort).padding(horizontal = 18.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Txt("Effort", size = 19.sp)
                         if (prefs.variant == "medium" || prefs.variant.isBlank()) { Spacer(Modifier.width(10.dp)); Chip("Recommended") }
                         Spacer(Modifier.weight(1f))
-                        Txt(prefs.variant.ifBlank { "Default" }.replaceFirstChar { it.uppercase() }, size = 18.sp, color = c.textDim)
+                        Txt(app.ocmobile.data.Levels.title(prefs.variant), size = 18.sp, color = c.textDim)
                         Spacer(Modifier.width(6.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp)
                     }
                 }
@@ -900,7 +961,7 @@ fun TopModelPill(state: ComposerState) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Txt(if (prefs.megaEnabled && prefs.megaArmed) "Deep research" else name, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-        if (prefs.variant.isNotBlank() && !(prefs.megaEnabled && prefs.megaArmed)) { Spacer(Modifier.width(5.dp)); Txt(prefs.variant.replaceFirstChar { it.uppercase() }, size = 15.sp, color = c.textDim, maxLines = 1) }
+        if (prefs.variant.isNotBlank() && !(prefs.megaEnabled && prefs.megaArmed)) { Spacer(Modifier.width(5.dp)); Txt(app.ocmobile.data.Levels.title(prefs.variant), size = 15.sp, color = c.textDim, maxLines = 1) }
         Spacer(Modifier.width(4.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp)
     }
 }

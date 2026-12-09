@@ -111,7 +111,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
 
     Column(Modifier.fillMaxSize().screenBackdrop("SettingsScreen1")) {
         TopBar("Settings", left = { app.ocmobile.ui.components.MenuBtn(onMenu) }, right = { IconBtn(Ic.Info, { nav.push(Route.About) }) }, serif = true)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("SettingsScreen")).navigationBarsPadding().padding(bottom = 32.dp)) {
             // Account card (in Messenger, a profile like in Telegram)
             if (Oc.look.id == "messenger") Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Avatar(96.dp) { nav.push(Route.Profile) }
@@ -159,7 +159,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 SettingsRow("Haptic feedback", icon = Ic.Vibrate, trailing = { OcSwitch(prefs.haptics) { prefs.haptics = it } })
                 var lang by remember { mutableStateOf(prefs.language) }
                 var langOpen by remember { mutableStateOf(false) }
-                val langName = mapOf("system" to "System", "ru" to "Русский", "en" to "English")
+                val langName = mapOf("system" to "System", "en" to "English", "ru" to "Русский", "pt" to "Português (Brasil)")
                 SettingsRow("Language", icon = Ic.Globe, trailing = { Txt(langName[lang] ?: "System", size = 16.sp, color = c.textDim) }, chevron = true, onClick = { langOpen = true })
                 if (langOpen) app.ocmobile.ui.components.PickerFrame("Language", { langOpen = false }, skipHalf = false) {
                     langName.forEach { (id, name) ->
@@ -329,8 +329,51 @@ fun ThemesScreen(nav: Nav) {
     when (dialog) {
         "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = null }
         "accent" -> ChoiceDialog("Accent color", app.ocmobile.ui.theme.ACCENTS.map { (hex, name) -> Triple(hex, name, null) }, prefs.accentColor, { prefs.accentColor = it }) { dialog = null }
+        "color" -> ChoiceDialog("Color mode", listOf(Triple("system", "System", Ic.Phone), Triple("light", "Light", Ic.Sun), Triple("dark", "Dark", Ic.Moon)), prefs.colorMode, { prefs.colorMode = it }) { dialog = null }
+        "font" -> ChoiceDialog("Font style", listOf(Triple("default", "Default (serif headings)", null), Triple("system", "System", Ic.Phone)), prefs.fontStyle, { prefs.fontStyle = it }) { dialog = null }
+        "size" -> ChoiceDialog("Text size", TEXT_SIZES, prefs.textSize, { prefs.textSize = it }) { dialog = null }
+        "scale" -> ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
+        "replyFont" -> ChoiceDialog("Reply font", listOf(Triple("", "The look's own", null), Triple("sans", "Sans", null), Triple("serif", "Serif", null), Triple("mono", "Monospace", null)), prefs.replyFont, { prefs.replyFont = it }) { dialog = null }
+        "lines" -> ChoiceDialog("Line spacing", listOf(Triple("tight", "Tight", null), Triple("", "Normal", null), Triple("loose", "Loose", null)), prefs.lineSpacing, { prefs.lineSpacing = it }) { dialog = null }
+        "density" -> ChoiceDialog("Space between messages", listOf(Triple("compact", "Compact", null), Triple("", "Normal", null), Triple("roomy", "Roomy", null)), prefs.chatDensity, { prefs.chatDensity = it }) { dialog = null }
+        "dim" -> ChoiceDialog("How much it's covered", listOf("40", "55", "70", "85").map { Triple(it, "$it%", null) }, prefs.chatBgDim, { prefs.chatBgDim = it }) { dialog = null }
+        "code" -> ChoiceDialog("Code font", listOf(Triple("mono", "Monospace", null), Triple("system", "System", null)), prefs.codeFont, { prefs.codeFont = it }) { dialog = null }
+        "codeSize" -> ChoiceDialog("Code text size", CODE_SIZES.map { Triple(it.first, it.second, null) }, prefs.codeSize, { prefs.codeSize = it }) { dialog = null }
     }
     if (iconSheet) IconPickerSheet { iconSheet = false }
+}
+
+/** "Capabilities": model, memory, agents, skills, what Claude keeps in the section of the same name. */
+@Composable
+fun CapabilitiesScreen(nav: Nav) {
+    val c = Oc.c
+    val prefs = Graph.prefs
+    var modelSheet by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().screenBackdrop("SettingsScreen2")) {
+        TopBar("Capabilities", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
+        Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("CapabilitiesScreen")).navigationBarsPadding().padding(bottom = 32.dp)) {
+            SettingsGroup {
+                SettingsRow("Model", subtitle = Graph.catalog.selectedLabel(), icon = Ic.Cpu, onClick = { modelSheet = true })
+                SettingsRow("Models & small model", icon = Ic.Sparkle, onClick = { nav.push(Route.Models) })
+            }
+            Spacer(Modifier.height(16.dp))
+            SettingsGroup {
+                SettingsRow("Memory", subtitle = if (prefs.memoryEnabled) "${app.ocmobile.data.Memory.shelves().size} shelves" else "Off", icon = Ic.Scroll, onClick = { nav.push(Route.Memory) })
+                SettingsRow("Agents", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, onClick = { nav.push(Route.Agents) })
+                SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team · ${app.ocmobile.data.Team.members.size} helpers"; "auto" -> "Automatic · up to ${app.ocmobile.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })
+                SettingsRow("Integrations", subtitle = "Telegram, Discord and other bots", icon = Ic.Bot, onClick = { nav.push(Route.Integrations) })
+                SettingsRow("Mega search", subtitle = if (prefs.megaEnabled) "Beta · in the model menu" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
+                SettingsRow("Skills", subtitle = "${app.ocmobile.data.Skills.local().size} skills · type / in a chat", icon = Ic.Scroll, onClick = { nav.push(Route.Skills) })
+            }
+            // cl0udly: the empty space under the list gets a small cloud with a hint
+            if (Oc.look.id == "cloud") Column(Modifier.fillMaxWidth().padding(top = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                app.ocmobile.ui.components.MiniCloudIcon(56.dp)
+                Spacer(Modifier.height(14.dp))
+                Txt("Start with Model: the rest can wait.", size = 15.sp, color = c.textDim)
+            }
+        }
+    }
+    if (modelSheet) ModelSheet { modelSheet = false }
 }
 
 /** "OpenCode": the server on the phone, providers, config, like the Claude Code section in Claude. */
@@ -340,9 +383,9 @@ fun OcSettingsScreen(nav: Nav) {
     val rt by Graph.runtime.state.collectAsState()
     Column(Modifier.fillMaxSize().screenBackdrop("SettingsScreen3")) {
         TopBar("OpenCode", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("OcSettingsScreen")).navigationBarsPadding().padding(bottom = 32.dp)) {
             SettingsGroup {
-                SettingsRow("Providers", subtitle = "Sign-ins and API keys", icon = Ic.Key, onClick = { nav.push(Route.Providers) })
+                SettingsRow("Providers", subtitle = "Sign-ins, API keys, your own server (Ollama, vLLM)", icon = Ic.Key, onClick = { nav.push(Route.Providers) })
                 SettingsRow("Local server", subtitle = when (rt) {
                     is RuntimeState.Running -> "Running · OpenCode ${(rt as RuntimeState.Running).version}"
                     is RuntimeState.Starting -> "Starting…"; is RuntimeState.Crashed -> "Restarting…"; else -> "Stopped"
@@ -362,10 +405,11 @@ fun AppearanceScreen(nav: Nav) {
     var dialog by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().screenBackdrop("SettingsScreen4")) {
         TopBar("Look and feel", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("AppearanceScreen")).navigationBarsPadding().padding(bottom = 32.dp)) {
             SettingsGroup {
                 SettingsRow("Font", subtitle = if (prefs.fontStyle == "default") "Default (serif replies)" else "System", icon = Ic.FontSize, onClick = { dialog = "font" })
-                SettingsRow("Text size", subtitle = prefs.textSize.replaceFirstChar { it.uppercase() }, icon = Ic.File, onClick = { dialog = "size" })
+                SettingsRow("Text size", subtitle = TEXT_SIZES.firstOrNull { it.first == prefs.textSize }?.second ?: "Medium", icon = Ic.File, onClick = { dialog = "size" })
+                if (app.ocmobile.ui.components.Winter.season) SettingsRow("Winter", subtitle = if (prefs.winter) "On: icons, snow, frost, the New Year" else "Off", icon = Ic.Sparkle, chevron = true, onClick = { nav.push(app.ocmobile.ui.Route.Winter) })
                 SettingsRow("Display size", subtitle = when (prefs.uiScale) { "90" -> "Compact"; "110" -> "Large"; "120" -> "Extra large"; else -> "Default" }, icon = Ic.Expand, onClick = { dialog = "scale" })
             }
             Spacer(Modifier.height(16.dp))
@@ -421,7 +465,7 @@ fun AppearanceScreen(nav: Nav) {
     }
     when (dialog) {
         "font" -> ChoiceDialog("Font", listOf(Triple("default", "Default (serif replies)", null), Triple("system", "System", Ic.Phone)), prefs.fontStyle, { prefs.fontStyle = it }) { dialog = null }
-        "size" -> ChoiceDialog("Text size", listOf(Triple("small", "Small", null), Triple("medium", "Medium", null), Triple("large", "Large", null)), prefs.textSize, { prefs.textSize = it }) { dialog = null }
+        "size" -> ChoiceDialog("Text size", TEXT_SIZES, prefs.textSize, { prefs.textSize = it }) { dialog = null }
         "scale" -> ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
         "code" -> ChoiceDialog("Code font", listOf(Triple("mono", "Monospace", null), Triple("system", "System", null)), prefs.codeFont, { prefs.codeFont = it }) { dialog = null }
         "codeSize" -> ChoiceDialog("Code text size", CODE_SIZES.map { Triple(it.first, it.second, null) }, prefs.codeSize, { prefs.codeSize = it }) { dialog = null }
@@ -500,8 +544,9 @@ private fun VoicePickerDialog(onDismiss: () -> Unit) {
 internal fun ColorModeCards() {
     val c = Oc.c
     val prefs = Graph.prefs
+    // the row's own background: in a group the gaps between rows are the line color, and this row is not a band apart
     androidx.compose.foundation.layout.Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
     ) {
         listOf("light" to "Light", "dark" to "Dark", "system" to "System").forEach { (k, l) ->
@@ -539,3 +584,9 @@ internal fun ColorModeCards() {
         }
     }
 }
+
+/** The app's text size, the chat included: three steps were too few to read from arm's length or fit more in. */
+private val TEXT_SIZES = listOf(
+    Triple("smaller", "Smaller", null), Triple("small", "Small", null), Triple("medium", "Medium", null),
+    Triple("large", "Large", null), Triple("larger", "Larger", null), Triple("largest", "Largest", null),
+)

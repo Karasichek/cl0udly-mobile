@@ -80,6 +80,7 @@ object Greetings {
     fun pick(name: String, code: Boolean): String {
         val pool = if (code) any + codeOnly + codeOnly else any
         val (a, b) = pool.random()
+        // translated before the name goes in, so the dictionary finds the line with {name} in it
         val who = name.ifBlank { app.ocmobile.data.I18n.t("friend") }
         return app.ocmobile.data.I18n.t(a).replace("{name}", who) + "\n" + app.ocmobile.data.I18n.t(b).replace("{name}", who)
     }

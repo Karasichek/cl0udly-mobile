@@ -8,6 +8,7 @@ sealed interface Route {
     data object NewCode : Route
     data object Memory : Route
     data object Edition : Route
+    data object Winter : Route
     data object Login : Route
     data class ConsoleLogin(val method: String) : Route
     data class Connect(val providerId: String) : Route
@@ -123,7 +124,15 @@ object NavMemory {
 
     fun save(stack: List<Route>) {
         // an anonymous chat isn't remembered: it's deleted as soon as you leave it
-        val parts = stack.mapNotNull { r -> if (r is Route.Chat) ("Chat:" + r.id).takeUnless { app.ocmobile.Graph.chats.isIncognito(r.id) } else r.toString().takeIf { it in objects } }
+        val parts = stack.mapNotNull { r ->
+            when (r) {
+                is Route.Chat -> ("Chat:" + r.id).takeUnless { app.ocmobile.Graph.chats.isIncognito(r.id) }
+                // sign-in screens too: on some phones (Xiaomi) the app is killed while the browser is open
+                is Route.ConsoleLogin -> "ConsoleLogin:" + r.method
+                is Route.Connect -> "Connect:" + r.providerId
+                else -> r.toString().takeIf { it in objects }
+            }
+        }
         app.ocmobile.Graph.prefs.navStack = System.currentTimeMillis().toString() + "|" + parts.joinToString(",")
     }
 
@@ -131,7 +140,14 @@ object NavMemory {
         val raw = app.ocmobile.Graph.prefs.navStack
         val at = raw.substringBefore('|').toLongOrNull() ?: return null
         if (System.currentTimeMillis() - at > TTL) return null
-        raw.substringAfter('|').split(',').filter { it.isNotBlank() }.map { k -> if (k.startsWith("Chat:")) Route.Chat(k.removePrefix("Chat:")) else objects[k] ?: return null }
+        raw.substringAfter('|').split(',').filter { it.isNotBlank() }.map { k ->
+            when {
+                k.startsWith("Chat:") -> Route.Chat(k.removePrefix("Chat:"))
+                k.startsWith("ConsoleLogin:") -> Route.ConsoleLogin(k.removePrefix("ConsoleLogin:"))
+                k.startsWith("Connect:") -> Route.Connect(k.removePrefix("Connect:"))
+                else -> objects[k] ?: return null
+            }
+        }
             .takeIf { it.isNotEmpty() }
     }.getOrNull()
 

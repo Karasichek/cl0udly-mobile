@@ -45,6 +45,14 @@ class Prefs(ctx: Context) {
     var drawerSections by str("drawer_sections", "scheduled,devices,projects,artifacts,memory,mascot,settings")
     var drawerRecent by str("drawer_recent", "12")
     var drawerByDay by bool("drawer_by_day", true)
+    var replyCards by bool("reply_cards", true)
+    var winterIcons by bool("winter_icons", true)        // the winter set of icons
+    var winterBarSnow by bool("winter_bar_snow", true)   // snow lying on the input
+    var winterFrost by bool("winter_frost", true)        // frost round the input while the agent works
+    var winterSnowfall by bool("winter_snowfall", true)  // snow falling on the home screen
+    var winterCountdown by bool("winter_countdown", true) // the New Year countdown, then a day of fireworks
+    var winterFlake by bool("winter_flake", true)        // the turning snowflake by the chosen model
+    var winter by bool("winter", true)                  // snow, frost and the New Year countdown, 1 Dec to 15 Jan           // a reply split into cards at its headings, like in Claude
     var drawerPinned by bool("drawer_pinned", true)
     var drawerChatIcons by bool("drawer_chat_icons", true)
     var drawerHelpers by bool("drawer_helpers", true)
@@ -70,8 +78,17 @@ class Prefs(ctx: Context) {
     fun group() = listGroup.ifBlank { if (drawerByDay) "day" else "none" }
 
     // Appearance
+    /** Providers hidden from the model menus (comma-separated); they stay connected and in Settings. */
+    var hiddenProviders by str("hidden_providers", "")
+    fun providerHidden(id: String) = id.isNotBlank() && id in hiddenProviders.split(',')
+    fun hideProvider(id: String, hide: Boolean) {
+        val l = hiddenProviders.split(',').filter { it.isNotBlank() && it != id }
+        hiddenProviders = (if (hide) l + id else l).joinToString(",")
+    }
     var recentModels by str("recent_models", "")      // provider/model, comma-separated, most recent first
     var edition by str("edition", "cloud")           // claude | terminal | desktop
+    /** cl0udly's design: "new" (paper and ink, flat) or "classic" (night sky and pixel clouds). */
+    var cloudStyle by str("cloud_style", "new")
     var colorMode by str("color_mode", "system")      // system | light | dark
     /** Dark theme on pure black, for OLED screens. */
     var amoled by bool("amoled", false)
@@ -130,6 +147,7 @@ class Prefs(ctx: Context) {
     var mascotPersona by bool("mascot_persona", true)       // the agent introduces itself as the cl0udly cloud
     var petCount by str("pet_count", "0")             // how many times the mascot was petted
     var lastMorning by str("last_morning", "")         // the day the mascot already did its morning stretch
+    var pongLevel by str("pong_level", "normal")       // easy, normal, hard: how quick the mascot is at ping-pong
     var pongBest by str("pong_best", "0")              // best ping-pong rally with the mascot
     var navStack by str("nav_stack", "")               // time|screens: bring the user back where they were
     var teamMode by str("team_mode", "off")             // off | manual | auto
@@ -141,6 +159,7 @@ class Prefs(ctx: Context) {
     var brainStyle by bool("brain_style", true)         // brief replies, every step checked (cl0udly-brain plugin)
     var brainPrune by str("brain_prune", "8000")       // tool output cut to head and tail above this many characters; 0 keeps it
     var updateAuto by bool("update_auto", true)          // check GitHub releases on launch
+    var autoResume by bool("auto_resume", false)          // a task cut off by a stopped server continues by itself
     var phoneTools by bool("phone_tools", true)          // "phone" MCP: the agent can act on this phone
     var phoneToken by str("phone_token", "")
     /** Separate token for preview URLs: a page that sees it must not be able to call /mcp. */
@@ -182,6 +201,7 @@ class Prefs(ctx: Context) {
     var githubLogin by str("github_login", "")           // GitHub sign-in inside the environment (gh holds the token)
     var githubName by str("github_name", "")
     var githubAvatar by str("github_avatar", "")
+    var designOffered by bool("design_offered", false)   // the update card offered the new design once
     var seenVersion by str("seen_version", "")         // the version whose "what's new" was shown
     var onboarded by bool("onboarded", false)          // first launch done
     var scheduledJson by str("scheduled", "[]")

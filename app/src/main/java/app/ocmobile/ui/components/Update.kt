@@ -58,7 +58,13 @@ object UpdateUi { val open = mutableStateOf(false) }
 fun UpdateHost() {
     val st by Updater.state.collectAsState()
     var dismissed by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { Updater.autoCheck() }
+    // not only on launch: the app lives in the background for days, so coming back to it checks too
+    val resumeOwner = LocalLifecycleOwner.current
+    DisposableEffect(resumeOwner) {
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) Updater.autoCheck() }
+        resumeOwner.lifecycle.addObserver(o)
+        onDispose { resumeOwner.lifecycle.removeObserver(o) }
+    }
     val r = when (val s = st) {
         is State.Available -> s.r
         is State.Downloading -> s.r
@@ -93,14 +99,16 @@ fun UpdateHost() {
                 when (st) {
                     is State.Checking, is State.Idle -> "Checking for updates…"
                     is State.UpToDate -> "You're up to date"
-                    is State.Failed -> "Update didn't go through"
+                    is State.Failed -> if (r == null) "Couldn't check for updates" else "Update didn't go through"
                     else -> "Update available"
                 },
                 size = 22.sp, weight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(6.dp))
             Txt(
-                if (r != null) "v${Updater.current}  →  ${r.name.removePrefix("v").let { "v$it" }}" else "v${Updater.current} is the newest version on GitHub.",
+                if (r != null) "v${Updater.current}  →  ${r.name.removePrefix("v").let { "v$it" }}"
+                else if (st is State.Failed) "You have v${Updater.current}. GitHub didn't answer, so it's not known yet if there is a newer one."
+                else "v${Updater.current} is the newest version on GitHub.",
                 size = 15.sp, color = c.textDim,
             )
             if (r != null && r.notes.isNotBlank() && st !is State.Failed) {
@@ -109,7 +117,15 @@ fun UpdateHost() {
                     Txt(r.notes.replace("**", "").replace(Regex("(?m)^- "), "•  ").trim(), size = 14.sp, lineHeight = 20.sp)
                 }
             }
-            (st as? State.Failed)?.let { Spacer(Modifier.height(12.dp)); Txt(it.message, size = 14.sp, color = c.danger, lineHeight = 20.sp) }
+            // the cause as a quiet line with a mark, not red text
+            (st as? State.Failed)?.let {
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surfaceHigh).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(c.warn))
+                    Spacer(Modifier.width(12.dp))
+                    Txt(it.message, size = 14.sp, color = c.textDim, lineHeight = 20.sp)
+                }
+            }
             if (BuildConfig.DEBUG && r != null) {
                 Spacer(Modifier.height(10.dp))
                 Txt("This is a test build: the release app installs next to it.", size = 13.sp, color = c.textDim)
@@ -172,30 +188,35 @@ private fun WhatsNewHost() {
     if (!p.onboarded || p.seenVersion == now) return
     val lines = WhatsNew.notes[now]
     if (lines.isNullOrEmpty()) { LaunchedEffect(now) { p.seenVersion = now }; return }
-    val c = Oc.c
-    MagnetSheet(onDismiss = { p.seenVersion = now }, half = false, color = c.surface, corner = 28.dp, handle = false) {
-        Column(Modifier.padding(24.dp)) {
-            Txt("Updated to v$now", size = 22.sp, weight = FontWeight.SemiBold)
-            Spacer(Modifier.height(4.dp))
-            Txt("What's new", size = 15.sp, color = c.textDim)
-            Spacer(Modifier.height(16.dp))
-            lines.forEach { l ->
-                Row(Modifier.padding(vertical = 6.dp)) {
-                    Box(Modifier.padding(top = 8.dp).size(6.dp).clip(CircleShape).background(c.accent))
-                    Spacer(Modifier.width(12.dp))
-                    Txt(l, size = 15.sp, lineHeight = 21.sp)
-                }
-            }
-            Spacer(Modifier.height(20.dp))
-            val close = LocalSheetClose.current
-            Pill("Nice", { close { p.seenVersion = now } }, Modifier.fillMaxWidth())
-        }
-    }
+    // someone who had the old cl0udly keeps it until they say "Try it" on the card
+    val offer = p.seenVersion.isNotEmpty() && !p.designOffered && now.startsWith("0.0.3")
+    LaunchedEffect(offer) { if (offer && p.edition == "cloud") p.cloudStyle = "classic" }
+    UpdateCard(now, lines, offer) { p.designOffered = true; p.seenVersion = now }
 }
 
 /** What each version brought, said simply. The newest goes on top; add a line per feature when it lands. */
 object WhatsNew {
     val notes: Map<String, List<String>> = mapOf(
+        "0.0.3 beta-2" to listOf(
+            "Pages and pictures in Artifacts run right away, the code and more are in ⋮",
+            "Providers show their own icons: Claude, OpenAI, Gemini, Ollama and others",
+            "Much more of the app in Portuguese and Russian, notifications too",
+            "Updates are found sooner: the app checks when you come back to it",
+            "A task cut off by a stopped server can continue by itself (Server settings)",
+        ),
+        "0.0.3 beta-1" to listOf(
+            "A new look in the almost style: paper colors, bigger menus and settings, calm animations",
+            "Charts and pictures right in a reply: ask for a graph or a drawing",
+            "Long replies split into cards at each heading, toggle it in the chat's menu",
+            "The agent's question pops up like in Claude, with a mic for your own answer",
+            "A smoother input: sizes like in Claude, the keyboard always comes up",
+            "Brazilian Portuguese",
+            "Files the agent wrote show up in Artifacts even without git",
+        ),
+        "0.0.2 beta-5" to listOf(
+            "Signing in to OpenCode no longer drops you back to the start on Xiaomi and other phones",
+            "A long model name no longer shrinks the send button",
+        ),
         "0.0.2 rc-2" to listOf(
             "Merged the upstream beta-4: Go limits from opencode.ai, smooth sending, room for the reply, space used, Alternative Claude",
             "Expressive motion: springs instead of fixed durations, the send circle morphs into a stop square",

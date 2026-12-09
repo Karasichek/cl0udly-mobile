@@ -51,7 +51,7 @@ import java.util.Date
 import java.util.Locale
 
 /** Looks that have their own empty screen instead of the OpenCode label. */
-val lookHomes = setOf("hairline", "notebook", "messenger", "cards", "chatgpt", "claude")
+val lookHomes = setOf("chatgpt", "claude")
 
 private class Idea(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val sub: String, val prompt: String)
 
@@ -71,10 +71,6 @@ private fun ideas(code: Boolean) = if (code) listOf(
 @Composable
 fun LookHome(id: String, code: Boolean, onPick: (String) -> Unit) {
     when (id) {
-        "hairline" -> HairlineHome(code, onPick)
-        "notebook" -> NotebookHome(code, onPick)
-        "messenger" -> MessengerHome(code, onPick)
-        "cards" -> CardsHome(code, onPick)
         "chatgpt" -> ChatGptHome(code, onPick)
         "claude" -> ClaudeHome(code)
     }

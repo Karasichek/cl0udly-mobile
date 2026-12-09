@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -120,7 +121,7 @@ fun Heading(text: String, modifier: Modifier = Modifier, size: TextUnit = 26.sp,
 @Composable
 fun Ico(v: ImageVector, modifier: Modifier = Modifier, tint: Color = Oc.c.text, size: Dp = 24.dp, contentDescription: String? = null) {
     androidx.compose.foundation.Image(
-        imageVector = v, contentDescription = contentDescription, modifier = modifier.size(size),
+        imageVector = if (Winter.icons) app.ocmobile.ui.theme.IcWinter.of(v) else v, contentDescription = contentDescription, modifier = modifier.size(size),
         colorFilter = ColorFilter.tint(tint),
     )
 }
@@ -171,14 +172,10 @@ fun TopBar(
     serif: Boolean = false,
 ) {
     if (Oc.look.id == "claude") return ClaudeTopBar(title, left, right)
-    // cl0udly: the bar sits on a dark strip of sky with a pixel edge
     Box(Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 8.dp)) {
         Box(Modifier.align(Alignment.CenterStart)) { androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) { left?.invoke() } }
         if (title != null) when (Oc.look.id) {
-            // Hairline: mono uppercase title; Messenger: title on the left, like in Telegram
-            "hairline" -> Txt(app.ocmobile.data.I18n.t(title).uppercase(), Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 13.sp, family = Oc.label, maxLines = 1)
-            "kimi", "cloud" -> Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 64.dp), size = 20.sp, weight = FontWeight.Bold, spacing = (-0.2).sp, maxLines = 1)
-            "messenger" -> Txt(title, Modifier.align(Alignment.CenterStart).padding(start = if (left != null) 60.dp else 12.dp, end = 56.dp), size = 20.sp, weight = FontWeight.SemiBold, maxLines = 1)
+            "kimi", "cloud" -> Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 64.dp), size = 20.sp, weight = FontWeight.SemiBold, maxLines = 1)
             else -> if (serif) Heading(title, Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 22.sp)
                 else Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 20.sp, weight = FontWeight.SemiBold, spacing = (-0.2).sp, maxLines = 1)
         }
@@ -263,11 +260,15 @@ fun OcSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     val x by animateDpAsState(if (checked) 22.dp else 2.dp, OcMotion.fast(), label = "thumb")
     // TalkBack reads it as a switch with its state
     val toggle = Modifier.toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
-    if (Oc.look.id == "hairline") {
-        // Hairline: a rectangular switch made of lines
-        Box(Modifier.width(48.dp).height(26.dp).border(1.dp, if (checked) c.accent else c.border, RoundedCornerShape(3.dp)).then(toggle)) {
-            Box(Modifier.offset(x * 0.86f + 1.dp, 3.dp).size(20.dp).clip(RoundedCornerShape(2.dp)).background(if (checked) c.accent else c.textDim))
-        }
+    if (Oc.almost) {
+        // cl0udly: an ink track with a paper knob when on, an outlined empty track when off
+        val fill by animateColorAsState(if (checked) c.text else Color.Transparent, tween(140), label = "fill")
+        val knob by animateColorAsState(if (checked) c.bg else c.textDim, tween(140), label = "knob")
+        val kx by animateDpAsState(if (checked) 24.dp else 4.dp, tween(140, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "kx")
+        Box(
+            Modifier.minimumInteractiveComponentSize().width(54.dp).height(32.dp).clip(CircleShape).background(fill)
+                .border(1.dp, if (checked) c.text else c.border, CircleShape).then(toggle),
+        ) { Box(Modifier.offset(kx, 5.dp).size(22.dp).clip(CircleShape).background(knob)) }
         return
     }
     Box(
@@ -281,71 +282,23 @@ fun OcSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     val c = Oc.c
     val m = modifier.padding(start = 20.dp, top = 22.dp, bottom = 10.dp)
-    when (Oc.look.id) {
-        "hairline" -> Txt(app.ocmobile.data.I18n.t(text).uppercase(), m, size = 11.sp, color = c.textDim, family = Oc.label)
-        "notebook" -> Text(app.ocmobile.data.I18n.t(text), m.padding(start = 8.dp), fontSize = 16.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
-        "messenger" -> Txt(text, m, size = 15.sp, color = c.link, weight = FontWeight.SemiBold)
-        "cards" -> Txt(text, m, size = 13.sp, color = c.textDim, weight = FontWeight.SemiBold)
-        else -> Txt(text, m, size = 13.sp, color = c.textDim, weight = FontWeight.SemiBold, spacing = 0.2.sp)
-    }
+    if (Oc.almost) Txt(text, modifier.padding(start = 24.dp, top = 28.dp, bottom = 10.dp), size = 15.sp, color = c.textDim, weight = FontWeight.Medium)
+    else Txt(text, m, size = 15.sp, color = c.textDim)
 }
 
-/** Colored squares under settings icons in Messenger, like in Telegram. */
-private val tgColors = listOf(0xFFF2564E, 0xFFF49B34, 0xFF45B649, 0xFF3D8BF2, 0xFF9B6BEB, 0xFF3DB4E6, 0xFFEF5DA8, 0xFF5C6BC0)
-private fun tgColor(key: String) = Color(tgColors[(key.hashCode() and 0x7fffffff) % tgColors.size])
-
-private class SegmentState { var index = 0; var count = 1 }
-private val LocalSegment = androidx.compose.runtime.compositionLocalOf { SegmentState() }
-
-/** Material 3 Expressive segmented list: the ends round, the middle stays square, with a hairline gap. */
-@Composable
-private fun segmentShapes(index: Int, count: Int) = androidx.compose.material3.ListItemDefaults.segmentedShapes(
-    index = index, count = count,
-    defaultShapes = androidx.compose.material3.ListItemShapes(
-        shape = RoundedCornerShape(4.dp),
-        selectedShape = RoundedCornerShape(16.dp),
-        pressedShape = RoundedCornerShape(16.dp),
-        focusedShape = RoundedCornerShape(16.dp),
-        hoveredShape = RoundedCornerShape(16.dp),
-        draggedShape = RoundedCornerShape(16.dp),
-    ),
-)
-
-/** A group of settings rows: M3 segmented items in cl0udly, the old tiles in the other looks. */
+/** A group of rows in one "tile": a 2 dp gap between rows, rounded edges. */
 @Composable
 fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = Oc.c
-    if (Oc.look.id == "cloud") {
-        val seg = remember { SegmentState() }
-        val pass = remember { androidx.compose.runtime.mutableIntStateOf(0) }
-        Column(
-            modifier.padding(horizontal = 16.dp).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(androidx.compose.material3.ListItemDefaults.SegmentedGap),
-        ) {
-            androidx.compose.runtime.CompositionLocalProvider(LocalSegment provides seg) {
-                androidx.compose.runtime.key(pass.intValue) {
-                    seg.index = 0
-                    content()
-                    seg.count = seg.index.coerceAtLeast(1)
-                }
-            }
-        }
-        androidx.compose.runtime.SideEffect { if (pass.intValue == 0 && seg.count > 1) pass.intValue = 1 }
-        return
-    }
     // gaps between rows are painted with the group background: that gives 1px lines without separate dividers
-    val m = when (Oc.look.id) {
-        "hairline" -> modifier.padding(horizontal = 16.dp).fillMaxWidth().border(1.dp, c.border).background(c.border)
-        "notebook" -> modifier.padding(horizontal = 24.dp).fillMaxWidth().background(c.border).padding(vertical = 1.dp)
-        "messenger" -> modifier.fillMaxWidth().background(c.border)
-        "cards" -> modifier.padding(horizontal = 16.dp).fillMaxWidth()
-        "chatgpt" -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(18.dp)).background(c.border)
-        // cl0udly: every row is its own card with a gap, so the flat edges inside a group get rounded too
-        "cloud" -> modifier.padding(horizontal = 16.dp).fillMaxWidth()
+    val m = when {
+        // cl0udly: a paper sheet with a 1px edge, rows split by 1px lines
+        Oc.almost -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.border).border(1.dp, c.border, RoundedCornerShape(20.dp))
+        Oc.look.id == "chatgpt" -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(18.dp)).background(c.border)
         // the gaps between rows show the page colour, not the pictures drawn behind the page
         else -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(24.dp)).background(c.bg)
     }
-    val gap = when (Oc.look.id) { "hairline", "notebook", "messenger", "chatgpt" -> 1.dp; "cards", "cloud" -> 8.dp; else -> 2.dp }
+    val gap = if (Oc.almost || Oc.look.id == "chatgpt") 1.dp else 2.dp
     Column(m, verticalArrangement = Arrangement.spacedBy(gap), content = content)
 }
 
@@ -364,75 +317,21 @@ fun SettingsRow(
 ) {
     val c = Oc.c
     val look = Oc.look.id
-    if (look == "cloud") {
-        val seg = LocalSegment.current
-        val index = seg.index
-        val count = seg.count.coerceAtLeast(index + 1)
-        seg.index = index + 1
-        val shapes = segmentShapes(index, count)
-        val colors = androidx.compose.material3.ListItemDefaults.segmentedColors(
-            containerColor = c.surface, contentColor = titleColor,
-            leadingContentColor = c.textDim, trailingContentColor = c.textDim, supportingContentColor = c.textDim,
-            disabledContainerColor = c.surface, disabledContentColor = c.textDim,
-            selectedContainerColor = c.surfaceHigh, selectedContentColor = titleColor,
-            draggedContainerColor = c.surfaceHigh, draggedContentColor = titleColor,
-        )
-        val pad = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 10.dp)
-        val lead: @Composable (() -> Unit)? = when {
-            leading != null -> leading
-            icon != null -> { { Ico(icon, tint = titleColor, size = 20.dp) } }
-            else -> null
-        }
-        val trail: @Composable (() -> Unit)? = when {
-            trailing != null && chevron -> { {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    trailing(); Spacer(Modifier.width(8.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 20.dp)
-                }
-            } }
-            trailing != null -> trailing
-            chevron -> { { Ico(Ic.ChevronRight, tint = c.textDim, size = 20.dp) } }
-            else -> null
-        }
-        val support: @Composable (() -> Unit)? = subtitle?.let { { Txt(it, size = 14.sp, color = c.textDim) } }
-        val body: @Composable () -> Unit = { Txt(title, size = 17.sp, color = titleColor) }
-        if (onClick != null) androidx.compose.material3.SegmentedListItem(
-            onClick = onClick, modifier = modifier, shapes = shapes, colors = colors, contentPadding = pad,
-            leadingContent = lead, trailingContent = trail, supportingContent = support, content = body,
-        ) else androidx.compose.material3.SegmentedListItem(
-            modifier = modifier, shapes = shapes, colors = colors, contentPadding = pad,
-            leadingContent = lead, trailingContent = trail, supportingContent = support, content = body,
-        )
-        return
-    }
-    val bg = when (look) {
-        "hairline", "notebook" -> modifier.fillMaxWidth().background(c.bg)
-        "cards" -> modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp))
-        "cloud" -> modifier.fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface)
-        else -> modifier.fillMaxWidth().background(c.surface)
-    }
-    val pad = when (look) {
-        "hairline" -> Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
-        "notebook" -> Modifier.padding(horizontal = 4.dp, vertical = 14.dp)
-        "messenger" -> Modifier.padding(horizontal = 16.dp, vertical = 11.dp)
-        else -> Modifier.padding(horizontal = 20.dp, vertical = 15.dp)
-    }
+    val almost = Oc.almost
+    val bg = modifier.fillMaxWidth().background(c.surface)
+    val pad = if (almost) Modifier.heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 12.dp) else Modifier.padding(horizontal = 20.dp, vertical = 15.dp)
     Row(
         // the title, subtitle and a switch are read as one item
-        bg.then(if (onClick != null) Modifier.tap(scale = 1f, onClick = onClick) else Modifier).semantics(mergeDescendants = true) {}.then(pad),
+        bg.then(if (onClick != null) Modifier.tap(scale = if (almost) 0.985f else 1f, onClick = onClick) else Modifier).semantics(mergeDescendants = true) {}.then(pad),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) { leading(); Spacer(Modifier.width(16.dp)) }
         else if (icon != null) when {
-            look == "messenger" && titleColor == c.text -> {
-                Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(tgColor(title)), contentAlignment = Alignment.Center) { Ico(icon, tint = Color.White, size = 19.dp) }
-                Spacer(Modifier.width(18.dp))
+            // cl0udly: the icon in a ring with a 1px line, a big flat target like the side menu
+            almost -> {
+                Box(Modifier.size(42.dp).clip(CircleShape).border(1.dp, c.border, CircleShape), contentAlignment = Alignment.Center) { Ico(icon, tint = titleColor, size = 21.dp) }
+                Spacer(Modifier.width(16.dp))
             }
-            look == "cards" -> {
-                Box(Modifier.size(36.dp).clip(Oc.round(11.dp)).background(c.progressTrack), contentAlignment = Alignment.Center) { Ico(icon, tint = c.accent, size = 19.dp) }
-                Spacer(Modifier.width(14.dp))
-            }
-            look == "hairline" -> { Ico(icon, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(16.dp)) }
-            look == "notebook" -> { Ico(icon, tint = c.accent, size = 20.dp); Spacer(Modifier.width(16.dp)) }
             circleIcon || look.kimiLike -> {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(icon, tint = titleColor, size = 21.dp) }
                 Spacer(Modifier.width(16.dp))
@@ -440,30 +339,12 @@ fun SettingsRow(
             else -> { Ico(icon, tint = titleColor, size = if (look == "chatgpt") 22.dp else 26.dp); Spacer(Modifier.width(18.dp)) }
         }
         Column(Modifier.weight(1f)) {
-            when (look) {
-                "hairline" -> {
-                    Txt(title, size = 15.sp, color = titleColor)
-                    if (subtitle != null) Txt(app.ocmobile.data.I18n.t(subtitle).uppercase(), size = 10.sp, color = c.textDim, family = Oc.label, modifier = Modifier.padding(top = 3.dp), maxLines = 1)
-                }
-                "notebook" -> {
-                    Txt(title, size = 17.sp, color = titleColor, family = Oc.reply)
-                    if (subtitle != null) Text(app.ocmobile.data.I18n.t(subtitle), Modifier.padding(top = 1.dp), fontSize = 14.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
-                }
-                "messenger" -> {
-                    Txt(title, size = 16.sp, color = titleColor)
-                    if (subtitle != null) Txt(subtitle, size = 13.sp, color = c.link, modifier = Modifier.padding(top = 1.dp), maxLines = 1)
-                }
-                else -> {
-                    Txt(title, size = 17.sp, color = titleColor)
-                    if (subtitle != null) Txt(subtitle, size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 2.dp))
-                }
-            }
+            Txt(title, size = 17.sp, color = titleColor, weight = if (almost) FontWeight.Medium else null)
+            if (subtitle != null) Txt(subtitle, size = if (almost) 14.5.sp else 14.sp, color = c.textDim, modifier = Modifier.padding(top = 3.dp))
         }
         if (trailing != null) { Spacer(Modifier.width(12.dp)); trailing() }
-        if (chevron || (onClick != null && trailing == null && look == "hairline")) {
-            if (look == "hairline") Txt("→", size = 14.sp, color = c.textDim, family = Oc.label)
-            else Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp)
-        }
+        // in cl0udly every row that opens something says so with a chevron
+        if (chevron || (almost && onClick != null && trailing == null)) Ico(Ic.ChevronRight, tint = c.textDim, size = if (almost) 20.dp else 22.dp)
     }
 }
 
@@ -543,7 +424,11 @@ fun OcTextField(
             textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = if (mono) FontFamily.Monospace else Oc.body),
             cursorBrush = SolidColor(c.text),
             visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-            keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else keyboardType),
+            // text people write (a bug report, a note) starts with a capital, like any message; names and keys don't
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (password) KeyboardType.Password else keyboardType,
+                capitalization = if (!singleLine && !mono && !password && keyboardType == KeyboardType.Text) androidx.compose.ui.text.input.KeyboardCapitalization.Sentences else androidx.compose.ui.text.input.KeyboardCapitalization.None,
+            ),
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -656,6 +541,13 @@ fun Skeleton(modifier: Modifier = Modifier, lines: Int = 3, height: Dp = 16.dp) 
 @Composable
 fun Monogram(id: String, name: String, size: Dp = 36.dp) {
     val c = Oc.c
+    // a known provider shows its own mark, in the text color on a quiet circle
+    ProviderIcons.of(id)?.let { mark ->
+        Box(Modifier.size(size).clip(CircleShape).background(c.text.copy(alpha = 0.07f)), contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.Image(mark, name, Modifier.size(size * 0.56f), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(c.text))
+        }
+        return
+    }
     val inks = listOf(c.accent, c.link, c.ok, c.warn, c.danger, c.textDim)
     val ink = inks[(id.hashCode() and 0x7fffffff) % inks.size]
     Box(Modifier.size(size).clip(CircleShape).background(ink.copy(alpha = if (c.isDark) 0.22f else 0.16f)), contentAlignment = Alignment.Center) {
@@ -674,3 +566,12 @@ fun EmptyState(icon: ImageVector, title: String, text: String, modifier: Modifie
         Txt(text, size = 17.sp, color = Oc.c.textDim.copy(alpha = .85f), align = TextAlign.Center)
     }
 }
+
+/**
+ * A scroll position that outlives the screen: going into a sub-screen and back (the screen leaves the
+ * composition) brings you to the same place, not to the top. Kept for the app's lifetime, per [key].
+ */
+private val keptScroll = HashMap<String, androidx.compose.foundation.ScrollState>()
+
+@Composable
+fun rememberKeptScroll(key: String): androidx.compose.foundation.ScrollState = keptScroll.getOrPut(key) { androidx.compose.foundation.ScrollState(0) }

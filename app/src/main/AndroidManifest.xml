@@ -17,6 +17,10 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- taking a photo for an attachment or the take_photo tool (the QR scanner also needs it) -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- the newest photos in the "+" sheet, read straight from the media store (RecentPhotos) -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
@@ -40,7 +44,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|smallestScreenSize|screenLayout|locale|layoutDirection"
             android:windowSoftInputMode="adjustResize">
             <!-- "Share" from any app: text, links, images and files become a task -->
             <!-- QR code for connecting to a computer: cl0udly://connect?n=…&u=…&p=… -->
@@ -313,6 +317,33 @@
             android:exported="true"
             android:icon="@mipmap/ic_cloud_light"
             android:roundIcon="@mipmap/ic_cloud_light"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconCloudLightWinter"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_cloud_light_winter"
+            android:roundIcon="@mipmap/ic_cloud_light_winter"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconCloudDark"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_cloud_dark"
+            android:roundIcon="@mipmap/ic_cloud_dark"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>

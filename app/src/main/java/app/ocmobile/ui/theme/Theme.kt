@@ -103,7 +103,7 @@ val TerminalDark = OcColors(
 
 val TerminalLight = OcColors(
     isDark = false,
-    bg = Color(0xFFFFFFFF), surface = Color(0xFFF3F3F3), surfaceHigh = Color(0xFFE8E8E8),
+    bg = Color(0xFFFFFFFF), surface = Color(0xFFF3F3F3), surfaceHigh = Color(0xFFF8F8F8),
     text = Color(0xFF1A1A1A), textDim = Color(0xFF8A8A8A), border = Color(0xFFC8C8C8),
     accent = Color(0xFFD68C27), link = Color(0xFF3B7DD8), toggleOn = Color(0xFF3B7DD8),
     progressTrack = Color(0xFFDCE8F8), progressFill = Color(0xFF3B7DD8),
@@ -154,15 +154,15 @@ object Oc {
 
     /** The current look (palettes, fonts, message style). */
     val look: Look @Composable @ReadOnlyComposable get() = Looks.of(Graph.prefs.edition)
+    /** cl0udly in the new design (paper and ink); false in cl0udly classic and in the other looks. */
+    val almost: Boolean @Composable @ReadOnlyComposable get() = Graph.prefs.edition == "cloud" && Graph.prefs.cloudStyle != "classic"
     /** The Claude frame: every look except Terminal and Desktop. */
     val claudeLike: Boolean @Composable @ReadOnlyComposable get() = Looks.of(Graph.prefs.edition).frame == "claude"
 
     val heading: FontFamily
         @Composable @ReadOnlyComposable get() = cyrillic(when (Graph.prefs.edition) {
             "terminal" -> FontFamily.Monospace
-            "desktop", "chatgpt", "kimi", "cloud", "cards", "messenger" -> GoogleSansFlex
-            "hairline" -> UnboundedFamily
-            "notebook" -> SerifDisplay
+            "desktop", "chatgpt", "kimi", "cloud" -> InterFamily
             else -> if (Graph.prefs.fontStyle == "default") SerifDisplay else FontFamily.Default
         })
     val body: FontFamily
@@ -172,7 +172,7 @@ object Oc {
             "messenger" -> FontFamily.Default
             else -> if (Graph.prefs.fontStyle == "default" || Graph.prefs.edition != "claude") GoogleSansFlex else FontFamily.Default
         })
-    /** Reply font: the one picked in settings, else serif in Claude and Notebook. */
+    /** Reply font: the one picked in settings, else serif in Claude. */
     val reply: FontFamily
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.replyFont) {
             "sans" -> cyrillic(GoogleSansFlex)
@@ -188,11 +188,11 @@ object Oc {
             "notebook" -> SerifFamily
             else -> body
         })
-    /** Small labels: mono in Hairline. */
+    /** Small labels. */
     val label: FontFamily
-        @Composable @ReadOnlyComposable get() = if (Graph.prefs.edition == "hairline") JetBrainsMono else body
+        @Composable @ReadOnlyComposable get() = body
     val mono: FontFamily
-        @Composable @ReadOnlyComposable get() = if (Graph.prefs.edition == "terminal" || Graph.prefs.codeFont == "mono") (if (Graph.prefs.edition == "hairline") JetBrainsMono else FontFamily.Monospace) else Oc.body
+        @Composable @ReadOnlyComposable get() = if (Graph.prefs.edition == "terminal" || Graph.prefs.codeFont == "mono") FontFamily.Monospace else Oc.body
 
     /** M3 Expressive corner scale: 4 / 8 / 12 / 16 / 28; anything rounder is a pill. */
     fun snapRadius(dp: Float): Dp = when {
@@ -216,7 +216,7 @@ object Oc {
         }
     }
 
-    /** Pills and round buttons: rectangles in terminal, rounded rectangles in desktop and hairline. */
+    /** Pills and round buttons: rectangles in terminal, rounded rectangles in desktop. */
     val pill: Shape
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
             "terminal" -> RoundedCornerShape(0.dp)
@@ -224,7 +224,6 @@ object Oc {
             else -> Looks.of(Graph.prefs.edition).pill?.let { RoundedCornerShape(it.dp) } ?: CircleShape
         }
 }
-
 
 /** The accents offered in settings: (#RRGGBB, name); "" is the look's own. */
 val ACCENTS = listOf("" to "Default", "#4A7DFB" to "Blue", "#8B7CF6" to "Violet", "#3FB98B" to "Green", "#E0A33A" to "Amber", "#E46AA0" to "Pink", "#D97757" to "Coral")
@@ -258,7 +257,7 @@ fun OcTheme(content: @Composable () -> Unit) {
     val look = Looks.of(Graph.prefs.edition)
     val colors = (if (dark) look.dark else look.light).tuned(Graph.prefs.amoled, Graph.prefs.accentColor)
     // Claude's fonts are noticeably smaller than my originals: a base factor of 0.88 taken from phone screenshots.
-    val scale = when (Graph.prefs.textSize) { "small" -> 0.8f; "large" -> 1f; else -> 0.88f }
+    val scale = when (Graph.prefs.textSize) { "smaller" -> 0.72f; "small" -> 0.8f; "large" -> 1f; "larger" -> 1.12f; "largest" -> 1.25f; else -> 0.88f }
     val ui = (Graph.prefs.uiScale.toFloatOrNull() ?: 100f) / 100f
     val d = LocalDensity.current
     val scheme = if (dark) darkColorScheme(

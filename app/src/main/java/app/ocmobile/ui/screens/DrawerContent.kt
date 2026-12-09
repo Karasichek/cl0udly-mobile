@@ -52,7 +52,8 @@ import coil3.compose.AsyncImage
 import java.io.File
 
 @Composable
-fun DrawerContent(nav: Nav, close: () -> Unit) {
+fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
+    if (Oc.almost) return AlmostDrawer(nav, shown, close)
     val c = Oc.c
     val sessions = Graph.chats.chatsOnly(Graph.chats.sessions.collectAsState().value)
     val statuses by Graph.chats.statuses.collectAsState()
@@ -76,21 +77,8 @@ fun DrawerContent(nav: Nav, close: () -> Unit) {
                 // the same sections in every look: a look changes how the app looks, never what it can do
                 // the sections, in the order and with the ones picked in Settings → Side menu
                 val navs = DrawerSections.shown().filter { it.key != "settings" || !Oc.look.id.kimiLike }.map { Triple(it.label, it.icon, it.route) }
-                if (Oc.look.id == "cards") {
-                    // Cards: sections as 2×2 tiles
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        navs.chunked(2).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                row.forEach { (l, ic, r) ->
-                                    Column(Modifier.weight(1f).clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).tap(scale = 0.97f) { go(r) }.padding(14.dp)) {
-                                        Ico(ic, tint = c.accent, size = 20.dp); Spacer(Modifier.height(10.dp)); Txt(l, size = 15.sp)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else Column(Modifier.padding(top = 8.dp)) { navs.forEach { (l, ic, r) -> NavItem(l, ic) { go(r) } } }
-                if (Oc.look.id != "cards" && navs.isNotEmpty()) Box(Modifier.padding(horizontal = 20.dp, vertical = 14.dp).fillMaxWidth().height(1.dp).background(c.border))
+                Column(Modifier.padding(top = 8.dp)) { navs.forEach { (l, ic, r) -> NavItem(l, ic) { go(r) } } }
+                if (navs.isNotEmpty()) Box(Modifier.padding(horizontal = 20.dp, vertical = 14.dp).fillMaxWidth().height(1.dp).background(c.border))
             }
             if (pinned.isNotEmpty()) {
                 item { Txt("Pinned", Modifier.padding(start = 24.dp, top = 6.dp, bottom = 6.dp), size = if (cloudLook) 13.sp else 16.sp, color = c.textDim) }
@@ -165,26 +153,6 @@ fun Avatar(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
 private fun DrawerHeader(go: (Route) -> Unit) {
     val c = Oc.c
     when (Oc.look.id) {
-        // Telegram: a colored panel with avatar and name
-        "messenger" -> Column(Modifier.fillMaxWidth().background(c.surface).padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 14.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Avatar(64.dp) { go(Route.Profile) }
-                Spacer(Modifier.weight(1f))
-                IconBtn(Ic.Search, { go(Route.Recents) })
-            }
-            Spacer(Modifier.height(14.dp))
-            Txt(Graph.prefs.userName.ifBlank { "OpenCode" }, size = 17.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            Txt("OpenCode on this phone", size = 14.sp, color = c.textDim)
-        }
-        // Hairline: mono label, wide heading and a line
-        "hairline" -> Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Txt("TEXFI / OPENCODE", Modifier.weight(1f), size = 11.sp, color = c.textDim, family = Oc.label)
-                IconBtn(Ic.Search, { go(Route.Recents) }, iconSize = 20.dp)
-            }
-            Heading("Open", size = 30.sp)
-            Box(Modifier.padding(top = 2.dp)) { Heading("Code.", size = 30.sp, color = c.accent) }
-        }
         // ChatGPT: a search bar at the top
         "chatgpt" -> Row(
             Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp).fillMaxWidth().height(44.dp).clip(CircleShape).background(c.surfaceHigh)
@@ -201,17 +169,6 @@ private fun DrawerHeader(go: (Route) -> Unit) {
             if (Oc.look.id == "cloud") app.ocmobile.ui.components.KimiCircleBtn(Ic.Sliders, { go(Route.Settings) }, size = 48.dp)
             else app.ocmobile.ui.components.KimiCircleBtn(Ic.Edit, { go(Route.Home) }, size = 48.dp)
         }
-        // Notebook: heading and date in italics
-        "notebook" -> Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Heading("Notebook", Modifier.weight(1f), size = 30.sp)
-                IconBtn(Ic.Search, { go(Route.Recents) })
-            }
-            androidx.compose.material3.Text(
-                java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale.ENGLISH).format(java.util.Date()),
-                fontFamily = Oc.reply, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, fontSize = 15.sp, color = c.textDim,
-            )
-        }
         // Alternative Claude: just the name in serif; search and settings live at the bottom
         "claude" -> Heading("Alternative Claude", Modifier.padding(start = 24.dp, end = 16.dp, top = 18.dp, bottom = 10.dp), size = 26.sp)
         else -> Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -224,11 +181,8 @@ private fun DrawerHeader(go: (Route) -> Unit) {
 @Composable
 private fun NavItem(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     val c = Oc.c
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = if (Graph.prefs.drawerCompact) 10.dp else if (Oc.look.id == "messenger") 13.dp else 15.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = if (Graph.prefs.drawerCompact) 10.dp else 15.dp), verticalAlignment = Alignment.CenterVertically) {
         when (Oc.look.id) {
-            "hairline" -> { Ico(icon, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(18.dp)); Txt(app.ocmobile.data.I18n.t(label).uppercase(), Modifier.weight(1f), size = 13.sp, family = Oc.label); Txt("→", size = 13.sp, color = c.textDim, family = Oc.label) }
-            "messenger" -> { Ico(icon, tint = c.textDim, size = 24.dp); Spacer(Modifier.width(28.dp)); Txt(label, size = 16.sp) }
-            "notebook" -> { Ico(icon, tint = c.accent, size = 22.dp); Spacer(Modifier.width(18.dp)); Txt(label, size = 18.sp, family = Oc.reply) }
             "kimi", "cloud" -> { Ico(icon, tint = c.text, size = 23.dp); Spacer(Modifier.width(20.dp)); Txt(label, size = 18.sp) }
             else -> { Ico(icon, tint = c.textDim, size = 26.dp); Spacer(Modifier.width(20.dp)); Txt(label, size = 18.sp, color = c.textDim) }
         }
@@ -247,14 +201,7 @@ private fun SessionRow(s: Session, status: String?, nav: Nav, close: () -> Unit)
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SessionActionsMenu(s, actions) { actions = false }
-        if (Oc.look.id == "messenger") {
-            // like a chat list: a circle with the first letter
-            val hue = listOf(0xFFE17076, 0xFFFAA774, 0xFF7BC862, 0xFF6EC9CB, 0xFF65AADD, 0xFFA695E7, 0xFFEE7AAE)[(s.id.hashCode() and 0x7fffffff) % 7]
-            Box(Modifier.size(44.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(hue)), contentAlignment = Alignment.Center) {
-                Txt(s.displayTitle.take(1).uppercase(), size = 18.sp, color = androidx.compose.ui.graphics.Color.White, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            }
-            Spacer(Modifier.width(14.dp))
-        } else if (Oc.look.id == "cloud" && Graph.prefs.drawerChatIcons) {
+        if (Oc.look.id == "cloud" && Graph.prefs.drawerChatIcons) {
             // cl0udly: icon by chat type
             Ico(
                 when (app.ocmobile.data.ChatKind.of(s)) {
@@ -268,14 +215,14 @@ private fun SessionRow(s: Session, status: String?, nav: Nav, close: () -> Unit)
             )
             Spacer(Modifier.width(16.dp))
         } else if (!Oc.look.id.kimiLike) {
-            Ico(if (s.directory == app.ocmobile.data.CHAT_DIR) Ic.Chat else if (s.directory.isBlank()) Ic.Terminal else Ic.Code, tint = c.textDim, size = if (Oc.look.id == "hairline") 18.dp else 22.dp)
+            Ico(if (s.directory == app.ocmobile.data.CHAT_DIR) Ic.Chat else if (s.directory.isBlank()) Ic.Terminal else Ic.Code, tint = c.textDim, size = 22.dp)
             Spacer(Modifier.width(18.dp))
         }
         // a new chat gets its name a moment after the first reply: it fades in instead of jumping
         androidx.compose.animation.AnimatedContent(s.displayTitle, Modifier.weight(1f), label = "title", transitionSpec = {
             (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(220)) { it / 3 }) togetherWith
                 androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))
-        }) { t -> Txt(t, size = if (Oc.look.id == "hairline") 15.sp else if (Oc.look.id == "messenger") 16.sp else 18.sp, maxLines = 1, family = if (Oc.look.id == "notebook") Oc.reply else null) }
+        }) { t -> Txt(t, size = 18.sp, maxLines = 1) }
         // how many helpers worked in this chat
         val all = Graph.chats.allSessions.collectAsState().value
         val helpers = androidx.compose.runtime.remember(all, s.id) { all.values.count { it.parentID == s.id } }

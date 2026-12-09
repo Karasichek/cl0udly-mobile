@@ -1,5 +1,6 @@
 package app.ocmobile.ui.components
 
+import androidx.compose.foundation.layout.ime
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -125,7 +126,12 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
             }
         }
     }
-    Popup(popupPositionProvider = place, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+    // with the keyboard up the menu must not take focus: a focusable popup closes the keyboard, the + under the
+    // finger drops away and the menu is left hanging where it was. Then Back is caught here instead.
+    val ime = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val keepKeyboard = remember { ime }
+    if (keepKeyboard) androidx.activity.compose.BackHandler { onDismiss() }
+    Popup(popupPositionProvider = place, onDismissRequest = onDismiss, properties = PopupProperties(focusable = !keepKeyboard, dismissOnClickOutside = true)) {
         AnimatedVisibility(
             shown,
             enter = fadeIn(tween(110)) + scaleIn(tween(130), initialScale = 0.92f, transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, if (above) 1f else 0f)),
@@ -212,7 +218,10 @@ fun FloatSheet(
             val top = wanted.coerceIn(margin, (h - margin - cardH).coerceAtLeast(margin))
             // moves smoothly when the card grows (a sub-page) instead of jumping
             val shownTop by androidx.compose.animation.core.animateFloatAsState(top, if (cardH > 0f && open.value >= 1f) tween(140) else tween(0), label = "top")
-            val shape = RoundedCornerShape(28.dp)
+            // new design: a flat sheet like the almost dropdown, radius 16, it only fades and moves 4dp, no scaling
+            val almost = app.ocmobile.ui.theme.Oc.almost
+            val shift = with(dens) { 4.dp.toPx() }
+            val shape = RoundedCornerShape(if (almost) 16.dp else 26.dp)
             Column(
                 Modifier.offset { IntOffset(0, shownTop.toInt()) }
                     .padding(horizontal = 12.dp).fillMaxWidth()
@@ -220,11 +229,11 @@ fun FloatSheet(
                     .onSizeChanged { cardH = it.height.toFloat() }
                     .graphicsLayer {
                         alpha = open.value
-                        val s = 0.94f + 0.06f * open.value
-                        scaleX = s; scaleY = s
+                        if (almost) translationY = (1f - open.value) * shift * (if (below) -1f else 1f)
+                        else { val s = 0.94f + 0.06f * open.value; scaleX = s; scaleY = s }
                         transformOrigin = TransformOrigin((fx / w).coerceIn(0f, 1f), if (below) 0f else 1f)
                     }
-                    .clip(shape).background(c.surface.copy(alpha = 0.96f)).border(1.dp, c.border, shape)
+                    .clip(shape).background(if (almost) c.surface else c.surface.copy(alpha = 0.96f)).border(1.dp, c.border, shape)
                     .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(140)),
             ) {

@@ -120,6 +120,7 @@ object PhoneBridge {
             cur.optJSONObject("headers")?.optString("Authorization") == "Bearer $token"
         FreeModels.routeThroughFix()
         runCatching { FreeModels.retirePollinations() }
+        runCatching { CustomProviders.markThinking() }
         // the agent learns the integration format before anyone asks it for a bot
         Integrations.installSkill()
         if (same || (cur == null && !on)) return
@@ -351,7 +352,7 @@ object PhoneBridge {
 
     fun notify(title: String, text: String, id: Int) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        if (nm.getNotificationChannel("phone") == null) nm.createNotificationChannel(NotificationChannel("phone", app.ocmobile.data.I18n.t("From OpenCode"), NotificationManager.IMPORTANCE_HIGH))
+        if (nm.getNotificationChannel("phone") == null) nm.createNotificationChannel(NotificationChannel("phone", I18n.t("From OpenCode"), NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, app.ocmobile.MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         nm.notify(id, Notification.Builder(ctx, "phone").setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text)).setContentIntent(open).setAutoCancel(true).build())

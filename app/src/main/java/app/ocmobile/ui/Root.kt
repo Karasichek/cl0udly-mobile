@@ -56,6 +56,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.ocmobile.ui.theme.Ic
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalView
@@ -133,6 +136,50 @@ fun OcRoot() {
         app.ocmobile.ui.components.IntroHost()
         ToastHost()
         UndoHost()
+        ReplyBanner()
+    }
+}
+
+/**
+ * A chat answered while you were on another screen: a banner drops in from the top with the chat's name and
+ * the start of the reply, like a message notification. A tap opens the chat; it goes by itself after a few seconds.
+ */
+@Composable
+private fun ReplyBanner() {
+    val c = Oc.c
+    var shown by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        Graph.chats.replied.collect { id -> shown = id; delay(4500); if (shown == id) shown = null }
+    }
+    var last by remember { mutableStateOf<String?>(null) }
+    if (shown != null) last = shown
+    Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 8.dp), contentAlignment = Alignment.TopCenter) {
+        AnimatedVisibility(
+            shown != null,
+            enter = androidx.compose.animation.fadeIn(tween(120)) + androidx.compose.animation.slideInVertically(tween(160)) { -it },
+            exit = androidx.compose.animation.fadeOut(tween(100)) + androidx.compose.animation.slideOutVertically(tween(140)) { -it / 2 },
+        ) {
+            val id = last ?: return@AnimatedVisibility
+            val title = Graph.chats.session(id)?.displayTitle?.ifBlank { null } ?: "Chat"
+            val reply = remember(id) {
+                Graph.chats.chat(id).messages.lastOrNull { !it.info.isUser }?.parts?.filter { it.type == "text" }?.joinToString(" ") { it.text }
+                    ?.replace(Regex("[`*#>_]"), "")?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
+            }
+            Row(
+                Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh).border(1.dp, c.border, Oc.round(20.dp))
+                    .clickable { shown = null; app.ocmobile.ui.NavMemory.nav.openChat(id) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(34.dp).clip(CircleShape).background(c.text.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+                    if (Oc.look.id == "cloud") app.ocmobile.ui.components.MiniCloudIcon(20.dp) else Ico(Ic.Chat, size = 18.dp)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Txt(title, size = 15.sp, weight = androidx.compose.ui.text.font.FontWeight.Medium, maxLines = 1, raw = true)
+                    Txt(reply.ifBlank { "The task is done" }, size = 14.sp, color = c.textDim, maxLines = 2, lineHeight = 19.sp, raw = reply.isNotBlank())
+                }
+            }
+        }
     }
 }
 
@@ -211,7 +258,7 @@ private fun Shell(rt: RuntimeState) {
         gesturesEnabled = drawer.isOpen || (drawerSwipe(nav.current) && !app.ocmobile.ui.components.MascotGrab.held),
         drawerContent = {
             ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(DRAWER_WIDTH)) {
-                DrawerContent(nav) { scope.launch { drawer.close() } }
+                DrawerContent(nav, shown = drawer.targetValue == DrawerValue.Open) { scope.launch { drawer.close() } }
             }
         },
     ) {
@@ -232,8 +279,12 @@ private fun Shell(rt: RuntimeState) {
           // step aside while the keyboard is up
           val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
           val tabsShown = app.ocmobile.ui.components.Tabs.showOn(nav.current) && !imeUp && !drawer.isOpen
+          // on home and in a chat the tabs float over the screen like the input, the chat running on under both;
+          // elsewhere they stand under the screen, so the end of a list never hides behind them
+          val floatTabs = tabsShown && (nav.current == Route.Home || nav.current is Route.Chat)
           androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
-          Box(Modifier.weight(1f).then(if (tabsShown) Modifier.consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.navigationBars) else Modifier)) {
+          Box(Modifier.weight(1f).then(if (tabsShown && !floatTabs) Modifier.consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.navigationBars) else Modifier)) {
+          androidx.compose.runtime.CompositionLocalProvider(app.ocmobile.ui.components.LocalFloatBar provides if (floatTabs) app.ocmobile.ui.components.FLOAT_TABS else 0.dp) {
               // back by swiping from the left edge (targetSdk 28 has no system predictive back). Only on screens
               // with a back arrow: on home and in chats a swipe from the edge opens the drawer.
               val back = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -247,6 +298,8 @@ private fun Shell(rt: RuntimeState) {
                           .drawWithContent { drawContent(); drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.22f * (1f - k))) },
                   ) { ScreenFrame { RouteContent(prev, nav, open) } }
               }
+              val almost = app.ocmobile.ui.theme.Oc.almost
+              val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
               AnimatedContent(
                   modifier = Modifier.graphicsLayer { translationX = back.value },
                   targetState = nav.current,
@@ -260,6 +313,9 @@ private fun Shell(rt: RuntimeState) {
                               (slideOutHorizontally(tween(210)) { -it / 4 } + fadeOut(tween(160, delayMillis = 50)))
                           nav.direction < 0 -> (slideInHorizontally(tween(200, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) { -it / 4 } + fadeIn(tween(150))) togetherWith
                               (slideOutHorizontally(tween(200)) { it / 5 } + fadeOut(tween(110)))
+                          // the new cl0udly design: from the side menu the screen just rises 12dp as it shows, nothing scales
+                          almost -> (fadeIn(tween(150)) + androidx.compose.animation.slideInVertically(tween(150, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) { rise }) togetherWith
+                              fadeOut(tween(100))
                           // from the side menu (chat → settings and back): the new screen rises a little out of
                           // the old one as it fades in, the old one fades and grows slightly away
                           else -> (fadeIn(tween(160)) + androidx.compose.animation.scaleIn(tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing), initialScale = 0.95f) +
@@ -277,7 +333,7 @@ private fun Shell(rt: RuntimeState) {
                           else -> 0f
                       }
                   }
-                  Box(Modifier.fillMaxSize().drawWithContent { drawContent(); if (dim > 0f) drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = dim)) }) {
+                  Box(Modifier.fillMaxSize().drawWithContent { drawContent(); if (dim > 0f) drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (almost) dim * 0.4f else dim)) }) {
                       ScreenFrame { RouteContent(r, nav, open) }
                   }
               }
@@ -307,8 +363,14 @@ private fun Shell(rt: RuntimeState) {
               val cur = nav.current
               if (cur == Route.Home || cur == Route.NewCode || cur == Route.Code || cur is Route.Chat) ServerBanner(rt)
           }
+              androidx.compose.animation.AnimatedVisibility(
+                  floatTabs, Modifier.align(Alignment.BottomCenter),
+                  enter = fadeIn(tween(120)) + androidx.compose.animation.slideInVertically(tween(140)) { it / 3 },
+                  exit = fadeOut(tween(90)) + androidx.compose.animation.slideOutVertically(tween(120)) { it / 3 },
+              ) { app.ocmobile.ui.components.TabBar(nav, floating = true) }
+          }
           androidx.compose.animation.AnimatedVisibility(
-              tabsShown,
+              tabsShown && !floatTabs,
               enter = androidx.compose.animation.expandVertically(tween(140)) + fadeIn(tween(120)),
               exit = androidx.compose.animation.shrinkVertically(tween(120)) + fadeOut(tween(90)),
           ) { app.ocmobile.ui.components.TabBar(nav) }
@@ -338,6 +400,7 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.NewCode -> HomeScreen(nav, open, code = true)
         Route.Memory -> MemoryScreen(nav)
         Route.Edition -> EditionScreen(nav)
+        Route.Winter -> app.ocmobile.ui.screens.WinterScreen(nav)
         is Route.Chat -> ChatScreen(r.id, nav, open)
         Route.Login -> LoginScreen(nav)
         is Route.ConsoleLogin -> ConsoleLoginScreen(r.method, nav)
@@ -459,13 +522,13 @@ private fun UndoHost() {
             var last by remember { mutableStateOf(u) }
             if (u != null) last = u
             Row(
-                Modifier.padding(horizontal = 24.dp).clip(Oc.round(20.dp)).background(c.text).padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                Modifier.padding(horizontal = 24.dp).clip(Oc.round(20.dp)).background(c.surfaceHigh).border(1.dp, c.border, Oc.round(20.dp)).padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Txt(last?.text.orEmpty(), size = 15.sp, color = c.bg)
+                Txt(last?.text.orEmpty(), size = 15.sp, color = c.text)
                 Spacer(Modifier.width(14.dp))
                 Box(Modifier.clip(Oc.round(14.dp)).clickable { last?.undo?.invoke(); Graph.chats.undo.value = null }.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                    Txt("Undo", size = 15.sp, color = c.bg, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    Txt("Undo", size = 15.sp, color = c.link, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
             }
         }
@@ -481,8 +544,8 @@ private fun ToastHost() {
     }
     Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 120.dp), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(msg != null) {
-            Box(Modifier.padding(horizontal = 24.dp).clip(Oc.round(20.dp)).background(c.text).padding(horizontal = 18.dp, vertical = 12.dp)) {
-                Txt(msg.orEmpty(), size = 15.sp, color = c.bg, maxLines = 4)
+            Box(Modifier.padding(horizontal = 24.dp).clip(Oc.round(20.dp)).background(c.surfaceHigh).border(1.dp, c.border, Oc.round(20.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
+                Txt(msg.orEmpty(), size = 15.sp, color = c.text, maxLines = 4)
             }
         }
     }
