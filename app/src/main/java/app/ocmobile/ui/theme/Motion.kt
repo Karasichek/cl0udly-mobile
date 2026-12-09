@@ -57,3 +57,20 @@ fun rememberResumed(): Boolean {
     val st by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     return st.isAtLeast(Lifecycle.State.RESUMED)
 }
+
+/**
+ * One set of durations and one curve for every move in the app (the PC app has the same numbers):
+ * movement starts at once and slows down to a stop, with no overshoot. With animations turned off in
+ * the system, Compose scales these to zero by itself.
+ */
+object Mo {
+    /** A press, a hover, a switch knob, something leaving. */
+    const val TAP = 100
+    /** Something small appears, changes or goes: a check, a chip, a menu, a line of text. */
+    const val SMALL = 140
+    /** A block opens or closes: a sheet, a dialog, the details of a row. */
+    const val MEDIUM = 200
+    /** A screen or a tab takes the place of another. */
+    const val SCREEN = 240
+    val Out = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
+}

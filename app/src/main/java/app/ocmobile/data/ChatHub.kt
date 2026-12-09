@@ -309,9 +309,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 if (foreground) {
                     Sounds.play(Sounds.S.Error)
                     // a double knock for a failed reply, unlike the single tick of a finished one
-                    if (prefs.haptics) runCatching {
-                        Graph.app.getSystemService(android.os.Vibrator::class.java)?.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_DOUBLE_CLICK))
-                    }
+                    Haptics.error()
                 }
                 app.ocmobile.ui.components.MascotSignals.outcome = app.ocmobile.ui.components.Outcome(ok = false, sessionId = p.str("sessionID"))
             }
@@ -564,10 +562,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             // on another screen of the app: a banner from the top, a tap opens the chat
             if (viewing != id) replied.tryEmit(id)
             Sounds.play(Sounds.S.Done)
-            if (prefs.haptics) runCatching {
-                val v = ctx.getSystemService(android.os.Vibrator::class.java)
-                v?.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_TICK))
-            }
+            Haptics.done()
             return
         }
         Graph.scope.launch {
@@ -609,8 +604,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 if (text.isBlank()) return@launch
                 val next = app.ocmobile.data.Limits.nextFree(avoid = capped)
                 when {
-                    next != null -> { prefs.providerId = next.first; prefs.modelId = next.second; prefs.variant = ""; toasts.tryEmit("$name's free limit is used up — switched to ${next.third}") }
-                    capped != FreeModels.COPILOT_ID && FreeModels.copilotAvailable() && FreeModels.enableCopilot() -> toasts.tryEmit("$name's free limit is used up — switched to GitHub Copilot")
+                    next != null -> { prefs.providerId = next.first; prefs.modelId = next.second; prefs.variant = ""; toasts.tryEmit("$name's free limit is used up, switched to ${next.third}") }
+                    capped != FreeModels.COPILOT_ID && FreeModels.copilotAvailable() && FreeModels.enableCopilot() -> toasts.tryEmit("$name's free limit is used up, switched to GitHub Copilot")
                     else -> return@launch
                 }
                 edit(Graph.app, id, last, text, emptyList())

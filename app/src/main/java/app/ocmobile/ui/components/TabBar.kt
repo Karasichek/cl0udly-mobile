@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -92,7 +94,7 @@ fun TabBar(nav: Nav, floating: Boolean = false) {
     ) {
         Tabs.shown().forEach { t ->
             val on = t.key == active
-            val bg by animateColorAsState(if (on) c.surfaceHigh else Color.Transparent, tween(120), label = "tab")
+            val bg by animateColorAsState(if (on) c.surfaceHigh else Color.Transparent, tween(Mo.SMALL, easing = Mo.Out), label = "tab")
             Box(
                 Modifier.width(64.dp).height(44.dp).clip(Oc.pill).background(bg)
                     .tap(scale = 0.94f) { haptic(); if (!on || nav.current != t.route) nav.root(t.route) },

@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -109,8 +111,8 @@ fun MascotRoom(nav: Nav) {
         AnimatedContent(
             game, Modifier.weight(1f).fillMaxWidth(), label = "game",
             transitionSpec = {
-                if (targetState != null) (fadeIn(tween(140)) + scaleIn(tween(140), initialScale = 0.97f)) togetherWith fadeOut(tween(90))
-                else fadeIn(tween(120)) togetherWith (fadeOut(tween(90)) + androidx.compose.animation.scaleOut(tween(110), targetScale = 0.97f))
+                if (targetState != null) (fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.97f)) togetherWith fadeOut(tween(Mo.TAP, easing = Mo.Out))
+                else fadeIn(tween(Mo.SMALL, easing = Mo.Out)) togetherWith (fadeOut(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.scaleOut(tween(Mo.TAP, easing = Mo.Out), targetScale = 0.97f))
             },
         ) { shown ->
             Box(Modifier.fillMaxSize()) { when (shown) {
@@ -152,7 +154,7 @@ private fun Room(onPlay: (String) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(8.dp))
-        AnimatedContent(line, label = "say", transitionSpec = { (fadeIn(tween(90)) + scaleIn(tween(120), initialScale = 0.9f)) togetherWith fadeOut(tween(60)) }) { t ->
+        AnimatedContent(line, label = "say", transitionSpec = { (fadeIn(tween(Mo.TAP, easing = Mo.Out)) + scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.9f)) togetherWith fadeOut(tween(Mo.TAP, easing = Mo.Out)) }) { t ->
             Box(
                 Modifier.padding(horizontal = 16.dp).widthIn(max = 300.dp).heightIn(min = 44.dp).clip(Oc.round(16.dp)).background(c.surface)
                     .border(1.dp, c.border, Oc.round(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
@@ -169,7 +171,7 @@ private fun Room(onPlay: (String) -> Unit) {
         Spacer(Modifier.height(14.dp))
 
         // the rest, folded away
-        val turn by androidx.compose.animation.core.animateFloatAsState(if (more) 90f else 0f, tween(140), label = "more")
+        val turn by androidx.compose.animation.core.animateFloatAsState(if (more) 90f else 0f, tween(Mo.SMALL, easing = Mo.Out), label = "more")
         Row(
             Modifier.fillMaxWidth().clip(Oc.round(14.dp)).tap(scale = 0.99f) { more = !more }.padding(horizontal = 4.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -177,7 +179,7 @@ private fun Room(onPlay: (String) -> Unit) {
             Txt(if (more) "Show less" else "Show more", size = 15.sp, color = c.textDim, modifier = Modifier.weight(1f))
             Ico(Ic.ChevronRight, Modifier.graphicsLayer { rotationZ = turn }, tint = c.textDim, size = 18.dp)
         }
-        androidx.compose.animation.AnimatedVisibility(more, enter = fadeIn(tween(140)) + androidx.compose.animation.expandVertically(tween(160)), exit = fadeOut(tween(90)) + androidx.compose.animation.shrinkVertically(tween(130))) {
+        androidx.compose.animation.AnimatedVisibility(more, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(tween(Mo.SMALL, easing = Mo.Out))) {
             Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).border(1.dp, c.border, Oc.round(16.dp))) {
                 MoreRow("Talk with cl0udly", "A voice conversation, like a call", { onPlay("talk") }) {
                     Ico(Ic.Waveform, tint = c.text, size = 20.dp)
@@ -385,7 +387,7 @@ private fun Pong() {
                 )
             }
         }
-        AnimatedContent(line, label = "pong-say", modifier = Modifier.align(Alignment.Center).padding(top = 120.dp), transitionSpec = { fadeIn(tween(90)) togetherWith fadeOut(tween(60)) }) { t ->
+        AnimatedContent(line, label = "pong-say", modifier = Modifier.align(Alignment.Center).padding(top = 120.dp), transitionSpec = { fadeIn(tween(Mo.TAP, easing = Mo.Out)) togetherWith fadeOut(tween(Mo.TAP, easing = Mo.Out)) }) { t ->
             Txt(t, size = 15.sp, color = c.textDim)
         }
     }

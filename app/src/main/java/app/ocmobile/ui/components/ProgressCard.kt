@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -55,14 +57,14 @@ fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: 
     // open while the agent works, folded to one line when it stops; a tap decides for good
     var userOpen by rememberSaveable(sessionId) { mutableStateOf<Boolean?>(null) }
     val open = userOpen ?: working
-    AnimatedVisibility(show, enter = fadeIn(tween(140)) + expandVertically(tween(160)), exit = fadeOut(tween(100)) + shrinkVertically(tween(140))) {
+    AnimatedVisibility(show, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(tween(Mo.SMALL, easing = Mo.Out))) {
         val current = steps.firstOrNull { it.status == "in_progress" } ?: steps.firstOrNull { it.status == "pending" }
-        val turn by animateFloatAsState(if (open) 0f else -90f, tween(140), label = "progressChevron")
+        val turn by animateFloatAsState(if (open) 0f else -90f, tween(Mo.SMALL, easing = Mo.Out), label = "progressChevron")
         Column(
             Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().clip(Oc.round(20.dp))
                 // solid: the reply under it must not show through the steps
                 .background(c.bg.copy(alpha = 1f)).background(androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f))
-                .border(1.dp, c.border, Oc.round(20.dp)).animateContentSize(tween(140)),
+                .border(1.dp, c.border, Oc.round(20.dp)).animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
         ) {
             Row(
                 Modifier.fillMaxWidth().tap(scale = 1f) { userOpen = !open }.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = if (open) 6.dp else 12.dp),
@@ -105,7 +107,7 @@ fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: 
 @Composable
 private fun ProgressRing(done: Int, total: Int) {
     val c = Oc.c
-    val part by animateFloatAsState(if (total == 0) 0f else done.toFloat() / total, tween(220), label = "progressRing")
+    val part by animateFloatAsState(if (total == 0) 0f else done.toFloat() / total, tween(Mo.SCREEN, easing = Mo.Out), label = "progressRing")
     Box(Modifier.size(18.dp).drawBehind {
         val sw = 2.dp.toPx(); val inset = sw / 2
         val tl = androidx.compose.ui.geometry.Offset(inset, inset)

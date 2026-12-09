@@ -61,7 +61,7 @@ fun MascotSettings(nav: Nav) {
                 Box(Modifier.fillMaxWidth().height(170.dp), contentAlignment = Alignment.Center) {
                     PixelCloud(Modifier.size(width = 150.dp, height = 102.dp))
                 }
-                Txt("Tap, hold, pet or shake — try it here.", size = 13.sp, color = c.textDim, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
+                Txt("Tap, hold, pet or shake: try it here.", size = 13.sp, color = c.textDim, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
 
                 SettingsGroup {
                     SettingsRow("Show on the home screen", icon = Ic.Cloud, trailing = { OcSwitch(p.mascotOn, toggle { p.mascotOn = it }) })

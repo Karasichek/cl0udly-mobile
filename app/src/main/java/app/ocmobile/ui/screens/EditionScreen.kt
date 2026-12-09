@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -86,7 +88,7 @@ fun EditionScreen(nav: Nav) {
                 ) {
                     listOf("new" to "New", "classic" to "Classic").forEach { (id, label) ->
                         val on = (Graph.prefs.cloudStyle == "classic") == (id == "classic")
-                        val bg by androidx.compose.animation.animateColorAsState(if (on) c.text else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.animation.core.tween(140), label = "style")
+                        val bg by androidx.compose.animation.animateColorAsState(if (on) c.text else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "style")
                         Box(
                             Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(50)).background(bg).clickable { Graph.prefs.cloudStyle = id },
                             contentAlignment = Alignment.Center,
@@ -129,7 +131,7 @@ internal fun LookPreview(l: Look) {
                 Spacer(Modifier.height(6.dp))
                 val msg = "make it blue"
                 when (l.user) {
-                    "plain" -> Txt("You — $msg", size = 10.sp, color = p.textDim, family = font)
+                    "plain" -> Txt("You: $msg", size = 10.sp, color = p.textDim, family = font)
                     "line" -> Box(Modifier.align(Alignment.End).border(1.dp, p.border, r(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(msg, size = 10.sp, color = p.text, family = font) }
                     "card" -> Box(Modifier.align(Alignment.End).clip(r(10.dp)).background(p.surface).border(1.dp, p.border, r(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(msg, size = 10.sp, color = p.text, family = font) }
                     else -> if (l.id == "terminal") Row(Modifier.fillMaxWidth().height(22.dp).background(p.surface)) {
@@ -137,7 +139,7 @@ internal fun LookPreview(l: Look) {
                     } else Box(Modifier.align(Alignment.End).clip(r(12.dp)).background(p.userBubble).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(msg, size = 10.sp, color = p.text, family = font) }
                 }
                 Spacer(Modifier.height(5.dp))
-                val ans = "Done — the button is blue."
+                val ans = "Done, the button is blue."
                 when (l.reply) {
                     "bubble" -> Box(Modifier.clip(r(12.dp)).background(p.surface).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(ans, size = 10.sp, color = p.text, family = font) }
                     "card" -> Box(Modifier.fillMaxWidth().clip(r(10.dp)).background(p.surface).border(1.dp, p.border, r(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(ans, size = 10.sp, color = p.text, family = font) }

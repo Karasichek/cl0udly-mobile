@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -162,7 +164,7 @@ fun ChartBlock(src: String, done: Boolean) {
     val spec = remember(src) { Charts.parse(src) }
     val ok = done && spec.series.isNotEmpty() && spec.x.isNotEmpty()
     RichCard(Ic.Chart, spec.title ?: if (done) null else "Drawing a chart…") {
-        AnimatedContent(ok, label = "chart", transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) }) { ready ->
+        AnimatedContent(ok, label = "chart", transitionSpec = { fadeIn(tween(Mo.MEDIUM, easing = Mo.Out)) togetherWith fadeOut(tween(Mo.SMALL, easing = Mo.Out)) }) { ready ->
             if (!ready) DrawingArea(picture = false)
             else Column {
                 val colors = if (spec.series.size == 1) listOf(c.accent) else SERIES
@@ -262,7 +264,7 @@ fun SvgBlock(src: String, done: Boolean) {
     val ctx = LocalContext.current
     val title = remember(src) { Regex("<title>([^<]{1,80})</title>").find(src)?.groupValues?.get(1)?.trim() }
     RichCard(Ic.Image, title ?: if (done) "Picture" else "Drawing a picture…") {
-        AnimatedContent(done, label = "svg", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }) { ready ->
+        AnimatedContent(done, label = "svg", transitionSpec = { fadeIn(tween(Mo.SCREEN, easing = Mo.Out)) togetherWith fadeOut(tween(Mo.SMALL, easing = Mo.Out)) }) { ready ->
             if (!ready) DrawingArea(picture = true)
             else {
                 val req = remember(src) {

@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.animateContentSize
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -225,8 +227,8 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         // the buttons under a reply slide out smoothly instead of jerking the chat when the reply ends
         AnimatedVisibility(
             info.time.completed != null && info.errorMessage == null && (textAll.isNotBlank() || last),
-            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(140)),
-            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(80)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(120)),
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)),
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)),
         ) { Column {
             val ctx = androidx.compose.ui.platform.LocalContext.current
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -423,7 +425,7 @@ private fun ReasoningBlock(p: Part) {
             Spacer(Modifier.width(4.dp))
             Ico(if (open) Ic.ChevronDown else Ic.ChevronRight, tint = c.textDim, size = 16.dp)
         }
-        AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(80)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(150))) {
+        AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out))) {
             Row(Modifier.padding(top = 6.dp)) {
                 Box(Modifier.width(2.dp).heightIn(min = 20.dp).background(c.border)); Spacer(Modifier.width(12.dp))
                 Txt(p.text.trim(), size = 15.sp, color = c.textDim, lineHeight = 22.sp)
@@ -439,7 +441,7 @@ private fun ReasoningBlock(p: Part) {
 private fun SoftIn(animate: Boolean, content: @Composable () -> Unit) {
     val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
     val a = remember { androidx.compose.animation.core.Animatable(if (animate && motion) 0f else 1f) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { if (a.value < 1f) a.animateTo(1f, androidx.compose.animation.core.tween(160)) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (a.value < 1f) a.animateTo(1f, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) }
     Box(Modifier.graphicsLayer { alpha = a.value }) { content() }
 }
 
@@ -560,10 +562,10 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
         }
         // live terminal: while a command runs its output is visible right away, without expanding
         val live = name == "bash" && (status == "running" || status == "pending") && !open
-        AnimatedVisibility(live, enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(220))) {
+        AnimatedVisibility(live, enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)), exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out))) {
             LiveTerminal(input?.firstStr("command").orEmpty(), state?.obj("metadata")?.str("output").orEmpty())
         }
-        AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(80)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(150))) {
+        AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out))) {
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (name == "todowrite") {
                     input?.arr("todos")?.forEach { t ->
@@ -675,7 +677,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(top = 6.dp)) {
             item.options.forEachIndexed { i, o ->
                 val sel = o.label in picked[page]
-                val box by androidx.compose.animation.animateColorAsState(if (sel) c.text else c.surfaceHigh, androidx.compose.animation.core.tween(120), label = "qBox")
+                val box by androidx.compose.animation.animateColorAsState(if (sel) c.text else c.surfaceHigh, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "qBox")
                 Row(
                     Modifier.fillMaxWidth().clip(Oc.round(12.dp)).tap(scale = 0.985f) {
                         if (item.multiple) { if (sel) picked[page].remove(o.label) else picked[page].add(o.label) }
@@ -696,7 +698,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
             }
         }
         // the answer line lights up while you write in it, the way Claude's does
-        val lineBg by androidx.compose.animation.animateColorAsState(if (writing || dict.active) c.surfaceHigh else c.surface, androidx.compose.animation.core.tween(140), label = "qLine")
+        val lineBg by androidx.compose.animation.animateColorAsState(if (writing || dict.active) c.surfaceHigh else c.surface, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "qLine")
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 10.dp, top = 4.dp).clip(Oc.round(24.dp)).background(lineBg)
                 .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
@@ -721,7 +723,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
             } else Spacer(Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             val ready = typed || (item.multiple && picked[page].isNotEmpty())
-            val fill by androidx.compose.animation.animateColorAsState(if (ready) c.text else c.surface.copy(alpha = 0f), androidx.compose.animation.core.tween(120), label = "qBtn")
+            val fill by androidx.compose.animation.animateColorAsState(if (ready) c.text else c.surface.copy(alpha = 0f), androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "qBtn")
             Box(
                 Modifier.height(52.dp).clip(Oc.pill).background(fill).then(if (ready) Modifier else Modifier.border(1.dp, c.textDim.copy(alpha = 0.5f), Oc.pill))
                     .tap { if (ready) next() else skip() }.padding(horizontal = 22.dp),

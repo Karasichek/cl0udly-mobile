@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -181,8 +183,8 @@ fun FileViewerHost() {
     val motion = rememberMotionEnabled()
     val shown = remember(s) { Animatable(if (motion) 0f else 1f) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(s) { shown.animateTo(1f, tween(150, easing = FastOutSlowInEasing)) }
-    fun close() = scope.launch { if (motion) shown.animateTo(0f, tween(110)); FileView.src = null }
+    LaunchedEffect(s) { shown.animateTo(1f, tween(Mo.SMALL, easing = Mo.Out)) }
+    fun close() = scope.launch { if (motion) shown.animateTo(0f, tween(Mo.TAP, easing = Mo.Out)); FileView.src = null }
     val state by produceState<Result<Loaded>?>(null, s) { value = runCatching { load(ctx, s) } }
     Dialog(onDismissRequest = { close() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val c = Oc.c

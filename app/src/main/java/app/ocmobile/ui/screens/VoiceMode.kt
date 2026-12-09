@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.screenBackdrop
 import android.Manifest
 import android.content.Intent
@@ -207,7 +209,7 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
                     )
                 }
                 Spacer(Modifier.height(28.dp))
-                AnimatedContent(talk, label = "talk", transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(80)) }) { t ->
+                AnimatedContent(talk, label = "talk", transitionSpec = { fadeIn(tween(Mo.SMALL, easing = Mo.Out)) togetherWith fadeOut(tween(Mo.TAP, easing = Mo.Out)) }) { t ->
                     Txt(
                         when (t) {
                             Talk.Idle -> if (session == null) "Let's talk" + Graph.prefs.userName.takeIf { it.isNotBlank() }?.let { ", $it" }.orEmpty() else "Tap to talk"
@@ -260,7 +262,7 @@ private fun VoiceRing(talk: Talk, level: Float, modifier: Modifier) {
     val c = Oc.c
     val t = rememberInfiniteTransition(label = "ring")
     val ph by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "ph")
-    val lv by animateFloatAsState(level, tween(90), label = "lv")
+    val lv by animateFloatAsState(level, tween(Mo.TAP, easing = Mo.Out), label = "lv")
     val accent = if (Oc.edition == "claude" || Oc.edition == "notebook") c.accent else c.link
     Canvas(modifier) {
         val n = 56

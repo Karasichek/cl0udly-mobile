@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.components.bottomBarPadding
 import app.ocmobile.ui.components.tap
 import androidx.compose.animation.core.Animatable
@@ -273,15 +275,19 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     var bottomPad by remember { mutableStateOf(0.dp) }
     Box(Modifier.fillMaxSize().lookBackdrop().imePadding()) {
         Box(Modifier.fillMaxSize()) {
-            if (chat.loading && chat.messages.isEmpty()) {
-                // the shape of a conversation while it loads: a short question on the right, a reply under it
+            val skeleton = chat.loading && chat.messages.isEmpty()
+            // the shape of a conversation while it loads, fading out as the messages fade in
+            androidx.compose.animation.AnimatedVisibility(skeleton, enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)), exit = androidx.compose.animation.fadeOut(tween(Mo.MEDIUM, easing = Mo.Out))) {
+                // a short question on the right, a reply under it
                 Column(Modifier.fillMaxSize().padding(top = topPad).padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
                     Row { Spacer(Modifier.weight(0.4f)); app.ocmobile.ui.components.Skeleton(Modifier.weight(0.6f), lines = 1, height = 40.dp) }
                     app.ocmobile.ui.components.Skeleton(lines = 4)
                     Row { Spacer(Modifier.weight(0.5f)); app.ocmobile.ui.components.Skeleton(Modifier.weight(0.5f), lines = 1, height = 40.dp) }
                     app.ocmobile.ui.components.Skeleton(lines = 3)
                 }
-            } else if (megaLive) {
+            }
+            if (skeleton) Unit
+            else if (megaLive) {
                 app.ocmobile.ui.mega.MegaScene(id, chat, topPad, bottomPad)
             } else {
                 if (megaRun != null) app.ocmobile.ui.mega.MegaBackdrop(id, chat, topPad, bottomPad) { megaBand = it }
@@ -383,7 +389,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     item(key = "tail") {
                         // "Thinking…" fades in and out: without it the chat tail jumped in height
                         // the room is a minimum outside the size animation: it gives way as the reply grows, without lagging behind it
-                        Column(Modifier.fillMaxWidth().heightIn(min = with(dens) { room.toDp() }).animateContentSize(tween(140)).padding(horizontal = 20.dp)) {
+                        Column(Modifier.fillMaxWidth().heightIn(min = with(dens) { room.toDp() }).animateContentSize(tween(Mo.SMALL, easing = Mo.Out)).padding(horizontal = 20.dp)) {
                             chat.loadError?.let { Txt(it, size = 14.sp, color = c.danger) }
                             // right after a reply ends the mascot reacts for a moment, by its eyes
                             val outcome = app.ocmobile.ui.components.MascotSignals.outcome
@@ -423,8 +429,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             } }
             androidx.compose.animation.AnimatedVisibility(
                 !stick && !endSeen, Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = bottomPad + 8.dp),
-                enter = androidx.compose.animation.fadeIn(tween(140)) + androidx.compose.animation.scaleIn(tween(140), initialScale = 0.8f),
-                exit = androidx.compose.animation.fadeOut(tween(140)) + androidx.compose.animation.scaleOut(tween(140), targetScale = 0.8f),
+                enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.8f),
+                exit = androidx.compose.animation.fadeOut(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.scaleOut(tween(Mo.SMALL, easing = Mo.Out), targetScale = 0.8f),
             ) {
                 Box(
                     Modifier.size(48.dp).clip(CircleShape)
@@ -516,7 +522,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Ico(Ic.Edit, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(10.dp))
-                    Txt("Editing message — session rewinds to it", size = 14.sp, color = c.textDim, modifier = Modifier.weight(1f))
+                    Txt("Editing a message: the chat goes back to it", size = 14.sp, color = c.textDim, modifier = Modifier.weight(1f))
                     IconBtn(Ic.Close, { editing = null; state.clear() }, size = 40.dp, iconSize = 18.dp)
                 }
             }
@@ -544,8 +550,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
             if (myQuestion != null || myPerm != null) Box(Modifier.bottomBarPadding().padding(bottom = 8.dp)) {
                 androidx.compose.animation.AnimatedContent(myQuestion?.id ?: myPerm?.id, label = "ask", transitionSpec = {
-                    (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(160)) { it / 4 }) togetherWith
-                        androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90))
+                    (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) { it / 4 }) togetherWith
+                        androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out))
                 }) { _ ->
                     if (myQuestion != null) QuestionPanel(myQuestion, chat.directory)
                     else if (myPerm != null && myPerm.permission == "task") app.ocmobile.ui.components.TaskPermissionPanel(myPerm, chat.directory)
@@ -651,7 +657,7 @@ private fun Appear(animate: Boolean, modifier: Modifier = Modifier, content: @Co
     // with animations off a new message is simply there
     val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
     val p = remember { Animatable(if (animate && motion) 0f else 1f) }
-    LaunchedEffect(Unit) { if (animate && motion) p.animateTo(1f, tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    LaunchedEffect(Unit) { if (animate && motion) p.animateTo(1f, tween(Mo.MEDIUM, easing = Mo.Out)) }
     // a sent message rises a little from the input and settles; alpha runs ahead so it never looks half there
     Box(modifier.graphicsLayer {
         val k = p.value
@@ -687,7 +693,7 @@ private fun DiffSheet(id: String, directory: String?, onDismiss: () -> Unit) {
                     val name = f.str("file") ?: ""
                     when (kept[name]) {
                         "keep" -> Txt("Kept", size = 13.sp, color = c.ok, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
-                        "undone" -> Txt("Undone — the file is back as it was", size = 13.sp, color = c.textDim, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
+                        "undone" -> Txt("Undone, the file is back as it was", size = 13.sp, color = c.textDim, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
                         else -> if (!Graph.devices.isRemote) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             app.ocmobile.ui.components.SmallButton("Keep", { kept[name] = "keep" }, filled = true)
                             app.ocmobile.ui.components.SmallButton("Undo", { confirm = f })
@@ -802,8 +808,8 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
     ) {
         androidx.compose.animation.AnimatedVisibility(
             shown,
-            enter = androidx.compose.animation.fadeIn(tween(110)) +
-                androidx.compose.animation.scaleIn(tween(130), initialScale = 0.92f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
+            enter = androidx.compose.animation.fadeIn(tween(Mo.TAP, easing = Mo.Out)) +
+                androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.92f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
         ) {
             Column(
                 Modifier.padding(end = 4.dp).width(260.dp).clip(shape).background(c.surface.copy(alpha = 0.94f))

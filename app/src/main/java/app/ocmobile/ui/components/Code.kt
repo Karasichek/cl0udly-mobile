@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -170,7 +172,7 @@ fun CopyButton(text: String, modifier: Modifier = Modifier, size: androidx.compo
         contentAlignment = Alignment.Center,
     ) {
         AnimatedContent(done, label = "copy", transitionSpec = {
-            (fadeIn(tween(90)) + scaleIn(tween(140), initialScale = 0.6f)) togetherWith (fadeOut(tween(70)) + scaleOut(tween(90), targetScale = 0.6f))
+            (fadeIn(tween(Mo.TAP, easing = Mo.Out)) + scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.6f)) togetherWith (fadeOut(tween(Mo.TAP, easing = Mo.Out)) + scaleOut(tween(Mo.TAP, easing = Mo.Out), targetScale = 0.6f))
         }) { d -> Ico(if (d) Ic.Check else Ic.Copy, tint = if (d) Oc.c.ok else tint, size = iconSize, contentDescription = if (d) "Copied" else "Copy") }
     }
 }

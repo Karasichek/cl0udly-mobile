@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.screenBackdrop
 import android.Manifest
 import android.content.Intent
@@ -137,7 +139,7 @@ fun Onboarding() {
             }
             Row(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 STEPS.indices.forEach { i ->
-                    val k by animateFloatAsState(if (i <= step) 1f else 0f, tween(260), label = "seg")
+                    val k by animateFloatAsState(if (i <= step) 1f else 0f, tween(Mo.SCREEN, easing = Mo.Out), label = "seg")
                     Box(Modifier.weight(1f).height(3.dp).clip(CircleShape).background(c.border)) {
                         Box(Modifier.fillMaxWidth(k).height(3.dp).clip(CircleShape).background(c.text))
                     }
@@ -152,8 +154,8 @@ fun Onboarding() {
             step, Modifier.weight(1f).fillMaxWidth(), label = "onboarding",
             transitionSpec = {
                 val d = if (forward) 1 else -1
-                (fadeIn(tween(220, delayMillis = 60)) + slideInHorizontally(tween(280)) { it / 6 * d }) togetherWith
-                    (fadeOut(tween(140)) + slideOutHorizontally(tween(240)) { -it / 6 * d })
+                (fadeIn(tween(Mo.SCREEN, 60, Mo.Out)) + slideInHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { it / 6 * d }) togetherWith
+                    (fadeOut(tween(Mo.SMALL, easing = Mo.Out)) + slideOutHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { -it / 6 * d })
             },
         ) { s ->
             when (s) {
@@ -191,7 +193,7 @@ private fun SetupLine(rt: RuntimeState) {
     val c = Oc.c
     val (text, dot, p) = when (rt) {
         is RuntimeState.Installing -> Triple("Setting up OpenCode · ${app.ocmobile.data.I18n.t(rt.step)}" + (rt.progress?.let { " · ${(it * 100).toInt()}%" } ?: ""), c.accent, rt.progress)
-        is RuntimeState.InstallFailed -> Triple("Setup stopped — you can retry on the last step", c.danger, null)
+        is RuntimeState.InstallFailed -> Triple("Setup stopped. You can retry on the last step", c.danger, null)
         is RuntimeState.Running -> Triple("OpenCode is ready", c.ok, 1f)
         is RuntimeState.NotInstalled -> Triple("Preparing…", c.textDim, null)
         else -> Triple("Starting OpenCode…", c.accent, null)
@@ -292,7 +294,7 @@ private fun AccessStep() {
     val notif = NotificationManagerCompat.from(ctx).areNotificationsEnabled()
     val battery = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
     Scroll {
-        StepTitle("Give it a hand", "All optional. Each one makes a feature work — you can change them later in Android settings.")
+        StepTitle("Give it a hand", "All optional. Each one makes a feature work, and you can change them later in Android settings.")
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Access(Ic.Bell, "Notifications", "Answers, progress on the lock screen and Allow / Deny buttons", notif) {
                 ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -345,9 +347,9 @@ private fun AccountStep(rt: RuntimeState, chosen: String?, onPick: (String) -> U
     val c = Oc.c
     val ready = rt is RuntimeState.Running
     Scroll {
-        StepTitle("Connect an account", "Free models work without one. Sign in to unlock more — keys stay on this phone.")
+        StepTitle("Connect an account", "Free models work without one. Sign in to unlock more: keys stay on this phone.")
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            AccountOption("free", chosen, ready, Ic.Sparkle, "Start free", "No account — free models right away", primary = true, onPick = onPick)
+            AccountOption("free", chosen, ready, Ic.Sparkle, "Start free", "No account, free models right away", primary = true, onPick = onPick)
             AccountOption("github", chosen, ready, Ic.GitHub, "Continue with GitHub", "Copilot's free models", onPick = onPick)
             AccountOption("google", chosen, ready, Ic.Globe, "Continue with Google", "Gemini's free tier", onPick = onPick)
             AccountOption("opencode", chosen, ready, Ic.Key, "OpenCode account", "Zen and Go plans", onPick = onPick)
@@ -358,7 +360,7 @@ private fun AccountStep(rt: RuntimeState, chosen: String?, onPick: (String) -> U
                 Txt("Retry setup", size = 16.sp)
             }
         } else if (chosen != null && !ready) {
-            Txt("Almost there — it opens as soon as setup finishes.", Modifier.padding(24.dp), size = 14.sp, color = c.textDim, align = TextAlign.Center)
+            Txt("Almost there. It opens as soon as setup finishes.", Modifier.padding(24.dp), size = 14.sp, color = c.textDim, align = TextAlign.Center)
         }
     }
 }
@@ -389,11 +391,11 @@ private fun AccountOption(id: String, chosen: String?, ready: Boolean, icon: Ima
 private class TourPage(val say: String, val note: String)
 
 private val TOUR_PAGES = listOf(
-    TourPage("Hi! I'm cl0udly.", "A little cloud that lives on your phone. I write code, run it and chat with you — all right here, no computer needed."),
+    TourPage("Hi! I'm cl0udly.", "A little cloud that lives on your phone. I write code, run it and chat with you, all right here, no computer needed."),
     TourPage("Just ask.", "While I work, tap the summary line to see every step: the commands I run, the files I edit, the live terminal."),
-    TourPage("Got a computer?", "Run one command on it and scan the QR code in Remote devices — then I work there too, right from this phone."),
-    TourPage("I don't work alone.", "For big tasks I can call helpers and run them in parallel. And I can remember what matters to you — only if you want."),
-    TourPage("Let's be friends.", "Tap me, hold me, pet me. Waiting for a task? Visit my room — I'm undefeated at ping-pong. Mostly."),
+    TourPage("Got a computer?", "Run one command on it and scan the QR code in Remote devices. Then I work there too, right from this phone."),
+    TourPage("I don't work alone.", "For big tasks I can call helpers and run them in parallel. And I can remember what matters to you, only if you want."),
+    TourPage("Let's be friends.", "Tap me, hold me, pet me. Waiting for a task? Visit my room, I'm undefeated at ping-pong. Mostly."),
 )
 
 @Composable
@@ -474,7 +476,7 @@ private fun SetupStep(icon: String, onIcon: (String) -> Unit) {
     var persona by remember { mutableStateOf(p.mascotPersona) }
     var outfits by remember { mutableStateOf(p.mascotOutfit != "off") }
     Scroll {
-        StepTitle("Make it yours", "All of this lives in Settings too — change it whenever you like.")
+        StepTitle("Make it yours", "All of this lives in Settings too, change it whenever you like.")
         Txt("Theme", Modifier.padding(horizontal = 24.dp), size = 14.sp, color = c.textDim)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.padding(horizontal = 20.dp)) {
@@ -544,7 +546,7 @@ private fun EnterCloud(onDone: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Appear(shown, 0) {
                 Box(Modifier.graphicsLayer { alpha = (2f - zoom.value).coerceIn(0f, 1f) }.clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
-                    Txt("Come on in —\nwelcome to my dev environment!", size = 19.sp, weight = FontWeight.SemiBold, align = TextAlign.Center, lineHeight = 26.sp)
+                    Txt("Come on in,\nwelcome to my dev environment!", size = 19.sp, weight = FontWeight.SemiBold, align = TextAlign.Center, lineHeight = 26.sp)
                 }
             }
             Spacer(Modifier.height(28.dp))

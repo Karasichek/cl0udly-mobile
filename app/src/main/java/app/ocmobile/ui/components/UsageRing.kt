@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.kimiLike
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -210,7 +212,7 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
     val snap by Graph.usage.snapshot.collectAsState()
     var ctx by remember { mutableStateOf<ContextInfo?>(null) }
     val enter = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { enter.animateTo(1f, tween(200, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, tween(Mo.MEDIUM, easing = Mo.Out)) }
     LaunchedEffect(chat?.id, chat?.messages?.size) {
         if (chat == null) return@LaunchedEffect
         val lastA = chat.messages.lastOrNull { !it.info.isUser && it.info.providerName != null }?.info

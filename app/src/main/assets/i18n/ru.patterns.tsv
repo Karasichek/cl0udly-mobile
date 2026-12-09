@@ -66,7 +66,7 @@ Today (.+)	Сегодня $1
 14 days (.+)	За 14 дней $1
 Last 14 days (.+)	За 14 дней $1
 Server answered (\d+)	Сервер ответил $1
-(.+)'s free limit is used up — switched to (.+)	Бесплатный лимит $1 закончился, переключил на $2
+(.+)'s free limit is used up, switched to (.+)	Бесплатный лимит $1 закончился, переключил на $2
 The server answered (\d+): ([\s\S]*)	Сервер ответил $1: $2
 Pollinations no longer works without a key\. Switched to (.+)\.	Pollinations больше не работает без ключа. Переключил на $1.
 Pollinations no longer works without a key\. Pick another model\.	Pollinations больше не работает без ключа. Выбери другую модель.
@@ -118,7 +118,7 @@ Hi, (.+)\.	Привет, $1.
 No skill named /(.*)	Нет навыка /$1
 Team · (\d+) working of (\d+)	Команда · работают $1 из $2
 Team · (\d+) done	Команда · готово: $1
-v(\S+) is the newest version on GitHub\.	v$1 — самая новая версия на GitHub.
+v(\S+) is the newest version on GitHub\.	v$1: самая новая версия на GitHub.
 Downloading… (\d+)%	Скачиваю… $1%
 Downloading… (\d+)%  ·  (\d+) MB	Скачиваю… $1%  ·  $2 МБ
 Plan usage limits · (.+)	Лимиты тарифа · $1
@@ -139,11 +139,11 @@ Can't reach (.+)\. Check that it is on and that opencode serve is running\.	Не
 Last time now ago	Последний раз только что
 Last time (\S+) ago	Последний раз $1 назад
 Sign in with (.+) in your browser	Войди через $1 в браузере
-1\. Sign in on (.+)\.\n2\. Create an API key if you have none\.\n3\. Tap the key's copy button and come back — the app picks it up on its own\.	1. Войди на $1.\n2. Создай API-ключ, если его нет.\n3. Нажми кнопку копирования у ключа и вернись: приложение подхватит его само.
+1\. Sign in on (.+)\.\n2\. Create an API key if you have none\.\n3\. Tap the key's copy button and come back: the app picks it up on its own\.	1. Войди на $1.\n2. Создай API-ключ, если его нет.\n3. Нажми кнопку копирования у ключа и вернись: приложение подхватит его само.
 (.+) added: (\d+) models in the model menu	$1 добавлен: моделей в меню моделей: $2
 Couldn't reach (.+)	Не получилось достучаться до $1
 Use the (.+) icon	Взять иконку «$1»
-You — (.+)	Ты · $1
+You: (.+)	Ты: $1
 (\d+) to push	к отправке: $1
 (\d+) to pull	к загрузке: $1
 Continue with (.+)	Продолжить с $1
@@ -156,7 +156,7 @@ Patch · (\d+) files	Патч · файлов: $1
 Profile (.+) is on	Профиль $1 включён
 Running · OpenCode (\S+)	Работает · OpenCode $1
 ✗ Failed \(exit (-?\d+)\)	✗ Ошибка (код $1)
-(.+) is out — tap to install	Вышла $1, нажми, чтобы установить
+(.+) is out. Tap to install	Вышла $1, нажми, чтобы установить
 Downloading (\d+)%	Скачиваю $1%
 From releases of (.+)	Из релизов $1
 Setting up OpenCode · (.+)	Настраиваю OpenCode · $1

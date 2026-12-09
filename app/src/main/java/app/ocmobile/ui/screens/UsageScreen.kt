@@ -90,7 +90,7 @@ private fun UsageHero(snap: app.ocmobile.data.UsageSnapshot) {
     val c = Oc.c
     val wins = listOf(Triple("5 hours", snap.fiveHour, 1f), Triple("7 days", snap.week, 0.62f), Triple("30 days", snap.month, 0.36f))
     val grow = remember { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(Unit) { grow.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 120f)) }
+    LaunchedEffect(Unit) { grow.animateTo(1f, androidx.compose.animation.core.tween(400, easing = app.ocmobile.ui.theme.Mo.Out)) }
     fun tint(w: UsageWindow, a: Float) = if (w.percent >= 85) c.danger else c.accent.copy(alpha = a)
     Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(28.dp)).background(c.surface).border(1.dp, c.border, Oc.round(28.dp)).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {

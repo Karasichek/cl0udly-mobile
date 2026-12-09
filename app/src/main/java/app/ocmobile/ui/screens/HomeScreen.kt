@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.components.bottomBarPadding
 import app.ocmobile.ui.theme.kimiLike
 import androidx.compose.animation.fadeIn
@@ -127,8 +129,8 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
         Column(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - prog.value * 1.6f; translationY = -prog.value * 40f }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             androidx.compose.animation.AnimatedContent(ghost, label = "home-mode", transitionSpec = { fadeIn() togetherWith fadeOut() }) { g ->
                 androidx.compose.animation.AnimatedVisibility(
-                    shown, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(240)) +
-                        androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(240)) { it / 8 },
+                    shown, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) +
+                        androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) { it / 8 },
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         if (g) {
@@ -147,7 +149,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                         } else {
                             if (Oc.look.id.kimiLike) {
                                 app.ocmobile.ui.components.KimiHero(code, typing = state.text.isNotEmpty()) { nav.push(app.ocmobile.ui.Route.Providers) }
-                                androidx.compose.animation.AnimatedVisibility(state.text.isEmpty(), enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))) {
+                                androidx.compose.animation.AnimatedVisibility(state.text.isEmpty(), enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out))) {
                                     Column { Spacer(Modifier.height(22.dp)); app.ocmobile.ui.components.AskIdeas(code) { state.text = it } }
                                 }
                             } else if (Oc.look.id in lookHomes) {
@@ -189,7 +191,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                         try {
                             val dir = if (code || Graph.devices.isRemote) Graph.prefs.currentDir else CHAT_DIR
                             if (!Graph.devices.isRemote) Graph.paths.host(dir).mkdirs()
-                            val flight = launch { prog.animateTo(1f, androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+                            val flight = launch { prog.animateTo(1f, androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) }
                             if (!app.ocmobile.data.MegaSearch.ready(null)) throw app.ocmobile.data.MegaSearch.Cancelled()
                             val s = Graph.chats.createSession(dir)
                             if (ghost) Graph.chats.markIncognito(s.id)
@@ -260,12 +262,12 @@ private fun ModeLine(code: Boolean) {
 }
 
 private val tips = listOf(
-    "Say \"remember that…\" — OpenCode keeps it on a memory shelf.",
+    "Say \"remember that…\" and OpenCode keeps it on a memory shelf.",
     "Hold a message to copy it, edit it or select text.",
     "Tap the ghost for a chat that leaves no trace.",
     "Scheduled runs a prompt every day at a time you pick.",
     "Switch the model right from the composer.",
-    "Attach screenshots and photos — OpenCode can read them.",
+    "Attach screenshots and photos: OpenCode can read them.",
 )
 
 private val codeTips = listOf(
@@ -288,7 +290,7 @@ private fun TipLine(code: Boolean) {
         Spacer(Modifier.width(10.dp))
         androidx.compose.animation.AnimatedContent(
             i, label = "tip",
-            transitionSpec = { (fadeIn(androidx.compose.animation.core.tween(350)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(350)) { it / 3 }) togetherWith fadeOut(androidx.compose.animation.core.tween(200)) },
+            transitionSpec = { (fadeIn(androidx.compose.animation.core.tween(350)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(350)) { it / 3 }) togetherWith fadeOut(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)) },
         ) { k -> Txt(tips[k], size = 15.sp, color = c.textDim, family = Oc.mono, maxLines = 2, lineHeight = 21.sp) }
     }
 }

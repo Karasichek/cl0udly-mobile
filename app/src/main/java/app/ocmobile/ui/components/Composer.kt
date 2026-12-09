@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.kimiLike
 import android.content.Intent
 import android.net.Uri
@@ -204,7 +206,7 @@ fun ComposerHost(
     val almost = Oc.almost
     val kb = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val fieldFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-    val cloudEdge by animateColorAsState(if (focused) (if (almost) c.text else c.textDim.copy(alpha = 0.6f)) else c.border, tween(120), label = "edge")
+    val cloudEdge by animateColorAsState(if (focused) (if (almost) c.text else c.textDim.copy(alpha = 0.6f)) else c.border, tween(Mo.SMALL, easing = Mo.Out), label = "edge")
 
     Column(modifier) {
     SlashMenu(state, nav)
@@ -214,7 +216,7 @@ fun ComposerHost(
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            .then(if (look == "cloud") Modifier else Modifier.animateContentSize(tween(140)))
+            .then(if (look == "cloud") Modifier else Modifier.animateContentSize(tween(Mo.SMALL, easing = Mo.Out)))
             .clip(if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(30.dp))
             .background(when { compact -> if (look == "claude" || almost) c.surface else c.surfaceHigh; look == "cloud" -> androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f); else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
             .then(
@@ -232,7 +234,7 @@ fun ComposerHost(
     ) {
         // the cl0udly input does not animate its size (typing would lag), so the strip does: on send it folds
         // away instead of snapping, and the chat behind does not jump by its height
-        Box(Modifier.fillMaxWidth().then(if (look == "cloud") Modifier.animateContentSize(tween(140)) else Modifier)) {
+        Box(Modifier.fillMaxWidth().then(if (look == "cloud") Modifier.animateContentSize(tween(Mo.SMALL, easing = Mo.Out)) else Modifier)) {
             if (state.attachments.isNotEmpty()) {
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp),
@@ -278,7 +280,7 @@ fun ComposerHost(
                 },
                 plus = { IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, iconSize = 22.dp, bg = c.text.copy(alpha = 0.08f)) },
                 mic = { HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, c.text.copy(alpha = 0.08f), c.text) },
-                send = { CloudSend(ready, stopping, readyCol, onClick = { haptic(); if (stopping) onStop() else onSend() }) },
+                send = { CloudSend(ready, stopping, readyCol, onClick = { if (stopping) { haptic(); onStop() } else { app.ocmobile.data.Haptics.send(); onSend() } }) },
             )
         } else if (compact && !dict.active) Row(Modifier.fillMaxWidth().padding(if (look.kimiLike) 9.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 44.dp, bg = if (look.kimiLike) c.text.copy(alpha = 0.08f) else if (look == "claude") c.surfaceHigh else androidx.compose.ui.graphics.Color.Transparent)
@@ -298,7 +300,7 @@ fun ComposerHost(
             val bg = when { ready -> readyCol ?: c.text; voice -> sendCol ?: if (look == "claude") c.text else c.border; else -> c.border }
             Box(
                 Modifier.size(44.dp).clip(CircleShape).background(bg)
-                    .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (busy && !state.canSend) onStop() else onSend() },
+                    .tap(enabled = ready || voice) { if (voice) { haptic(); onVoice?.invoke() } else if (busy && !state.canSend) { haptic(); onStop() } else { app.ocmobile.data.Haptics.send(); onSend() } },
                 contentAlignment = Alignment.Center,
             ) {
                 Ico(if (voice) Ic.Waveform else if (busy && !state.canSend) Ic.Stop else Ic.ArrowUp, tint = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else if (voice && look == "claude") c.bg else c.text, size = 20.dp)
@@ -318,7 +320,7 @@ fun ComposerHost(
             )
             }
         }
-        if (dict.active) DictationBar(dict, onCancel = { haptic(); dict.stop() }, onDone = { haptic(); takeDictation() }, onSend = { haptic(); takeDictation(); if (state.canSend) onSend() })
+        if (dict.active) DictationBar(dict, onCancel = { haptic(); dict.stop() }, onDone = { haptic(); takeDictation() }, onSend = { app.ocmobile.data.Haptics.send(); takeDictation(); if (state.canSend) onSend() })
         else Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (Oc.claudeLike) {
                 IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, bg = c.surfaceHigh)
@@ -372,7 +374,7 @@ fun ComposerHost(
             val ready = busy || state.canSend
             // empty and idle: the voice mode button, like in Claude
             val voice = !ready && onVoice != null
-            val sendBg by animateColorAsState(if (voice && sendCol != null) sendCol else if (ready && readyCol != null) readyCol else if (ready || voice) c.text else c.surfaceHigh, tween(90), label = "sendBg")
+            val sendBg by animateColorAsState(if (voice && sendCol != null) sendCol else if (ready && readyCol != null) readyCol else if (ready || voice) c.text else c.surfaceHigh, tween(Mo.TAP, easing = Mo.Out), label = "sendBg")
             // stop breathes slowly while the agent works (not when motion is off)
             val stopping = !voice && busy && !state.canSend
             val pulse = if (stopping && app.ocmobile.ui.theme.rememberMotionEnabled())
@@ -380,12 +382,12 @@ fun ComposerHost(
             else null
             Box(
                 Modifier.size(40.dp).graphicsLayer { alpha = pulse?.value ?: 1f }.clip(Oc.pill).background(sendBg)
-                    .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (busy && !state.canSend) onStop() else onSend() },
+                    .tap(enabled = ready || voice) { if (voice) { haptic(); onVoice?.invoke() } else if (busy && !state.canSend) { haptic(); onStop() } else { app.ocmobile.data.Haptics.send(); onSend() } },
                 contentAlignment = Alignment.Center,
             ) {
                 androidx.compose.animation.AnimatedContent(
                     if (voice) 2 else if (busy && !state.canSend) 1 else 0, label = "sendIcon",
-                    transitionSpec = { (androidx.compose.animation.fadeIn(tween(90)) + androidx.compose.animation.scaleIn(tween(120), 0.6f)) togetherWith androidx.compose.animation.fadeOut(tween(60)) },
+                    transitionSpec = { (androidx.compose.animation.fadeIn(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), 0.6f)) togetherWith androidx.compose.animation.fadeOut(tween(Mo.TAP, easing = Mo.Out)) },
                 ) { k -> Ico(when (k) { 2 -> Ic.Waveform; 1 -> Ic.Stop; else -> Ic.ArrowUp }, tint = if ((voice && sendCol != null) || (ready && readyCol != null)) androidx.compose.ui.graphics.Color.White else if (ready || voice) c.bg else c.textDim, size = 20.dp) }
             }
         }
@@ -462,7 +464,7 @@ private fun AttachmentStrip(list: androidx.compose.runtime.snapshots.SnapshotSta
     val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.toPx() }
     list.toList().forEachIndexed { i, a ->
         androidx.compose.runtime.key(a) {
-            val lifted by androidx.compose.animation.core.animateFloatAsState(if (held == a) 1f else 0f, androidx.compose.animation.core.tween(120), label = "lift")
+            val lifted by androidx.compose.animation.core.animateFloatAsState(if (held == a) 1f else 0f, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "lift")
             Box(
                 Modifier.zIndex(if (held == a) 1f else 0f)
                     .onSizeChanged { widths[a] = it.width }
@@ -724,7 +726,7 @@ private fun CloudInput(
     val t = androidx.compose.animation.core.animateFloatAsState(
         if (expanded) 1f else 0f, tween(MORPH_MS, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "inputMorph",
     )
-    val m = androidx.compose.animation.core.animateFloatAsState(if (micShown) 1f else 0f, tween(140), label = "micIn")
+    val m = androidx.compose.animation.core.animateFloatAsState(if (micShown) 1f else 0f, tween(Mo.SMALL, easing = Mo.Out), label = "micIn")
     // the price fades with the card and keeps its last text while it fades out
     var lastHint by remember { mutableStateOf("") }
     if (hint != null) lastHint = hint
@@ -778,7 +780,7 @@ private const val MORPH_MS = 180
 private fun CloudSend(ready: Boolean, stopping: Boolean, readyCol: androidx.compose.ui.graphics.Color?, onClick: () -> Unit) {
     val c = Oc.c
     val fill by animateColorAsState(
-        when { stopping -> c.text.copy(alpha = 0.08f); ready -> readyCol ?: c.text; else -> c.border }, tween(120), label = "sendBg",
+        when { stopping -> c.text.copy(alpha = 0.08f); ready -> readyCol ?: c.text; else -> c.border }, tween(Mo.SMALL, easing = Mo.Out), label = "sendBg",
     )
     val arrowInk = if (ready && readyCol != null) androidx.compose.ui.graphics.Color.White else if (ready) c.bg else c.text
     Box(
@@ -789,9 +791,9 @@ private fun CloudSend(ready: Boolean, stopping: Boolean, readyCol: androidx.comp
         androidx.compose.animation.AnimatedContent(
             stopping, label = "sendIcon",
             transitionSpec = {
-                val enter = if (!targetState) androidx.compose.animation.slideInVertically(tween(140)) { it / 2 } + androidx.compose.animation.fadeIn(tween(100))
-                else androidx.compose.animation.scaleIn(tween(140), 0.4f) + androidx.compose.animation.fadeIn(tween(100))
-                enter togetherWith (androidx.compose.animation.fadeOut(tween(70)) + androidx.compose.animation.scaleOut(tween(70), 0.8f))
+                val enter = if (!targetState) androidx.compose.animation.slideInVertically(tween(Mo.SMALL, easing = Mo.Out)) { it / 2 } + androidx.compose.animation.fadeIn(tween(Mo.TAP, easing = Mo.Out))
+                else androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), 0.4f) + androidx.compose.animation.fadeIn(tween(Mo.TAP, easing = Mo.Out))
+                enter togetherWith (androidx.compose.animation.fadeOut(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.scaleOut(tween(Mo.TAP, easing = Mo.Out), 0.8f))
             },
         ) { stop ->
             if (stop) Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(c.text))

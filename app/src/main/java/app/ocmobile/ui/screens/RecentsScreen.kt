@@ -1,5 +1,8 @@
 package app.ocmobile.ui.screens
 
+import androidx.compose.animation.core.tween
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.ui.text.withStyle
 import app.ocmobile.ui.theme.kimiLike
 import app.ocmobile.ui.theme.screenBackdrop
@@ -138,7 +141,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
             val focus = remember { androidx.compose.ui.focus.FocusRequester() }
             LaunchedEffect(Unit) {
                 if (fromDrawer) {
-                    fly.animateTo(0f, androidx.compose.animation.core.spring(0.82f, 260f))
+                    fly.animateTo(0f, androidx.compose.animation.core.spring(1f, 400f))
                     runCatching { focus.requestFocus() }
                 }
             }
@@ -158,9 +161,9 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                     BasicTextField(query, { query = it }, singleLine = true, textStyle = TextStyle(color = c.text, fontSize = 18.sp), cursorBrush = SolidColor(c.text), modifier = Modifier.fillMaxWidth().focusRequester(focus))
                 }
             }
-            if (list.isEmpty() && hits.isEmpty() && memHits.isEmpty() && projects.isEmpty()) EmptyState(Ic.Code, "Nothing here", if (sessions.isEmpty()) "Start a session and it will show up here." else "No sessions match this filter.", Modifier.padding(top = 60.dp))
+            if (list.isEmpty() && hits.isEmpty() && memHits.isEmpty() && projects.isEmpty()) EmptyState(Ic.Code, if (query.isNotBlank()) "Nothing found" else "Nothing here", if (query.isNotBlank()) "No chat, project or memory has these words." else if (sessions.isEmpty()) "Start a session and it will show up here." else "No sessions match this filter.", Modifier.padding(top = 60.dp), mood = if (query.isNotBlank()) app.ocmobile.ui.components.MiniMood.Search else app.ocmobile.ui.components.MiniMood.Idle)
             LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = 120.dp)) {
-                items(list, key = { it.id }) { s ->
+                items(list, key = { it.id }) { s -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {
                     var actions by remember { mutableStateOf(false) }
                     Row(
                         Modifier.fillMaxWidth().tap(scale = 1f, onLongClick = { if (!selecting) actions = true }) { if (selecting) { if (s.id in selected) selected.remove(s.id) else selected.add(s.id) } else nav.openChat(s.id) }
@@ -183,7 +186,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                         }
                         if (s.id in needInput || s.id in unseen) Box(Modifier.size(10.dp).clip(CircleShape).background(if (s.id in needInput) c.link else c.text))
                     }
-                }
+                }}
                 if (projects.isNotEmpty()) {
                     item(key = "h-proj") { app.ocmobile.ui.components.SectionLabel("Projects") }
                     items(projects, key = { "pr$it" }) { d ->

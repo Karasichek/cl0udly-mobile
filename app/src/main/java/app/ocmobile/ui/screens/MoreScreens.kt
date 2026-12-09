@@ -90,7 +90,7 @@ fun ConnectorsScreen(nav: Nav) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 120.dp)) {
                 val s = status
                 if (s == null) Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { Spinner(28.dp) }
-                else if (s.isEmpty()) Txt("No MCP servers configured. Connectors give the agent extra tools — databases, browsers, docs.", Modifier.padding(24.dp), size = 16.sp, color = c.textDim, lineHeight = 23.sp)
+                else if (s.isEmpty()) app.ocmobile.ui.components.EmptyState(Ic.Puzzle, "No connectors yet", "Connectors give the agent extra tools: databases, browsers, docs.", Modifier.padding(top = 40.dp))
                 else SettingsGroup {
                     s.forEach { (name, v) ->
                         val st = (v as? JsonObject)?.str("status") ?: "unknown"
@@ -179,7 +179,7 @@ fun ServerScreen(nav: Nav) {
                 SettingsRow("Start with the app", icon = Ic.Zap, trailing = { OcSwitch(prefs.autoStartServer) { prefs.autoStartServer = it } })
                 SettingsRow("Keep CPU awake while running", icon = Ic.Server, trailing = { OcSwitch(prefs.keepAwake) { prefs.keepAwake = it } })
                 SettingsRow("Continue cut-off tasks", subtitle = "When the server comes back, a task it stopped in the middle goes on by itself", icon = Ic.Refresh, trailing = { OcSwitch(prefs.autoResume) { prefs.autoResume = it } })
-                SettingsRow("Compatibility mode", subtitle = "PROOT_NO_SECCOMP — try if crashes happen on your phone", icon = Ic.Shield, trailing = { OcSwitch(prefs.noSeccomp) { prefs.noSeccomp = it } })
+                SettingsRow("Compatibility mode", subtitle = "PROOT_NO_SECCOMP: try it if crashes happen on your phone", icon = Ic.Shield, trailing = { OcSwitch(prefs.noSeccomp) { prefs.noSeccomp = it } })
                 // Android 12+ kills "extra" child processes of apps (phantom process killer), and proot has many
                 SettingsRow("Server keeps stopping?", subtitle = "Developer options → turn on “Disable child process restrictions”", icon = Ic.Info, onClick = {
                     runCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -335,7 +335,7 @@ fun ProfileScreen(nav: Nav) {
                 Pill("Update profile", { prefs.userName = name.trim() }, enabled = name.trim() != prefs.userName, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(10.dp))
                 Txt("What personal preferences should OpenCode consider in responses?", size = 19.sp, modifier = Modifier.padding(start = 4.dp))
-                Txt("Saved as global AGENTS.md — applies to every project.", size = 14.sp, color = c.textDim, modifier = Modifier.padding(start = 4.dp))
+                Txt("Saved as global AGENTS.md, applies to every project.", size = 14.sp, color = c.textDim, modifier = Modifier.padding(start = 4.dp))
                 OcTextField(rules, { rules = it; saved = false }, singleLine = false, minLines = 6, placeholder = "Reply in Russian. Prefer small diffs. Ask before big refactors.")
                 Pill(if (saved) "Saved" else "Save preferences", {
                     runCatching { app.ocmobile.data.Memory.saveUserRules(rules) }.onSuccess { saved = true }
@@ -388,7 +388,7 @@ fun AboutScreen(nav: Nav) {
                     subtitle = when (val u = upd) {
                         is app.ocmobile.data.Updater.State.Checking -> "Checking GitHub…"
                         is app.ocmobile.data.Updater.State.UpToDate -> "You're on the newest version"
-                        is app.ocmobile.data.Updater.State.Available -> "${u.r.name} is out — tap to install"
+                        is app.ocmobile.data.Updater.State.Available -> "${u.r.name} is out. Tap to install"
                         is app.ocmobile.data.Updater.State.Downloading -> "Downloading ${(u.progress * 100).toInt()}%"
                         is app.ocmobile.data.Updater.State.Installing -> "Installing…"
                         is app.ocmobile.data.Updater.State.Failed -> u.message
