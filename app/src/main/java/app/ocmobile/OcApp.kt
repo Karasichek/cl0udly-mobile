@@ -68,8 +68,12 @@ object Graph {
         runtime = RuntimeController(a, paths, prefs, api)
         // people who used the app before the welcome screen existed don't see it again
         if (!prefs.onboarded && paths.rootfsReady && prefs.loginSeen) prefs.onboarded = true
-        // no local server on this phone: the tour waits for it, so go straight to the app and connect a computer
-        if (!paths.localSupported) { prefs.onboarded = true; prefs.loginSeen = true }
+        // no local server on this phone: no sign-in screen for it, but the welcome is shown (it used to be skipped,
+        // which left these phones without one; those that skipped it and never gave a name get it once now)
+        if (!paths.localSupported) {
+            prefs.loginSeen = true
+            if (!prefs.welcomeOffered) { if (prefs.userName.isBlank()) prefs.onboarded = false; prefs.welcomeOffered = true }
+        }
         events = EventHub(api, runtime)
         chats = ChatHub(api, events, prefs)
         usage = UsageTracker(a, api, prefs, events)

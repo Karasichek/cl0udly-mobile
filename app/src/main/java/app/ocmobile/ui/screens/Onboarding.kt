@@ -98,8 +98,10 @@ fun Onboarding() {
     var forward by remember { mutableStateOf(true) }
     var account by rememberSaveable { mutableStateOf<String?>(null) }
 
+    // a phone that can't run OpenCode itself (32-bit) still gets the welcome; it then connects to a computer
+    val local = Graph.paths.localSupported
     // the environment installs right away, while the person reads
-    LaunchedEffect(Unit) { if (rt is RuntimeState.NotInstalled) Graph.scope.launch { Graph.runtime.install() } }
+    LaunchedEffect(Unit) { if (local && rt is RuntimeState.NotInstalled) Graph.scope.launch { Graph.runtime.install() } }
 
     fun go(to: Int) { forward = to > step; step = to.coerceIn(0, STEPS.lastIndex) }
     var entering by remember { mutableStateOf<String?>(null) }
@@ -109,13 +111,14 @@ fun Onboarding() {
         // the icon is never switched here: the plain cloud is already the one on the home screen
         prefs.loginSeen = true
         prefs.onboarded = true
+        if (!local) { Graph.chats.openRequest.value = "route:code"; return }
         when (acc) {
             "github" -> Graph.chats.openRequest.value = "route:connect:github-copilot"
             "google" -> Graph.chats.openRequest.value = "route:connect:google"
             "opencode" -> Graph.chats.openRequest.value = "route:console:"
         }
     }
-    val ready = rt is RuntimeState.Running
+    val ready = !local || rt is RuntimeState.Running
     // an account was picked while the environment installed: open sign-in as soon as the server is up
     LaunchedEffect(ready, account) { val a = account; if (ready && a != null) finish(a) }
 
@@ -168,7 +171,7 @@ fun Onboarding() {
                 ) { Txt("Start chatting right away", size = 16.sp, color = c.textDim) }
             }
             Spacer(Modifier.height(12.dp))
-            SetupLine(rt)
+            if (local) SetupLine(rt)
         }
     }
     entering?.let { acc -> EnterCloud { finishNow(acc) } }
@@ -350,6 +353,13 @@ private fun Access(icon: ImageVector, title: String, sub: String, granted: Boole
 @Composable
 private fun AccountStep(rt: RuntimeState, chosen: String?, onPick: (String) -> Unit) {
     val c = Oc.c
+    // this phone can't run OpenCode itself: the last step leads to a computer that does
+    if (!Graph.paths.localSupported) return Scroll {
+        StepTitle("Connect your computer", "This phone can't run OpenCode itself. Pair it with a computer that does, and chat from here.")
+        Column(Modifier.padding(horizontal = 20.dp)) {
+            AccountOption("remote", chosen, true, Ic.Laptop, "Connect a computer", "Remote devices: a QR code or an address", primary = true, onPick = onPick)
+        }
+    }
     val ready = rt is RuntimeState.Running
     Scroll {
         StepTitle("Connect an account", "Free models work without one. Sign in to unlock more: keys stay on this phone.")

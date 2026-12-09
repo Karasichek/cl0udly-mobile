@@ -184,7 +184,20 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     })
                 }
             }
+            // as after a fresh install: settings, chats on this phone, memory, keys and the environment all go,
+            // and the welcome comes again
+            Spacer(Modifier.height(16.dp))
+            SettingsGroup {
+                SettingsRow("Full reset", subtitle = "Erases everything and starts over, as after installing", icon = Ic.Trash, titleColor = c.danger, onClick = { dialog = "wipe" })
+            }
         }
+    }
+
+    if (dialog == "wipe") OcDialog("Erase everything?", { dialog = null }, confirmText = "Erase", danger = true, onConfirm = {
+        val am = ctx.getSystemService(android.app.ActivityManager::class.java)
+        if (am?.clearApplicationUserData() != true) Graph.chats.toasts.tryEmit("Couldn't erase")
+    }) {
+        Txt("Settings, chats kept on this phone, memory, keys and the OpenCode environment are deleted. The app closes and opens like the first time. This can't be undone.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
     }
 
     if (dialog == "bug") BugDialog { dialog = null }

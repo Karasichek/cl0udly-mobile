@@ -80,6 +80,16 @@ class ComposerShotsTest {
 
     @Test fun idle() = shot("composer-idle", "")
 
+    /** The install screen mid-way: the first stage done, the second running. */
+    @Test fun setup() {
+        wire()
+        compose.setContent { OcTheme { app.ocmobile.ui.screens.SetupScreen(app.ocmobile.runtime.RuntimeState.Installing("Unpacking Ubuntu", 0.42f)) } }
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(1500)
+        File("build/shots").mkdirs()
+        File("build/shots/setup.png").outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     /** The opening, a frame every 16ms (60 Hz), as the Claude app's was taken apart from a screen recording. */
     @Test fun frames() {
         wire()

@@ -236,7 +236,8 @@ fun ComposerHost(
     // cl0udly's input is Claude's to the pixel: laid out at the phone's own density and font size, not scaled by
     // the app's Display size and Text size (those made it a tenth larger than Claude's next to it)
     val screen = LocalContext.current.resources.displayMetrics
-    val phoneDensity = androidx.compose.ui.unit.Density(app.ocmobile.ui.theme.phoneBaseDensity(screen.density), androidx.compose.ui.platform.LocalConfiguration.current.fontScale)
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    val phoneDensity = app.ocmobile.ui.theme.layoutDensity(screen.density, config.screenWidthDp).let { androidx.compose.ui.unit.Density(it, config.fontScale) }
     // its edges line up with the top bar's buttons (8dp in, at the app's own scale), as Claude's input does with its bar
     val barEdge = with(phoneDensity) { with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.toPx() }.toDp() }
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides if (look == "cloud") phoneDensity else androidx.compose.ui.platform.LocalDensity.current) {
