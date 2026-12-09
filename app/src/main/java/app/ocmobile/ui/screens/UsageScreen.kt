@@ -198,6 +198,8 @@ fun UsageScreen(nav: Nav) {
             }
             Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 SmallButton("Edit limits", { edit = true })
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                SmallButton("Billing", { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://opencode.ai/console")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) })
                 SmallButton(if (refreshing) "Refreshing…" else "Refresh", { Graph.usage.refreshOfficial(force = true); scope.launch { Graph.usage.backfill() } })
                 if (refreshing) Spinner(18.dp, stroke = 2.dp)
             }

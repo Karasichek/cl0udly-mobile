@@ -44,7 +44,6 @@ object Tabs {
         Tab("search", "Search", Ic.Search, Route.Recents),
         Tab("scheduled", "Scheduled", Ic.Clock2, Route.Scheduled),
         Tab("memory", "Memory", Ic.Sparkle, Route.Memory),
-        Tab("reflect", "Reflect", Ic.Clock, Route.Reflect),
     )
 
     private fun order() = Graph.prefs.tabs.split(',').filter { it.isNotBlank() }

@@ -371,38 +371,12 @@ fun MegaSettingsScreen(nav: Nav) {
                 val name = p.megaModel.takeIf { it.contains('/') }?.let { Graph.catalog.model(it.substringBefore('/'), it.substringAfter('/'))?.name ?: it.substringAfter('/') }
                 SettingsRow("Model that searches", subtitle = name ?: "The one picked in the chat", icon = Ic.Cpu, chevron = true, onClick = { modelPick = true })
             }
-            SectionLabel("Limits")
-            SettingsGroup {
-                Choice("Time", listOf("10" to "10 min", "30" to "30 min", "60" to "1 hour", "120" to "2 hours", "0" to "No limit"), p.megaTime) { p.megaTime = it }
-                Choice("Sites per search", listOf("10" to "10", "20" to "20", "40" to "40", "80" to "80", "200" to "200"), p.megaSites) { p.megaSites = it }
-                Choice("Token budget", listOf("200" to "200k", "400" to "400k", "1000" to "1M", "0" to "No limit"), p.megaTokens) { p.megaTokens = it }
-                Choice("Directions at once", listOf("1" to "1", "2" to "2", "3" to "3", "5" to "5"), p.megaParallel) { p.megaParallel = it }
-            }
-            if (p.megaTime == "0" || p.megaTokens == "0") Txt(
-                "With no limit it runs until you stop it. Keep an eye on it.",
-                Modifier.padding(horizontal = 20.dp, vertical = 8.dp), size = 13.sp, color = c.warn, lineHeight = 18.sp,
-            )
             SectionLabel("What it may do")
             SettingsGroup {
                 Choice("Allowed", listOf("read" to "Read pages", "download" to "Read and save files", "code" to "Also run commands"), p.megaActions) { p.megaActions = it }
                 SettingsRow("Ask before short links", subtitle = "bit.ly, t.co and the like wait for your yes", trailing = { OcSwitch(p.megaAskLinks) { p.megaAskLinks = it } })
             }
             Txt("Reading only is the safest: pages can contain text written to trick the model.", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), size = 13.sp, color = c.textDim, lineHeight = 18.sp)
-            SectionLabel("Sites")
-            Field("Never open", p.megaBlock, "one per line") { p.megaBlock = it }
-            Field("Check first", p.megaPrefer, "e.g. wikipedia.org") { p.megaPrefer = it }
-            SectionLabel("Report")
-            SettingsGroup {
-                Choice("Format", listOf("short" to "Short", "detailed" to "Detailed", "table" to "Comparison table"), p.megaReport) { p.megaReport = it }
-                SettingsRow("Also save as a file", subtitle = "A .md in the outbox, linked in the chat", trailing = { OcSwitch(p.megaSaveFile) { p.megaSaveFile = it } })
-                SettingsRow("Save the key facts to memory", trailing = { OcSwitch(p.megaSaveMemory) { p.megaSaveMemory = it } })
-                SettingsRow("Notify when it's done", subtitle = "The search runs on the server, so you can close the app", trailing = { OcSwitch(p.megaNotify) { p.megaNotify = it } })
-            }
-            SectionLabel("Look")
-            SettingsGroup {
-                Choice("Animation", listOf("full" to "Full", "reduced" to "Reduced", "off" to "Off"), p.megaAnim) { p.megaAnim = it }
-            }
-            Txt("Full plays the solar system once per app start, then only the flight to Earth. Off shows the list alone.", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), size = 13.sp, color = c.textDim, lineHeight = 18.sp)
             if (p.megaConsent) SettingsGroup(Modifier.padding(top = 12.dp)) {
                 SettingsRow("Show the risk notice again", icon = Ic.Warning, onClick = { p.megaConsent = false; Graph.chats.toasts.tryEmit("The notice will show before the next search") })
             }

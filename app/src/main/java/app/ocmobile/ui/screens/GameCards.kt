@@ -36,9 +36,6 @@ import app.ocmobile.ui.theme.Oc
 internal val GAME_CARDS = listOf(
     Triple("chess", "Chess", "Play against cl0udly or an AI model"),
     Triple("pong", "Ping-pong", "Rally the ball against the cloud"),
-    Triple("rain", "Catch the rain", "Catch the drops in a cup"),
-    Triple("cups", "Cups", "Find the cloud under a cup"),
-    Triple("echo", "Echo", "Repeat the pattern of lights"),
 )
 
 /** A game's card: a small flat picture of the game on top, its name and what you do under it. */
@@ -69,38 +66,6 @@ internal fun DrawScope.drawGamePreview(id: String, ink: Color, dim: Color, accen
             drawRoundRect(ink, Offset(w * 0.3f, h * 0.2f), Size(w * 0.2f, 5 * u), CornerRadius(3 * u))
             drawRoundRect(ink, Offset(w * 0.5f, h * 0.78f - 5 * u), Size(w * 0.2f, 5 * u), CornerRadius(3 * u))
             drawCircle(accent, 5 * u, Offset(w * 0.6f, h * 0.42f))
-        }
-        // the cloud lets drops fall into a cup
-        "rain" -> {
-            val cw = minOf(w * 0.3f, 64 * u)
-            drawIconCloud(w / 2 - cw / 2, h * 0.1f, cw, CloudMood.Idle, 0f, 0f, INK, outline = if (dark) null else INK)
-            listOf(0.4f to 0.55f, 0.55f to 0.66f, 0.64f to 0.5f).forEach { (fx, fy) ->
-                drawLine(accent, Offset(w * fx, h * fy), Offset(w * fx, h * fy + 8 * u), 3 * u, cap = StrokeCap.Round)
-            }
-            val cx = w * 0.52f; val top = h * 0.74f
-            drawPath(Path().apply { moveTo(cx - 14 * u, top); lineTo(cx - 11 * u, top + 13 * u); lineTo(cx + 11 * u, top + 13 * u); lineTo(cx + 14 * u, top) }, ink, style = Stroke(2.5f * u, cap = StrokeCap.Round))
-        }
-        // three cups upside down, the ball peeking from under the middle one
-        "cups" -> {
-            val base = h * 0.74f
-            drawLine(dim.copy(alpha = 0.35f), Offset(w * 0.15f, base), Offset(w * 0.85f, base), 1.5f * u)
-            drawCircle(accent, 5 * u, Offset(w * 0.5f + 13 * u, base - 5 * u))
-            listOf(0.28f, 0.5f, 0.72f).forEach { fx ->
-                val cx = w * fx
-                drawPath(Path().apply {
-                    moveTo(cx - 9 * u, base - 28 * u); lineTo(cx + 9 * u, base - 28 * u); lineTo(cx + 13 * u, base); lineTo(cx - 13 * u, base); close()
-                }, ink)
-            }
-        }
-        // four pads, one lit
-        "echo" -> {
-            val s = 20 * u; val gap = 6 * u
-            val x0 = w / 2 - s - gap / 2; val y0 = h / 2 - s - gap / 2
-            for (i in 0 until 4) {
-                val tl = Offset(x0 + (i % 2) * (s + gap), y0 + (i / 2) * (s + gap))
-                if (i == 1) drawRoundRect(accent, tl, Size(s, s), CornerRadius(5 * u))
-                else drawRoundRect(dim.copy(alpha = 0.6f), tl, Size(s, s), CornerRadius(5 * u), style = Stroke(1.5f * u))
-            }
         }
         // a corner of the board with a knight and a pawn on it
         "chess" -> {

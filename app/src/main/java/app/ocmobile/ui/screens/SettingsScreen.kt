@@ -130,42 +130,24 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 }
             } else Spacer(Modifier.height(16.dp))
 
-            // Like in Claude: four short groups, the rest on nested screens.
+            // Like in Claude: a few short groups, the rest on nested screens. Everything that is only taste
+            // (looks, fonts, the side menu, the mascot's habits) is decided for everyone and has no switch.
             SettingsGroup {
                 SettingsRow("Profile", icon = Ic.User, onClick = { nav.push(Route.Profile) })
-                SettingsRow("Billing", icon = Ic.Dollar, onClick = { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://opencode.ai/console")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) })
-                SettingsRow("Usage", icon = Ic.Chart, onClick = { nav.push(Route.Usage) })
+                SettingsRow("Usage", subtitle = "Limits and billing", icon = Ic.Chart, onClick = { nav.push(Route.Usage) })
             }
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
-                SettingsRow("Capabilities", subtitle = listOfNotNull("Memory".takeIf { prefs.memoryEnabled }, modelLabel.takeIf { it.isNotBlank() }).joinToString(" · "), icon = Ic.Sliders, onClick = { nav.push(Route.Capabilities) })
-                SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
+                SettingsRow("Capabilities", subtitle = listOfNotNull("Memory".takeIf { prefs.memoryEnabled }, modelLabel.takeIf { it.isNotBlank() }).joinToString(", "), icon = Ic.Sliders, onClick = { nav.push(Route.Capabilities) })
+                SettingsRow("Permissions", subtitle = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")[prefs.permissionMode], icon = Ic.Shield, onClick = { nav.push(Route.PermissionsCfg) })
+                SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
                 SettingsRow("Connectors", subtitle = "MCP servers", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
                 SettingsRow("GitHub", subtitle = if (app.ocmobile.data.GitHub.signedIn) "@" + prefs.githubLogin else "Let OpenCode work with your repos", icon = Ic.GitHub, onClick = { nav.push(Route.GitHub) })
-                SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
-                SettingsRow("Permissions", subtitle = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")[prefs.permissionMode], icon = Ic.Shield, onClick = { nav.push(Route.PermissionsCfg) })
+                SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
             }
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
-                SettingsRow("Interface", subtitle = app.ocmobile.ui.theme.Looks.of(prefs.edition).title, icon = Ic.Palette, onClick = { nav.push(Route.Edition) })
-                // the mascot tab: only in the cl0udly look
-                SettingsRow("cl0udly", subtitle = "Mascot, outfits and games", icon = Ic.Cloud, onClick = { nav.push(Route.MascotSettings) })
                 ColorModeCards()
-                if (prefs.colorMode != "light") SettingsRow("AMOLED black", subtitle = "Pure black in the dark theme", icon = Ic.Moon, trailing = { OcSwitch(prefs.amoled) { prefs.amoled = it } })
-                SettingsRow(
-                    "Accent color", subtitle = app.ocmobile.ui.theme.ACCENTS.firstOrNull { it.first == prefs.accentColor }?.second ?: "Default",
-                    icon = Ic.Palette, onClick = { dialog = "accent" },
-                    trailing = { androidx.compose.foundation.layout.Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.accent)) },
-                )
-                SettingsRow("Look and feel", subtitle = "Fonts, spacing, chat background, quick replies", icon = Ic.FontSize, onClick = { nav.push(Route.Appearance) })
-                SettingsRow("Layout", subtitle = "Tabs, chat groups, the + menu, files under replies", icon = Ic.Expand, onClick = { nav.push(Route.Layout) })
-                SettingsRow("Side menu", subtitle = "Sections and chats it shows", icon = Ic.Menu, onClick = { nav.push(Route.SideMenu) })
-                SettingsRow("Voice", subtitle = app.ocmobile.data.Speech.label(), icon = Ic.Waveform, onClick = { dialog = "voice" })
-                SettingsRow("Reading voice", subtitle = if (prefs.ttsVoice.isBlank()) "The most natural one" else "Picked by you", icon = Ic.Volume, onClick = { dialog = "ttsVoice" })
-            }
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup {
-                SettingsRow("Haptic feedback", icon = Ic.Vibrate, trailing = { OcSwitch(prefs.haptics) { prefs.haptics = it } })
                 // the language opens in its own small window: three choices, the current one ticked
                 var lang by remember { mutableStateOf(prefs.language) }
                 var langOpen by remember { mutableStateOf(false) }
@@ -178,15 +160,14 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     }
                     Txt("Language of the app's own words. The agent answers in the language you write to it.", Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                 }
+                SettingsRow("Voice", subtitle = app.ocmobile.data.Speech.label(), icon = Ic.Waveform, onClick = { dialog = "ttsVoice" })
+            }
+            Spacer(Modifier.height(16.dp))
+            SettingsGroup {
+                SettingsRow("Notifications", subtitle = if (prefs.liveNotify) "With progress on the lock screen" else null, icon = Ic.Bell, onClick = { dialog = "notify" })
                 SettingsRow("Sounds", subtitle = "Sent, done, the mascot", icon = Ic.Volume, trailing = { OcSwitch(prefs.sounds) { prefs.sounds = it; if (it) app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Done) } })
-                SettingsRow("Progress on lock screen", subtitle = "What the agent is doing, with Allow / Deny buttons", icon = Ic.ListCheck, trailing = { OcSwitch(prefs.liveNotify) { prefs.liveNotify = it } })
-                SettingsRow("Model per chat", subtitle = "Each chat keeps the model you picked in it", icon = Ic.Chat, trailing = { OcSwitch(prefs.modelPerChat) { prefs.modelPerChat = it } })
-                SettingsRow("Continue after a cut-off", subtitle = "When the provider drops a reply midway, the agent carries on by itself", icon = Ic.Refresh, trailing = { OcSwitch(prefs.autoContinue) { prefs.autoContinue = it } })
-                SettingsRow("Cost before sending", subtitle = "A hint under the message field", icon = Ic.Dollar, trailing = { OcSwitch(prefs.costHint) { prefs.costHint = it } })
-                SettingsRow("Notifications", icon = Ic.Bell, onClick = {
-                    ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                })
-                SettingsRow("App icon", subtitle = AppIcons.all.firstOrNull { it.id == prefs.appIcon }?.label, icon = Ic.Image, onClick = { iconSheet = true })
+                SettingsRow("Haptic feedback", icon = Ic.Vibrate, trailing = { OcSwitch(prefs.haptics) { prefs.haptics = it } })
+                SettingsRow("App icon", subtitle = AppIcons.all.firstOrNull { it.id == AppIcons.current(prefs.appIcon) }?.label, icon = Ic.Image, onClick = { iconSheet = true })
             }
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
@@ -209,20 +190,26 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     }
 
     if (dialog == "bug") BugDialog { dialog = null }
-    if (dialog == "ttsVoice") VoicePickerDialog { dialog = null }
+    if (dialog == "ttsVoice") VoicePickerDialog(onLanguage = { dialog = "voice" }) { dialog = null }
     when (dialog) {
-        "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = null }
-        "accent" -> ChoiceDialog("Accent color", app.ocmobile.ui.theme.ACCENTS.map { (hex, name) -> Triple(hex, name, null) }, prefs.accentColor, { prefs.accentColor = it }) { dialog = null }
-        "color" -> ChoiceDialog("Color mode", listOf(Triple("system", "System", Ic.Phone), Triple("light", "Light", Ic.Sun), Triple("dark", "Dark", Ic.Moon)), prefs.colorMode, { prefs.colorMode = it }) { dialog = null }
-        "font" -> ChoiceDialog("Font style", listOf(Triple("default", "Default (serif headings)", null), Triple("system", "System", Ic.Phone)), prefs.fontStyle, { prefs.fontStyle = it }) { dialog = null }
-        "size" -> ChoiceDialog("Text size", TEXT_SIZES, prefs.textSize, { prefs.textSize = it }) { dialog = null }
-        "scale" -> ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
-        "replyFont" -> ChoiceDialog("Reply font", listOf(Triple("", "The look's own", null), Triple("sans", "Sans", null), Triple("serif", "Serif", null), Triple("mono", "Monospace", null)), prefs.replyFont, { prefs.replyFont = it }) { dialog = null }
-        "lines" -> ChoiceDialog("Line spacing", listOf(Triple("tight", "Tight", null), Triple("", "Normal", null), Triple("loose", "Loose", null)), prefs.lineSpacing, { prefs.lineSpacing = it }) { dialog = null }
-        "density" -> ChoiceDialog("Space between messages", listOf(Triple("compact", "Compact", null), Triple("", "Normal", null), Triple("roomy", "Roomy", null)), prefs.chatDensity, { prefs.chatDensity = it }) { dialog = null }
-        "dim" -> ChoiceDialog("How much it's covered", listOf("40", "55", "70", "85").map { Triple(it, "$it%", null) }, prefs.chatBgDim, { prefs.chatBgDim = it }) { dialog = null }
-        "code" -> ChoiceDialog("Code font", listOf(Triple("mono", "Monospace", null), Triple("system", "System", null)), prefs.codeFont, { prefs.codeFont = it }) { dialog = null }
-        "codeSize" -> ChoiceDialog("Code text size", CODE_SIZES.map { Triple(it.first, it.second, null) }, prefs.codeSize, { prefs.codeSize = it }) { dialog = null }
+        "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = "ttsVoice" }
+        "notify" -> OcDialog("Notifications", { dialog = null }) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Txt("Progress on lock screen", size = 16.sp, color = c.text)
+                        Txt("What the agent is doing, with Allow and Deny buttons", size = 14.sp, color = c.textDim)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    var live by remember { mutableStateOf(prefs.liveNotify) }
+                    OcSwitch(live) { live = it; prefs.liveNotify = it }
+                }
+                Spacer(Modifier.height(14.dp))
+                app.ocmobile.ui.components.SmallButton("System settings", {
+                    ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                })
+            }
+        }
     }
     if (modelSheet) ModelSheet { modelSheet = false }
     if (iconSheet) IconPickerSheet { iconSheet = false }
@@ -284,81 +271,6 @@ fun OcSettingsScreen(nav: Nav) {
 
 /** "Font style": font, text and interface size, code, one screen instead of five rows. */
 @Composable
-fun AppearanceScreen(nav: Nav) {
-    val c = Oc.c
-    val prefs = Graph.prefs
-    var dialog by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxSize().screenBackdrop("SettingsScreen4")) {
-        TopBar("Look and feel", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
-        Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("AppearanceScreen")).navigationBarsPadding().padding(bottom = 32.dp)) {
-            SettingsGroup {
-                SettingsRow("Font", subtitle = if (prefs.fontStyle == "default") "Default (serif replies)" else "System", icon = Ic.FontSize, onClick = { dialog = "font" })
-                SettingsRow("Text size", subtitle = TEXT_SIZES.firstOrNull { it.first == prefs.textSize }?.second ?: "Medium", icon = Ic.File, onClick = { dialog = "size" })
-                if (app.ocmobile.ui.components.Winter.season) SettingsRow("Winter", subtitle = if (prefs.winter) "On: icons, snow, frost, the New Year" else "Off", icon = Ic.Sparkle, chevron = true, onClick = { nav.push(app.ocmobile.ui.Route.Winter) })
-                SettingsRow("Display size", subtitle = when (prefs.uiScale) { "90" -> "Compact"; "110" -> "Large"; "120" -> "Extra large"; else -> "Default" }, icon = Ic.Expand, onClick = { dialog = "scale" })
-            }
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup {
-                SettingsRow("Code font", subtitle = if (prefs.codeFont == "mono") "Monospace" else "System", icon = Ic.Terminal, onClick = { dialog = "code" })
-                SettingsRow("Wrap long lines", icon = Ic.Diff, trailing = { OcSwitch(prefs.wrapLines) { prefs.wrapLines = it } })
-                SettingsRow("+ and − in changes", icon = Ic.Diff, trailing = { OcSwitch(prefs.diffSigns) { prefs.diffSigns = it } })
-                SettingsRow("Code text size", subtitle = CODE_SIZES.first { it.first == prefs.codeSize }.second, icon = Ic.FontSize, onClick = { dialog = "codeSize" })
-            }
-            app.ocmobile.ui.components.SectionLabel("Replies")
-            SettingsGroup {
-                SettingsRow("Reply font", subtitle = mapOf("sans" to "Sans", "serif" to "Serif", "mono" to "Monospace")[prefs.replyFont] ?: "The look's own", icon = Ic.FontSize, onClick = { dialog = "replyFont" })
-                SettingsRow("Line spacing", subtitle = mapOf("tight" to "Tight", "loose" to "Loose")[prefs.lineSpacing] ?: "Normal", icon = Ic.Menu, onClick = { dialog = "lines" })
-                SettingsRow("Space between messages", subtitle = mapOf("compact" to "Compact", "roomy" to "Roomy")[prefs.chatDensity] ?: "Normal", icon = Ic.Expand, onClick = { dialog = "density" })
-            }
-            app.ocmobile.ui.components.SectionLabel("Chat background")
-            val ctx = androidx.compose.ui.platform.LocalContext.current
-            val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
-                if (uri != null) runCatching {
-                    // a copy of our own: the picture may be gone from the gallery later
-                    val f = java.io.File(ctx.filesDir, "chat_bg_${System.currentTimeMillis()}.img")
-                    ctx.contentResolver.openInputStream(uri)?.use { i -> f.outputStream().use { i.copyTo(it) } }
-                    prefs.chatBackground.takeIf { it.isNotBlank() }?.let { java.io.File(it).delete() }
-                    prefs.chatBackground = f.absolutePath
-                }
-            }
-            SettingsGroup {
-                SettingsRow(if (prefs.chatBackground.isBlank()) "Pick a picture" else "Change the picture", subtitle = "Shown behind the chat, covered so text stays readable", icon = Ic.Image, onClick = { pick.launch("image/*") })
-                if (prefs.chatBackground.isNotBlank()) {
-                    SettingsRow("How much it's covered", subtitle = prefs.chatBgDim + "%", icon = Ic.Moon, onClick = { dialog = "dim" })
-                    SettingsRow("Remove the picture", icon = Ic.Trash, onClick = { java.io.File(prefs.chatBackground).delete(); prefs.chatBackground = "" })
-                }
-            }
-            app.ocmobile.ui.components.SectionLabel("Quick replies")
-            SettingsGroup {
-                SettingsRow("Above the input", subtitle = "One tap sends a phrase you use often", icon = Ic.Chat, trailing = { OcSwitch(prefs.quickOn) { prefs.quickOn = it } })
-            }
-            if (prefs.quickOn) androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                app.ocmobile.ui.components.OcTextField(prefs.quickPhrases, { prefs.quickPhrases = it }, placeholder = "One per line", singleLine = false, minLines = 3)
-            }
-            app.ocmobile.ui.components.SectionLabel("Share the look")
-            val clip = androidx.compose.ui.platform.LocalClipboardManager.current
-            SettingsGroup {
-                SettingsRow("Copy theme", subtitle = "Interface, colors, fonts and spacing as text to send", icon = Ic.Copy, onClick = {
-                    clip.setText(androidx.compose.ui.text.AnnotatedString(app.ocmobile.data.ThemeShare.export())); app.ocmobile.ui.components.copiedNote()
-                })
-                SettingsRow("Paste theme", subtitle = "Apply a theme someone sent you", icon = Ic.Palette, onClick = {
-                    val ok = app.ocmobile.data.ThemeShare.import(clip.getText()?.text.orEmpty())
-                    Graph.chats.toasts.tryEmit(if (ok) "Theme applied" else "The clipboard has no cl0udly theme")
-                })
-            }
-        }
-    }
-    when (dialog) {
-        "font" -> ChoiceDialog("Font", listOf(Triple("default", "Default (serif replies)", null), Triple("system", "System", Ic.Phone)), prefs.fontStyle, { prefs.fontStyle = it }) { dialog = null }
-        "size" -> ChoiceDialog("Text size", TEXT_SIZES, prefs.textSize, { prefs.textSize = it }) { dialog = null }
-        "scale" -> ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
-        "code" -> ChoiceDialog("Code font", listOf(Triple("mono", "Monospace", null), Triple("system", "System", null)), prefs.codeFont, { prefs.codeFont = it }) { dialog = null }
-        "codeSize" -> ChoiceDialog("Code text size", CODE_SIZES.map { Triple(it.first, it.second, null) }, prefs.codeSize, { prefs.codeSize = it }) { dialog = null }
-    }
-}
-
-/** What happened: a couple of lines and, optionally, the tail of the server log; then GitHub opens. */
-@Composable
 private fun BugDialog(onDismiss: () -> Unit) {
     val c = Oc.c
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -388,7 +300,7 @@ private fun BugDialog(onDismiss: () -> Unit) {
 
 /** The reading voices installed for the speech language: tap one to hear it, the tick marks the one in use. */
 @Composable
-private fun VoicePickerDialog(onDismiss: () -> Unit) {
+private fun VoicePickerDialog(onLanguage: () -> Unit, onDismiss: () -> Unit) {
     val c = Oc.c
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val prefs = Graph.prefs
@@ -410,12 +322,15 @@ private fun VoicePickerDialog(onDismiss: () -> Unit) {
     }) + if (v.isNetworkConnectionRequired) ", " + app.ocmobile.data.I18n.t("online") else ""
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.clip(Oc.round(32.dp)).background(c.bg).border(1.dp, c.border, Oc.round(32.dp)).heightIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
-            Txt("Reading voice", Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp), size = 22.sp)
+            Txt("Voice", Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp), size = 22.sp)
+            SettingsRow("Speech language", subtitle = app.ocmobile.data.Speech.label(), icon = Ic.Mic, onClick = onLanguage)
+            Txt("Reading voice", Modifier.padding(start = 24.dp, top = 12.dp, bottom = 4.dp), size = 17.sp)
             Txt("Tap a voice to hear it.", Modifier.padding(start = 24.dp, bottom = 10.dp), size = 14.sp, color = c.textDim)
             ChoiceRow("The most natural one", picked.isBlank(), { picked = ""; prefs.ttsVoice = ""; tts?.let { app.ocmobile.data.Speech.applyVoice(it, sample); it.speak(sample, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "try") } })
             if (tts != null && voices.isEmpty()) Txt("No voices for this language. Install them in Android settings → Text-to-speech.", Modifier.padding(horizontal = 24.dp, vertical = 8.dp), size = 14.sp, color = c.textDim)
-            voices.forEachIndexed { i, v ->
-                ChoiceRow("Voice ${i + 1}", picked == v.name, subtitle = quality(v), onClick = {
+            // the most natural voice and two more of the same language, not every voice the phone has
+            voices.drop(1).take(2).forEachIndexed { i, v ->
+                ChoiceRow("Voice ${i + 2}", picked == v.name, subtitle = quality(v), onClick = {
                     picked = v.name; prefs.ttsVoice = v.name
                     tts?.let { it.voice = v; it.setPitch(1f); it.speak(sample, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "try") }
                 })

@@ -304,9 +304,6 @@ private fun AccessStep() {
                 ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             Access(Ic.Mic, "Microphone", "Dictation and voice mode", has(Manifest.permission.RECORD_AUDIO)) { ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }
-            Access(Ic.Pin, "Location", "Only when you ask OpenCode where you are", has(Manifest.permission.ACCESS_COARSE_LOCATION)) {
-                ask.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
-            }
             Row(
                 Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -472,9 +469,6 @@ private fun SetupStep(icon: String, onIcon: (String) -> Unit) {
     val p = Graph.prefs
     var mode by remember { mutableStateOf(p.colorMode) }
     var haptics by remember { mutableStateOf(p.haptics) }
-    var mascot by remember { mutableStateOf(p.mascotOn) }
-    var persona by remember { mutableStateOf(p.mascotPersona) }
-    var outfits by remember { mutableStateOf(p.mascotOutfit != "off") }
     Scroll {
         StepTitle("Make it yours", "All of this lives in Settings too, change it whenever you like.")
         Txt("Theme", Modifier.padding(horizontal = 24.dp), size = 14.sp, color = c.textDim)
@@ -499,9 +493,6 @@ private fun SetupStep(icon: String, onIcon: (String) -> Unit) {
         Spacer(Modifier.height(18.dp))
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SetupSwitch(Ic.Vibrate, "Vibration", "A light tap when you press things", haptics) { haptics = it; p.haptics = it }
-            SetupSwitch(Ic.Cloud, "cl0udly on the home screen", "The cloud that greets you", mascot) { mascot = it; p.mascotOn = it }
-            SetupSwitch(Ic.Chat, "The assistant is cl0udly", "It knows its name and where it lives; names its real model when asked", persona) { persona = it; p.mascotPersona = it }
-            SetupSwitch(Ic.Sparkle, "Holiday outfits", "Hats, snow and confetti on the right days", outfits) { outfits = it; p.mascotOutfit = if (it) "auto" else "off" }
         }
     }
 }

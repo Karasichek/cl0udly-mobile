@@ -76,10 +76,8 @@ import app.ocmobile.ui.components.Ico
 import app.ocmobile.ui.components.Txt
 import app.ocmobile.ui.screens.CapabilitiesScreen
 import app.ocmobile.ui.screens.OcSettingsScreen
-import app.ocmobile.ui.screens.AppearanceScreen
 import app.ocmobile.ui.screens.AboutScreen
 import app.ocmobile.ui.screens.AgentsScreen
-import app.ocmobile.ui.screens.EditionScreen
 import app.ocmobile.ui.screens.ChatScreen
 import app.ocmobile.ui.screens.ConfigEditorScreen
 import app.ocmobile.ui.screens.ArtifactsScreen
@@ -402,8 +400,6 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.Home -> HomeScreen(nav, open)
         Route.NewCode -> HomeScreen(nav, open, code = true)
         Route.Memory -> MemoryScreen(nav)
-        Route.Edition -> EditionScreen(nav)
-        Route.Winter -> app.ocmobile.ui.screens.WinterScreen(nav)
         is Route.Chat -> ChatScreen(r.id, nav, open)
         Route.Login -> LoginScreen(nav)
         is Route.ConsoleLogin -> ConsoleLoginScreen(r.method, nav)
@@ -428,18 +424,13 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.About -> AboutScreen(nav)
         Route.Capabilities -> CapabilitiesScreen(nav)
         Route.OcSettings -> OcSettingsScreen(nav)
-        Route.Appearance -> AppearanceScreen(nav)
-        Route.SideMenu -> app.ocmobile.ui.screens.SideMenuScreen(nav)
         Route.PhoneTools -> app.ocmobile.ui.screens.PhoneToolsScreen(nav)
         Route.GitHub -> app.ocmobile.ui.screens.GitHubScreen(nav)
         Route.Backup -> app.ocmobile.ui.screens.BackupScreen(nav)
         Route.Team -> app.ocmobile.ui.screens.TeamScreen(nav)
         Route.Integrations -> app.ocmobile.ui.screens.IntegrationsScreen(nav)
         Route.Mascot -> app.ocmobile.ui.screens.MascotRoom(nav)
-        Route.MascotSettings -> app.ocmobile.ui.screens.MascotSettings(nav)
         Route.MegaSettings -> app.ocmobile.ui.mega.MegaSettingsScreen(nav)
-        Route.Reflect -> app.ocmobile.ui.screens.ReflectScreen(nav, open)
-        Route.Layout -> app.ocmobile.ui.screens.LayoutScreen(nav)
         is Route.Preview -> app.ocmobile.ui.screens.PreviewScreen(r.url, r.sessionId, nav)
     }}
 

@@ -13,6 +13,28 @@ import kotlin.reflect.KProperty
 class Prefs(ctx: Context) {
     private val sp: SharedPreferences = ctx.getSharedPreferences("oc", Context.MODE_PRIVATE)
 
+    /**
+     * Settings taken out on 2026-12-09 (looks, fonts, the side menu, the mascot's habits, Reflect and the like):
+     * their stored values are dropped once, and the chat background picture is deleted from the disk.
+     * Chats, memory, models and keys are untouched.
+     */
+    init {
+        if (!sp.getBoolean("trimmed_2026_12", false)) runCatching {
+            sp.getString("chat_background", "")?.takeIf { it.isNotBlank() }?.let { runCatching { java.io.File(it).delete() } }
+            val gone = listOf(
+                "drawer_sections", "drawer_recent", "drawer_by_day", "winter_icons", "winter_frost", "winter_snowfall", "winter_countdown", "winter_flake", "winter",
+                "drawer_pinned", "drawer_chat_icons", "drawer_helpers", "drawer_status", "drawer_compact", "drawer_search", "drawer_header",
+                "tab_bar", "tabs", "tabs_in_chat", "list_group", "plus_style", "reply_files", "composer_chips", "mic_hold", "search_projects", "diff_signs", "code_size",
+                "reflect_period", "reflect_offered", "edition", "cloud_style", "amoled", "accent_color", "reply_font", "line_spacing", "chat_density",
+                "chat_background", "chat_bg_dim", "quick_on", "quick_phrases", "font_style", "text_size", "code_font", "wrap_lines",
+                "mega_time", "mega_sites", "mega_tokens", "mega_parallel", "mega_block", "mega_prefer", "mega_report", "mega_save_file", "mega_save_memory", "mega_anim", "mega_notify",
+                "mascot_on", "mascot_haptics", "mascot_sensors", "mascot_battery", "mascot_sleepy", "mascot_morning", "mascot_seasonal", "mascot_outfit", "mascot_persona", "pong_level",
+                "brain_style", "brain_prune", "auto_resume", "cost_hint", "ui_scale", "memory_topics", "intro_enabled", "keep_awake", "auto_start", "model_per_chat", "auto_continue", "design_offered",
+            ) // i18n-ignore
+            sp.edit().apply { gone.forEach { remove(it) } }.putBoolean("trimmed_2026_12", true).apply()
+        }
+    }
+
     private fun str(key: String, def: String) = object : ReadWriteProperty<Any?, String> {
         var s by mutableStateOf(sp.getString(key, def) ?: def)
         override fun getValue(thisRef: Any?, property: KProperty<*>) = s
@@ -42,39 +64,63 @@ class Prefs(ctx: Context) {
     }
 
     // Side menu: its sections in order (hidden ones are left out), then what the chat list shows
-    var drawerSections by str("drawer_sections", "scheduled,devices,projects,artifacts,memory,mascot,settings")
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val drawerSections: String get() = "devices,projects,scheduled,memory,mascot,settings"
     // the last 12, then "Show more" under them, like the Claude app
-    var drawerRecent by str("drawer_recent", "12")
-    var drawerByDay by bool("drawer_by_day", true)
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val drawerRecent: String get() = "12"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val drawerByDay: Boolean get() = true
     var replyCards by bool("reply_cards", true)
-    var winterIcons by bool("winter_icons", true)        // the winter set of icons
-    var winterFrost by bool("winter_frost", true)        // frost round the input while the agent works
-    var winterSnowfall by bool("winter_snowfall", true)  // snow falling on the home screen
-    var winterCountdown by bool("winter_countdown", true) // the New Year countdown, then a day of fireworks
-    var winterFlake by bool("winter_flake", true)        // the turning snowflake by the chosen model
-    var winter by bool("winter", true)                  // snow, frost and the New Year countdown, 1 Dec to 15 Jan           // a reply split into cards at its headings, like in Claude
-    var drawerPinned by bool("drawer_pinned", true)
-    var drawerChatIcons by bool("drawer_chat_icons", true)
-    var drawerHelpers by bool("drawer_helpers", true)
-    var drawerStatus by bool("drawer_status", true)
-    var drawerCompact by bool("drawer_compact", false)
-    var drawerSearch by bool("drawer_search", true)
-    var drawerHeader by bool("drawer_header", true)
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val winterIcons: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val winterFrost: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val winterSnowfall: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val winterCountdown: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val winterFlake: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val winter: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val drawerPinned: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val drawerChatIcons: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val drawerHelpers: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val drawerStatus: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val drawerCompact: Boolean get() = false
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val drawerSearch: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val drawerHeader: Boolean get() = true
 
     // Layout (Settings → Layout): each piece taken from the new Claude app can be turned off or changed
-    var tabBar by bool("tab_bar", true)                   // tabs at the bottom of the main screens
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val tabBar: Boolean get() = false
     var tabs by str("tabs", "chats,projects,code,files")  // which tabs, in order
-    var tabsInChat by bool("tabs_in_chat", false)         // false: a chat takes the whole screen
-    var listGroup by str("list_group", "")                // day | status | folder | none; "" follows drawerByDay
-    var plusStyle by str("plus_style", "popover")         // popover | sheet
-    var replyFiles by bool("reply_files", true)           // "Files · 3" under a reply that changed files
-    var composerChips by bool("composer_chips", true)     // folder · branch above the input in a code chat
-    var micHold by bool("mic_hold", true)                 // hold the mic to dictate, let go to insert
-    var searchProjects by bool("search_projects", true)   // search finds projects too
-    var diffSigns by bool("diff_signs", true)             // + and − at the start of diff lines
-    var codeSize by str("code_size", "12")                // text size in code and diffs
-    var reflectPeriod by str("reflect_period", "month")   // week | month | year
-    var reflectOffered by bool("reflect_offered", false)
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val tabsInChat: Boolean get() = false
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val listGroup: String get() = "day"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val plusStyle: String get() = "popover"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val replyFiles: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val composerChips: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val micHold: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val searchProjects: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val diffSigns: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val codeSize: String get() = "12"
     fun group() = listGroup.ifBlank { if (drawerByDay) "day" else "none" }
 
     // Appearance
@@ -86,49 +132,74 @@ class Prefs(ctx: Context) {
         hiddenProviders = (if (hide) l + id else l).joinToString(",")
     }
     var recentModels by str("recent_models", "")      // provider/model, comma-separated, most recent first
-    var edition by str("edition", "cloud")           // claude | terminal | desktop
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val edition: String get() = "cloud"
     /** cl0udly's design: "new" (paper and ink, flat) or "classic" (night sky and pixel clouds). */
-    var cloudStyle by str("cloud_style", "new")
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val cloudStyle: String get() = "new"
     var colorMode by str("color_mode", "system")      // system | light | dark
     /** Dark theme on pure black, for OLED screens. */
-    var amoled by bool("amoled", false)
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val amoled: Boolean get() = false
     /** "" keeps the look's own accent, else #RRGGBB. */
-    var accentColor by str("accent_color", "")
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val accentColor: String get() = ""
     /** Replies: "" the look's font, or sans | serif | mono. */
-    var replyFont by str("reply_font", "")
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val replyFont: String get() = ""
     /** Line spacing of replies: "" normal, tight or loose. */
-    var lineSpacing by str("line_spacing", "")
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val lineSpacing: String get() = ""
     /** Space between messages: "" normal, compact or roomy. */
-    var chatDensity by str("chat_density", "")
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val chatDensity: String get() = ""
     /** A picture behind the chat (a copy in the app's files), and how much the background color covers it, 0–90. */
-    var chatBackground by str("chat_background", "")
-    var chatBgDim by str("chat_bg_dim", "70")
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val chatBackground: String get() = ""
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val chatBgDim: String get() = "70"
     /** Quick replies above the input, one per line. */
     var quickPhrases by str("quick_phrases", "Continue\nExplain simpler\nFix it") // i18n-ignore
-    var quickOn by bool("quick_on", false)
-    var fontStyle by str("font_style", "default")     // default | system
-    var textSize by str("text_size", "medium")        // small | medium | large
-    var codeFont by str("code_font", "mono")          // mono | system
-    var wrapLines by bool("wrap_lines", false)
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val quickOn: Boolean get() = false
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val fontStyle: String get() = "default"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val textSize: String get() = "medium"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val codeFont: String get() = "mono"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val wrapLines: Boolean get() = true
     var haptics by bool("haptics", true)
 
     // Mega search (beta), see MegaSearch
     var megaEnabled by bool("mega_enabled", false)     // shows it in the model menu
     var megaArmed by bool("mega_armed", false)         // picked in the menu: the next message starts one
     var megaModel by str("mega_model", "")             // provider/model; "" = the chat's model
-    var megaTime by str("mega_time", "30")             // minutes, 0 = no limit
-    var megaSites by str("mega_sites", "40")
-    var megaTokens by str("mega_tokens", "400")        // thousands, 0 = no limit
-    var megaParallel by str("mega_parallel", "3")
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val megaTime: String get() = "30"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val megaSites: String get() = "40"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val megaTokens: String get() = "400"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val megaParallel: String get() = "3"
     var megaActions by str("mega_actions", "read")     // read | download | code
     var megaAskLinks by bool("mega_ask_links", true)
-    var megaBlock by str("mega_block", "pinterest.com\nquora.com")
-    var megaPrefer by str("mega_prefer", "")
-    var megaReport by str("mega_report", "detailed")   // short | detailed | table
-    var megaSaveFile by bool("mega_save_file", false)
-    var megaSaveMemory by bool("mega_save_memory", false)
-    var megaAnim by str("mega_anim", "full")           // full | reduced | off
-    var megaNotify by bool("mega_notify", true)
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val megaBlock: String get() = ""
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val megaPrefer: String get() = ""
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val megaReport: String get() = "detailed"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val megaSaveFile: Boolean get() = false
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val megaSaveMemory: Boolean get() = false
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val megaAnim: String get() = "full"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val megaNotify: Boolean get() = true
     var megaConsent by bool("mega_consent", false)     // the risk notice was accepted
     var megaIds by str("mega_ids", "")                 // chats that ran one: id@start,…
     var sounds by bool("sounds", true)
@@ -136,18 +207,28 @@ class Prefs(ctx: Context) {
     var language by str("language", "system")         // system | en | ru: the app's own words
     var accessBannerHidden by bool("access_banner_hidden", false)  // dismissed the hint about background work and notifications
     // the cl0udly mascot: the "cl0udly" tab in settings
-    var mascotOn by bool("mascot_on", true)
-    var mascotHaptics by bool("mascot_haptics", true)
-    var mascotSensors by bool("mascot_sensors", true)        // shake, tilt, upside down
-    var mascotBattery by bool("mascot_battery", true)        // charging and low battery
-    var mascotSleepy by bool("mascot_sleepy", true)          // dozes off if left alone for long
-    var mascotMorning by bool("mascot_morning", true)
-    var mascotSeasonal by bool("mascot_seasonal", true)      // snow, leaves, confetti, sneezes
-    var mascotOutfit by str("mascot_outfit", "auto")        // auto, off or a holiday name
-    var mascotPersona by bool("mascot_persona", true)       // the agent introduces itself as the cl0udly cloud
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val mascotOn: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val mascotHaptics: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val mascotSensors: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val mascotBattery: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val mascotSleepy: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val mascotMorning: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val mascotSeasonal: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val mascotOutfit: String get() = "auto"
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val mascotPersona: Boolean get() = true
     var petCount by str("pet_count", "0")             // how many times the mascot was petted
     var lastMorning by str("last_morning", "")         // the day the mascot already did its morning stretch
-    var pongLevel by str("pong_level", "normal")       // easy, normal, hard: how quick the mascot is at ping-pong
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val pongLevel: String get() = "normal"
     var pongBest by str("pong_best", "0")              // best ping-pong rally with the mascot
     var chessGame by str("chess_game", "")            // the chess game in progress with its settings, as JSON
     var navStack by str("nav_stack", "")               // time|screens: bring the user back where they were
@@ -157,21 +238,26 @@ class Prefs(ctx: Context) {
     var teamFileLast by str("team_file_last", "")      // the team file as the app last wrote it
     var teamMax by str("team_max", "3")                 // auto: the most helpers allowed
     var teamAlways by str("team_always", "")            // provider/model per line: helpers that never ask first
-    var brainStyle by bool("brain_style", true)         // brief replies, every step checked (cl0udly-brain plugin)
-    var brainPrune by str("brain_prune", "8000")       // tool output cut to head and tail above this many characters; 0 keeps it
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val brainStyle: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val brainPrune: String get() = "8000"
     var updateAuto by bool("update_auto", true)          // check GitHub releases on launch
-    var autoResume by bool("auto_resume", false)          // a task cut off by a stopped server continues by itself
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val autoResume: Boolean get() = true
     var phoneTools by bool("phone_tools", true)          // "phone" MCP: the agent can act on this phone
     var phoneToken by str("phone_token", "")
     var phoneToolsOff by str("phone_tools_off", "")      // disabled tools, comma-separated
     var liveNotify by bool("live_notify", true)          // notification with work progress and permission buttons
-    var costHint by bool("cost_hint", true)              // price hint under the input
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val costHint: Boolean get() = true
     var busyIds by str("busy_ids", "")                   // sessions that were running at the last known state
     var interruptedIds by str("interrupted_ids", "")     // tasks cut off by a server stop
     var updateCheckedAt by lng("update_checked_at", 0L)
     var updateSkipped by str("update_skipped", "")       // tag of the version the user asked to skip
     var appIcon by str("app_icon", "look_cloud")
-    var uiScale by str("ui_scale", "100")             // 90 | 100 | 110 | 120
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val uiScale: String get() = "100"
     var incognitoIds by str("incognito_ids", "")
     var devicesJson by str("devices", "[]")
     var memoryEnabled by bool("memory_enabled", true)
@@ -192,9 +278,11 @@ class Prefs(ctx: Context) {
         memoryAnswers = (memoryAnswers.split(',').filter { it.isNotBlank() && !it.startsWith("$call:") } + "$call:${if (yes) "y" else "n"}").takeLast(300).joinToString(",")
     }
     /** Intro animation on launch. */
-    var introEnabled by bool("intro_enabled", true)
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val introEnabled: Boolean get() = true
     /** Shelf topics, comma-separated; empty means any. */
-    var memoryTopics by str("memory_topics", "")
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val memoryTopics: String get() = ""
     var signedIn by str("signed_in", "")          // github | google | email | key | ""
     var loginSeen by bool("login_seen", false)
     var githubLogin by str("github_login", "")           // GitHub sign-in inside the environment (gh holds the token)
@@ -216,8 +304,10 @@ class Prefs(ctx: Context) {
 
     // Server
     var serverPort by str("server_port", if (app.ocmobile.BuildConfig.DEBUG) "4196" else "4096")
-    var keepAwake by bool("keep_awake", true)
-    var autoStartServer by bool("auto_start", true)
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val keepAwake: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val autoStartServer: Boolean get() = true
     var noSeccomp by bool("no_seccomp", false)
     var runtimeReady by bool("runtime_ready", false)
     var opencodeVersion by str("opencode_version", "")
@@ -235,8 +325,10 @@ class Prefs(ctx: Context) {
     var modelId by str("model_id", "")
     var variant by str("model_variant", "")
     /** Each chat remembers its model (ChatModels); off: one model for all chats. */
-    var modelPerChat by bool("model_per_chat", true)
-    var autoContinue by bool("auto_continue", true)
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val modelPerChat: Boolean get() = true
+    /** Chosen for everyone: the switch is gone and an old stored value is no longer read. */
+    val autoContinue: Boolean get() = true
     /** The model picked last, provider<tab>model<tab>variant: what a new chat starts with. */
     var defaultModel by str("default_model", "")
     var agent by str("agent", "build")
