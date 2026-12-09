@@ -107,7 +107,7 @@ object Looks {
     val all = listOf(cloud, claude, terminal, desktop, chatgpt, kimi)
     fun of(id: String): Look = all.firstOrNull { it.id == id }?.let { if (it === cloud && classic) cloudClassic else it } ?: of("cloud")
     /** cl0udly in its classic pixel design. */
-    val classic: Boolean get() = app.ocmobile.Graph.prefs.cloudStyle == "classic"
+    val classic: Boolean get() = app.ocmobile.Graph.isPrefsReady() && app.ocmobile.Graph.prefs.cloudStyle == "classic"
 }
 
 /** The strip above the sheet in Alternative Claude: darker than the page in dark mode, a shade under it in light. */

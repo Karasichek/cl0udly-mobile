@@ -36,7 +36,7 @@ class UiThemeTest {
         val dark = Looks.cloud.dark.tuned(amoled = true, accentHex = "#4A7DFB")
         assertEquals(Color.Black, dark.bg)
         assertEquals(Color(0xFF4A7DFB), dark.accent)
-        assertEquals(Color(0xFFE6E8EB), dark.text)
+        assertEquals(Looks.cloud.dark.text, dark.text)
 
         val light = Looks.cloud.light.tuned(amoled = true, accentHex = "#4A7DFB")
         assertNotEquals(Color.Black, light.bg)
