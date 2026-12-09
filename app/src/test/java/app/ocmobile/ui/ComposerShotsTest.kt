@@ -50,7 +50,7 @@ class ComposerShotsTest {
         val a = compose.activity.application
         Graph.app = a
         a.applicationInfo.nativeLibraryDir = a.filesDir.absolutePath
-        Graph.prefs = Prefs(a).apply { colorMode = "dark"; modelId = "Sonnet 5.5"; providerId = "anthropic"; variant = "medium" }
+        Graph.prefs = Prefs(a).apply { colorMode = "dark"; modelId = "Sonnet 5.5"; providerId = "anthropic"; variant = "medium"; uiScale = "110" }
         Graph.paths = RuntimePaths(a)
         Graph.devices = Devices(Graph.prefs)
         Graph.api = OpenCodeApi(Graph.prefs)

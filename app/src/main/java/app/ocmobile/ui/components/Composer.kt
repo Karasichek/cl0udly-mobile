@@ -226,6 +226,11 @@ fun ComposerHost(
     val known by Graph.catalog.commands.collectAsState()
     val names = remember(known) { known.map { it.name }.toSet() }
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
+    // cl0udly's input is Claude's to the pixel: laid out at the phone's own density and font size, not scaled by
+    // the app's Display size and Text size (those made it a tenth larger than Claude's next to it)
+    val screen = LocalContext.current.resources.displayMetrics
+    val phoneDensity = androidx.compose.ui.unit.Density(screen.density, androidx.compose.ui.platform.LocalConfiguration.current.fontScale)
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides if (look == "cloud") phoneDensity else androidx.compose.ui.platform.LocalDensity.current) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = if (look == "cloud") 17.5.dp else 12.dp, vertical = 8.dp)
             .then(if (look == "cloud") Modifier else Modifier.animateContentSize(tween(Mo.SMALL, easing = Mo.Out)))
@@ -403,6 +408,7 @@ fun ComposerHost(
             }
         }
         }
+    }
     }
 
     }
@@ -780,8 +786,8 @@ private class MorphRound(private val radius: () -> Float) : androidx.compose.ui.
 private const val MORPH_MS = 100
 private val MORPH_EASE = androidx.compose.animation.core.CubicBezierEasing(0.4f, 0f, 0.3f, 1f)
 
-/** Claude's 18sp; the theme draws text at 0.88 of its size at the default text size, so it is asked for larger. */
-private val CLOUD_TEXT = 20.5.sp
+/** Claude's 18sp, at the phone's own font size (see the density note in [ComposerHost]). */
+private val CLOUD_TEXT = 18.sp
 
 /**
  * cl0udly's send button. Idle: an ink circle with the arrow. While the agent works it is a quiet circle with a
